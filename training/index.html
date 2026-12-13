@@ -39,7 +39,7 @@ try{localStorage.setItem('anatomy-lab-mode','train');}catch(e){}window.addEventL
     </svg>
     <div>
       <h1>Meridian <span>Anatomy Lab</span></h1>
-      <p>Training 4D · profile → phase gates → pathway → session</p>
+      <p class="hdr-status"><span class="hs-ok" title="Tracking runs in WebAssembly in this browser. No frames leave this machine.">● On-device</span><span class="mono" id="fps">— fps</span><span class="hs-warn" title="Schematic overlays on surface landmarks and a single reference anatomy. Not imaging, not a diagnosis.">Education &amp; research only · not a diagnostic device</span></p>
     </div>
   </div>
   <nav class="tabs" role="tablist">
@@ -63,18 +63,15 @@ try{localStorage.setItem('anatomy-lab-mode','train');}catch(e){}window.addEventL
     <button role="tab" data-mode="about" aria-selected="false">About</button>
   </nav>
   <div class="chips">
-    <button class="chip cam-off-chip" id="cam-off-chip" title="Turn the camera off (every tab that uses it)">■ Camera off</button>
-    <button class="chip sq-btn" id="sq-open" title="Search the whole site (Ctrl+K)">🔍 Search <kbd>Ctrl K</kbd></button>
-    <button class="chip mp-btn" id="an-open" title="Draw on the page: pencil, highlighter, laser pointer, pins (Alt+D)">✏ Draw</button>
-    <button class="chip mp-btn" id="mp-open" title="Mini video player (YouTube)">▶ Player</button>
+    <button class="chip cam-off-chip" id="cam-off-chip" title="Turn the camera off (every tab that uses it)">■ <span class="tl">Camera off</span></button>
+    <button class="chip sq-btn" id="sq-open" title="Search the whole site (Ctrl+K)">🔍 <span class="tl">Search</span> <kbd>Ctrl K</kbd></button>
+    <button class="chip mp-btn" id="an-open" title="Draw on the page: pencil, highlighter, laser pointer, pins (Alt+D)">✏ <span class="tl">Draw</span></button>
+    <button class="chip mp-btn" id="mp-open" title="Mini video player (YouTube)">▶ <span class="tl">Player</span></button>
     <a class="author" href="https://www.linkedin.com/in/dr-inzamam-shaikh-pt-05059a199/" target="_blank" rel="noopener noreferrer" title="Inzamam Shaikh on LinkedIn">
       <span class="author-ring"><img src="/meridian-4D/img/author.jpg" alt="Inzamam Shaikh" width="30" height="30" loading="eager" decoding="async"></span>
       <span class="author-txt"><small>Created by</small><b>Inzamam Shaikh</b></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.13v5.43h-4v-4.82c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.9h-4z"/></svg>
     </a>
-    <span class="chip ok" title="Tracking runs in WebAssembly in this browser. No frames leave this machine.">● On-device</span>
-    <span class="chip mono" id="fps">— fps</span>
-    <span class="chip warn" title="Schematic overlays on surface landmarks and a single reference anatomy. Not imaging, not a diagnosis.">Education &amp; research only. Not a diagnostic device.</span>
   </div>
 </header>
 

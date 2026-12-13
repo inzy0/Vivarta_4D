@@ -334,7 +334,7 @@ function setChip(state) {
   if (!off) { off = document.createElement('button'); off.id = 'gx-off'; off.className = 'chip mp-btn gx-off'; off.title = 'Turn Hands-free off (stops its camera)'; off.textContent = '■ Off'; off.onclick = () => stop(); b.after(off); }
   off.hidden = state !== 'on';
   b.classList.toggle('active', state === 'on');
-  b.innerHTML = `✋ Hands-free${state === 'on' ? ' <span class="gx-live">● live</span>' : state === 'starting' ? ' …' : ''}`;
+  b.innerHTML = `✋ <span class="tl">Hands-free</span>${state === 'on' ? ' <span class="gx-live">● live</span>' : state === 'starting' ? ' …' : ''}`;
 }
 
 // ---- guide + settings -------------------------------------------------------------------------------------------------
@@ -409,7 +409,7 @@ function build() {
   if (chips && !$('#gx-open')) {
     const b = document.createElement('button');
     b.className = 'chip mp-btn'; b.id = 'gx-open'; b.title = 'Hands-free: drive the site with hand gestures (camera, on-device). Alt+H. Double-click for the gesture guide.';
-    b.innerHTML = '✋ Hands-free';
+    b.innerHTML = '✋ <span class="tl">Hands-free</span>';
     b.onclick = () => (S.on ? openGuide() : start());
     b.ondblclick = openGuide; b.oncontextmenu = (e) => { e.preventDefault(); openGuide(); };
     const sq = document.querySelector('header .chips .sq-btn'); chips.insertBefore(b, sq ? sq.nextSibling : chips.firstChild);

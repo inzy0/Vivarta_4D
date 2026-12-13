@@ -228,7 +228,7 @@
     btn.title = m ? 'Your account on this device' : 'Guest. Sign in or create an account to keep your own data';
     var dlg = document.createElement('dialog'); dlg.id = 'acct-dlg'; document.body.appendChild(dlg);
     btn.onclick = function () { render(dlg); dlg.showModal(); };
-    var host = document.querySelector('header .chip.ok'); host ? host.parentNode.insertBefore(btn, host) : document.body.appendChild(btn);
+    var host = document.querySelector('header .chips .author'); host ? host.parentNode.insertBefore(btn, host) : document.body.appendChild(btn);
   }
   window.__ACCOUNT = { id: current, name: (me() || {}).name || null, exportSpace: exportSpace, importSpace: importSpace, signUp: signUp, signIn: signIn, signOut: signOut };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();

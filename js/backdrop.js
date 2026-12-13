@@ -1,14 +1,45 @@
-// Meridian 4D background: base gradient, aurora fields, perspective grid floor (CSS, css/theme.css) and a canvas
-// with a slowly rotating tesseract (a 4D hypercube, rotated in the XW and ZW planes and projected 4D -> 3D -> 2D)
-// over a parallax star field. Runs at ~30 fps, pauses when the tab is hidden, draws one still frame when the visitor
-// prefers reduced motion. Theme presets (aurora / ocean / ember / mono) are switched with the Theme chip.
+// Meridian backdrop + Theme picker.
+// Layers behind the app: base gradient (#bg-base, 5 styles), soft aurora fields (#bg-aurora), a perspective floor for the
+// tesseract scene (#bg-grid), one canvas (#bg-field) that draws the chosen moving scene, and a vignette. All colours come
+// from the theme tokens in css/theme.css. Choices are saved per browser:
+//   mx-theme  colour set     aurora(=Meridian) · prism · chroma · forest · ocean · ember · mono
+//   mx-scene  moving scene   tesseract · prism · fluid · topo · dots · still
+//   mx-grad   base gradient  glow · horizon · diagonal · mesh · flat
+//   mx-motion                full · calm · off   (prefers-reduced-motion = one still frame, always)
+// The canvas runs at ~30 fps, pauses while the tab is hidden, and is pointer-events:none.
 
-const THEMES = ['aurora', 'ocean', 'ember', 'mono'];
-const LABEL = { aurora: 'Aurora', ocean: 'Ocean', ember: 'Ember', mono: 'Mono' };
-let theme = 'aurora';
-try { theme = localStorage.getItem('mx-theme') || 'aurora'; } catch { /* storage blocked */ }
-if (!THEMES.includes(theme)) theme = 'aurora';
-document.documentElement.dataset.theme = theme;
+const THEMES = [
+  { id: 'aurora', label: 'Meridian', scene: 'tesseract', grad: 'glow', sw: ['#03050d', '#5ee7ff', '#8b7bff', '#ff5ecf'] },
+  { id: 'prism', label: 'Prism', scene: 'prism', grad: 'flat', sw: ['#000000', '#3ef0d0', '#8fc4ff', '#f2f7ff'] },
+  { id: 'chroma', label: 'Chroma', scene: 'fluid', grad: 'mesh', sw: ['#06030d', '#ff8a3d', '#ff3fa4', '#4f7bff'] },
+  { id: 'forest', label: 'Forest', scene: 'topo', grad: 'diagonal', sw: ['#0b2219', '#1c4a35', '#a9d79b', '#efe3bf'] },
+  { id: 'ocean', label: 'Ocean', scene: 'dots', grad: 'horizon', sw: ['#020a12', '#38e1d4', '#3b8bff', '#7cf3ff'] },
+  { id: 'ember', label: 'Ember', scene: 'fluid', grad: 'horizon', sw: ['#0b0507', '#ffb547', '#ff5e7a', '#ff9de2'] },
+  { id: 'mono', label: 'Mono', scene: 'dots', grad: 'flat', sw: ['#050506', '#2a2b31', '#a6a9b6', '#f2f3f7'] },
+];
+const SCENES = [
+  ['tesseract', '4D cube', '<path d="M10 9h14v14H10zM16 5h14v14H16zM10 9l6-4M24 9l6-4M10 23l6-4M24 23l6-4" fill="none" stroke="currentColor" stroke-width="1.3"/>'],
+  ['prism', 'Prism', '<path d="M4 26L30 4M8 28L34 10M2 18L26 2" stroke="currentColor" stroke-width="1.6" opacity=".9"/><circle cx="31" cy="25" r="1" fill="currentColor"/><circle cx="8" cy="6" r=".8" fill="currentColor"/>'],
+  ['fluid', 'Fluid', '<circle cx="13" cy="14" r="9" fill="currentColor" opacity=".45"/><circle cx="23" cy="18" r="8" fill="currentColor" opacity=".7"/>'],
+  ['topo', 'Contours', '<path d="M2 10c6-4 10 4 16 0s10-4 16 0M2 17c6-4 10 4 16 0s10-4 16 0M2 24c6-4 10 4 16 0s10-4 16 0" fill="none" stroke="currentColor" stroke-width="1.3"/>'],
+  ['dots', 'Dot field', '<g fill="currentColor">' + [0, 1, 2, 3, 4].flatMap((i) => [0, 1, 2, 3].map((j) => `<circle cx="${5 + i * 6.5}" cy="${6 + j * 6.5}" r="${(i + j) % 3 ? 0.9 : 1.6}"/>`)).join('') + '</g>'],
+  ['still', 'Still', '<rect x="5" y="6" width="26" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 20l8-6 6 4 5-3 7 5" fill="none" stroke="currentColor" stroke-width="1.3"/>'],
+];
+const GRADS = [['glow', 'Glow'], ['horizon', 'Horizon'], ['diagonal', 'Diagonal'], ['mesh', 'Mesh'], ['flat', 'Flat']];
+const MOTIONS = [['full', 'Full'], ['calm', 'Calm'], ['off', 'Off']];
+const TH = Object.fromEntries(THEMES.map((t) => [t.id, t]));
+
+const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
+const S = { theme: get('mx-theme') };
+if (!TH[S.theme]) S.theme = 'aurora';
+S.scene = SCENES.some((s) => s[0] === get('mx-scene')) ? get('mx-scene') : TH[S.theme].scene;
+S.grad = GRADS.some((g) => g[0] === get('mx-grad')) ? get('mx-grad') : TH[S.theme].grad;
+S.motion = MOTIONS.some((m) => m[0] === get('mx-motion')) ? get('mx-motion') : 'full';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement;
+function apply() { root.dataset.theme = S.theme; root.dataset.scene = S.scene; root.dataset.grad = S.grad; root.dataset.motion = reduce ? 'off' : S.motion; }
+apply();
 
 function layers() {
   const mk = (id, tag = 'div') => { const e = document.createElement(tag); e.id = id; e.className = 'bg-layer'; e.setAttribute('aria-hidden', 'true'); return e; };
@@ -18,64 +49,187 @@ function layers() {
   return field;
 }
 
-function themeChip() {
-  const host = document.querySelector('header .chips'); if (!host) return;
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.id = 'theme-btn';
-  const set = () => { b.innerHTML = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--grad);margin-right:6px;vertical-align:-1px"></span>${LABEL[theme]}`; b.title = 'Change the colour theme'; };
-  set();
-  b.onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; document.documentElement.dataset.theme = theme; try { localStorage.setItem('mx-theme', theme); } catch { /* blocked */ } set(); colors = readColors(); };
-  host.prepend(b);
-}
-
-let colors = null;
-function readColors() {
-  const cs = getComputedStyle(document.documentElement);
-  return ['--accent', '--accent2', '--accent3'].map((k) => cs.getPropertyValue(k).trim() || '#8b7bff');
-}
+// ---------------------------------------------------------------- canvas scenes
+let colors = null, kick = () => {};
+const readColors = () => { const cs = getComputedStyle(root); return ['--accent', '--accent2', '--accent3', '--bg2'].map((k) => cs.getPropertyValue(k).trim() || '#8b7bff'); };
+const hex = (c, a) => { const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) return c; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
 function field(canvas) {
   const ctx = canvas.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, dpr = 1, mx = 0, my = 0;
-  const resize = () => { dpr = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  addEventListener('resize', resize); resize();
-  addEventListener('pointermove', (e) => { mx = e.clientX / W - 0.5; my = e.clientY / H - 0.5; }, { passive: true });
-  // tesseract: 16 vertices (±1)^4, 32 edges between vertices differing in one coordinate
+  let W = 0, H = 0, dpr = 1, mx = 0, my = 0, px = -1e4, py = -1e4, clock = 0, prev = 0, last = 0;
+  const oc = document.createElement('canvas'), octx = oc.getContext('2d');
+  const resize = () => { dpr = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); oc.width = Math.max(8, Math.round(W / 8)); oc.height = Math.max(8, Math.round(H / 8)); kick(); };
+  addEventListener('resize', resize);
+  addEventListener('pointermove', (e) => { mx = e.clientX / W - 0.5; my = e.clientY / H - 0.5; px = e.clientX; py = e.clientY; }, { passive: true });
+  resize();
+  const stars = Array.from({ length: 200 }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), s: Math.random(), p: Math.random() * 6.28 }));
+  // tesseract: 16 vertices (±1)^4, 32 edges between vertices that differ in one coordinate
   const V = []; for (let i = 0; i < 16; i++) V.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
   const E = []; for (let i = 0; i < 16; i++) for (let b = 0; b < 4; b++) { const j = i ^ (1 << b); if (j > i) E.push([i, j]); }
-  const stars = Array.from({ length: Math.round(Math.min(220, (W * H) / 9000)) }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), s: Math.random() }));
-  const hex = (c, a) => { const m = c.match(/^#([0-9a-f]{6})$/i); if (!m) return c; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
   colors = readColors();
-  let last = 0;
-  const draw = (t) => {
-    ctx.clearRect(0, 0, W, H);
-    const [c1, c2, c3] = colors, time = t / 1000;
-    // stars, drifting toward the viewer, with parallax on the pointer
+
+  const starfield = (t, drift, amp) => {
+    const [c1, c2, c3] = colors;
     for (const s of stars) {
-      if (!reduce) { s.z -= 0.0009; if (s.z <= 0.02) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; } }
+      if (drift) { s.z -= drift; if (s.z <= 0.02) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; } }
       const k = 0.35 / s.z, x = W / 2 + (s.x * W * k) / 2 - mx * 30 * (1 - s.z), y = H / 2 + (s.y * H * k) / 2 - my * 30 * (1 - s.z);
       if (x < 0 || x > W || y < 0 || y > H) continue;
-      ctx.fillStyle = hex(s.s > 0.66 ? c1 : s.s > 0.33 ? c2 : c3, 0.15 + 0.55 * (1 - s.z)); ctx.beginPath(); ctx.arc(x, y, 0.4 + 1.3 * (1 - s.z), 0, 6.283); ctx.fill();
+      const tw = 0.75 + 0.25 * Math.sin(t * 1.3 + s.p);
+      ctx.fillStyle = hex(s.s > 0.66 ? c1 : s.s > 0.33 ? c2 : c3, amp * tw * (0.15 + 0.55 * (1 - s.z))); ctx.beginPath(); ctx.arc(x, y, 0.4 + 1.3 * (1 - s.z), 0, 6.283); ctx.fill();
     }
-    // tesseract
-    const a = time * 0.22, b = time * 0.15, c = time * 0.09;
-    const P = V.map(([x, y, z, w]) => {
-      let X = x * Math.cos(a) - w * Math.sin(a), Wd = x * Math.sin(a) + w * Math.cos(a); // XW rotation
-      let Z = z * Math.cos(b) - Wd * Math.sin(b); Wd = z * Math.sin(b) + Wd * Math.cos(b); // ZW rotation
-      let Y = y * Math.cos(c) - Z * Math.sin(c); Z = y * Math.sin(c) + Z * Math.cos(c);   // YZ rotation (3D)
-      const k4 = 1.9 / (3 - Wd); X *= k4; Y *= k4; Z *= k4;                                // 4D -> 3D
-      const k3 = 1 / (3.2 - Z), R = Math.min(W, H) * 0.34;                               // 3D -> 2D
-      return [W * 0.74 + X * k3 * R - mx * 18, H * 0.42 + Y * k3 * R - my * 18, Wd];
-    });
-    const g = ctx.createLinearGradient(W * 0.55, H * 0.15, W * 0.95, H * 0.7); g.addColorStop(0, hex(c1, 0.55)); g.addColorStop(0.5, hex(c2, 0.5)); g.addColorStop(1, hex(c3, 0.45));
-    ctx.strokeStyle = g; ctx.lineWidth = 1.1;
-    for (const [i, j] of E) { ctx.globalAlpha = 0.25 + 0.35 * ((P[i][2] + P[j][2]) / 4 + 0.5); ctx.beginPath(); ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); ctx.stroke(); }
-    ctx.globalAlpha = 1;
-    for (const p of P) { ctx.fillStyle = hex(c1, 0.8); ctx.beginPath(); ctx.arc(p[0], p[1], 1.6 + (p[2] + 1), 0, 6.283); ctx.fill(); }
   };
-  const loop = (t) => { if (!document.hidden && t - last > 33) { last = t; draw(t); } requestAnimationFrame(loop); };
-  if (reduce) { draw(0); addEventListener('resize', () => draw(0)); } else requestAnimationFrame(loop);
+  const scenes = {
+    still() {},
+    tesseract(t, spd) {
+      starfield(t, 0.0009 * spd, 1);
+      const [c1, c2, c3] = colors, a = t * 0.22, b = t * 0.15, c = t * 0.09;
+      const R = Math.min(W, H) * 0.3, cx = W * 0.78, cy = H * 0.5;
+      const P = V.map(([x, y, z, w]) => {
+        let X = x * Math.cos(a) - w * Math.sin(a), Wd = x * Math.sin(a) + w * Math.cos(a); // XW
+        let Z = z * Math.cos(b) - Wd * Math.sin(b); Wd = z * Math.sin(b) + Wd * Math.cos(b); // ZW
+        const Y = y * Math.cos(c) - Z * Math.sin(c); Z = y * Math.sin(c) + Z * Math.cos(c);  // YZ
+        const k4 = 1.9 / (3 - Wd), k3 = 1 / (3.2 - Z * k4);                                // 4D -> 3D -> 2D
+        return [cx + X * k4 * k3 * R - mx * 18, cy + Y * k4 * k3 * R - my * 18, Wd];
+      });
+      const g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R); g.addColorStop(0, hex(c1, 0.5)); g.addColorStop(0.5, hex(c2, 0.45)); g.addColorStop(1, hex(c3, 0.4));
+      ctx.strokeStyle = g; ctx.lineWidth = 1.1;
+      for (const [i, j] of E) { ctx.globalAlpha = 0.2 + 0.3 * ((P[i][2] + P[j][2]) / 4 + 0.5); ctx.beginPath(); ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      for (const p of P) { ctx.fillStyle = hex(c1, 0.7); ctx.beginPath(); ctx.arc(p[0], p[1], 1.4 + (p[2] + 1), 0, 6.283); ctx.fill(); }
+    },
+    prism(t) {
+      starfield(t, 0, 0.9);
+      const [c1, c2, c3] = colors, fx = W * 0.7 - mx * 24, fy = H * 0.3 - my * 24, L = Math.hypot(W, H) * 0.9;
+      ctx.globalCompositeOperation = 'lighter';
+      const halo = ctx.createRadialGradient(fx, fy, 0, fx, fy, Math.min(W, H) * 0.45); halo.addColorStop(0, hex(c3, 0.10)); halo.addColorStop(1, hex(c3, 0));
+      ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 9; i++) {
+        const ang = 2.42 + (i - 4) * 0.075 + 0.05 * Math.sin(t * 0.18 + i * 1.7), wid = 0.012 + 0.03 * ((i * 37) % 7) / 7;
+        const back = ang + Math.PI, l1 = L * (0.55 + 0.45 * (((i * 53) % 9) / 9)), l0 = L * 0.18 * (((i * 29) % 5) / 5);
+        const ax = fx + Math.cos(back) * l0, ay = fy + Math.sin(back) * l0;
+        const ex = fx + Math.cos(ang) * l1, ey = fy + Math.sin(ang) * l1;
+        const col = [c3, c1, c2][i % 3], g = ctx.createLinearGradient(ax, ay, ex, ey);
+        g.addColorStop(0, hex(col, 0)); g.addColorStop(0.35, hex(col, 0.16 + 0.06 * Math.sin(t * 0.6 + i))); g.addColorStop(1, hex(col, 0));
+        ctx.fillStyle = g; ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ex + Math.cos(ang + 1.5708) * l1 * wid, ey + Math.sin(ang + 1.5708) * l1 * wid);
+        ctx.lineTo(ex - Math.cos(ang + 1.5708) * l1 * wid * 0.3, ey - Math.sin(ang + 1.5708) * l1 * wid * 0.3);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    },
+    fluid(t) {
+      const [c1, c2, c3, bg2] = colors, w = oc.width, h = oc.height, m = Math.min(w, h);
+      octx.globalCompositeOperation = 'source-over'; octx.clearRect(0, 0, w, h); octx.globalCompositeOperation = 'lighter';
+      const B = [[c1, 0.11, 0.07, 0, 0.55], [c2, 0.08, 0.12, 2.1, 0.6], [c3, 0.13, 0.09, 4.2, 0.5], [c2, 0.06, 0.1, 1.2, 0.42], [c1, 0.1, 0.05, 3.3, 0.38], [bg2, 0.05, 0.08, 5, 0.7]];
+      B.forEach(([c, a, b, p, r], i) => {
+        const x = w * (0.5 + 0.42 * Math.sin(t * a + p) + mx * 0.08 * (i % 2 ? 1 : -1)), y = h * (0.5 + 0.38 * Math.cos(t * b + p * 1.3) + my * 0.08), rr = m * r * (1 + 0.12 * Math.sin(t * 0.3 + i));
+        const g = octx.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, hex(c, 0.5)); g.addColorStop(1, hex(c, 0));
+        octx.fillStyle = g; octx.fillRect(0, 0, w, h);
+      });
+      ctx.globalAlpha = 0.62; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(oc, 0, 0, W, H); ctx.globalAlpha = 1;
+    },
+    topo(t) {
+      const [c1, c2] = colors, gap = 26, n = Math.ceil(H / gap) + 6;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < n; i++) {
+        const y0 = (i - 3) * gap; ctx.strokeStyle = hex(i % 5 === 0 ? c2 : c1, i % 5 === 0 ? 0.2 : 0.085); ctx.beginPath();
+        for (let x = -20; x <= W + 20; x += 16) {
+          const dx = x - px, dy = y0 - py, bump = -46 * Math.exp(-(dx * dx + dy * dy) / 52000);
+          const y = y0 + 16 * Math.sin(x * 0.0042 + t * 0.16 + i * 0.33) + 24 * Math.sin(x * 0.0016 - t * 0.09 + i * 0.11) + 7 * Math.sin((x + i * 47) * 0.011 + t * 0.27) + bump;
+          x === -20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    },
+    dots(t) {
+      const [c1, c2] = colors, g = 26, cx = W * (0.5 + 0.3 * Math.sin(t * 0.07)), cy = H * (0.5 + 0.3 * Math.cos(t * 0.05));
+      for (let y = g / 2; y < H; y += g) for (let x = g / 2; x < W; x += g) {
+        const d = Math.hypot(x - cx, y - cy), wv = Math.max(0, Math.sin(d * 0.018 - t * 1.1)), pd = Math.hypot(x - px, y - py), near = pd < 160 ? 1 - pd / 160 : 0;
+        const a = 0.06 + 0.28 * wv * wv * wv + 0.5 * near;
+        ctx.fillStyle = hex(x / W + 0.25 * Math.sin(y * 0.004 + t * 0.2) > 0.55 ? c2 : c1, Math.min(0.85, a));
+        ctx.beginPath(); ctx.arc(x, y, 0.8 + 1.1 * wv + 1.4 * near, 0, 6.283); ctx.fill();
+      }
+    },
+  };
+  const draw = (now) => {
+    const spd = reduce || S.motion === 'off' ? 0 : S.motion === 'calm' ? 0.35 : 1;
+    clock += Math.min(0.1, Math.max(0, (now - prev) / 1000)) * spd; prev = now;
+    ctx.clearRect(0, 0, W, H);
+    (scenes[S.scene] || scenes.still)(clock + 40, spd);
+  };
+  const still = () => reduce || S.motion === 'off' || S.scene === 'still';
+  kick = () => { colors = readColors(); if (still()) { prev = performance.now(); draw(prev); } };
+  const loop = (now) => {
+    const step = S.motion === 'calm' ? 50 : 33;
+    if (!document.hidden && !still() && now - last > step) { last = now; draw(now); }
+    requestAnimationFrame(loop);
+  };
+  prev = performance.now(); draw(prev);
+  requestAnimationFrame(loop);
 }
 
-function init() { const c = layers(); themeChip(); field(c); }
+// ---------------------------------------------------------------- picker
+function picker() {
+  const host = document.querySelector('header .chips'); if (!host) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.id = 'theme-btn';
+  b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.title = 'Theme, background, gradient and motion';
+  b.innerHTML = '<span class="sw" aria-hidden="true"></span><span class="tl">Theme</span>';
+  host.prepend(b);
+  const sep = document.createElement('span'); sep.className = 'tool-sep'; sep.setAttribute('aria-hidden', 'true');
+  const anchor = host.querySelector('#acct-btn') || host.querySelector('.author'); if (anchor) host.insertBefore(sep, anchor);
+
+  const pop = document.createElement('div'); pop.className = 'mx-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Theme');
+  const sw = (t) => `<span class="mx-sw" style="background:linear-gradient(135deg,${t.sw[0]} 0%,${t.sw[0]} 30%,${t.sw[1]} 55%,${t.sw[2]} 78%,${t.sw[3]} 100%)"></span>`;
+  const gradPreview = {
+    glow: 'radial-gradient(120% 90% at 50% -20%, var(--bg2), var(--bg) 70%)',
+    horizon: 'radial-gradient(140% 70% at 50% 118%, color-mix(in srgb, var(--accent2) 45%, var(--bg2)), var(--bg2) 30%, var(--bg) 70%)',
+    diagonal: 'linear-gradient(145deg, var(--bg2), var(--bg))',
+    mesh: 'radial-gradient(60% 60% at 15% 20%, color-mix(in srgb, var(--accent) 40%, transparent), transparent), radial-gradient(60% 60% at 85% 25%, color-mix(in srgb, var(--accent2) 40%, transparent), transparent), radial-gradient(60% 60% at 60% 95%, color-mix(in srgb, var(--accent3) 35%, transparent), transparent), var(--bg)',
+    flat: 'var(--bg)',
+  };
+  const render = () => {
+    pop.innerHTML = `
+      <h4>Colour theme</h4>
+      <div class="mx-grid">${THEMES.map((t) => `<button type="button" class="mx-opt" data-k="theme" data-v="${t.id}" aria-pressed="${S.theme === t.id}">${sw(t)}${t.label}</button>`).join('')}</div>
+      <h4>Moving background</h4>
+      <div class="mx-grid g3">${SCENES.map(([id, l, svg]) => `<button type="button" class="mx-opt" data-k="scene" data-v="${id}" aria-pressed="${S.scene === id}"><svg class="mx-ic" viewBox="0 0 36 32" aria-hidden="true">${svg}</svg>${l}</button>`).join('')}</div>
+      <h4>Gradient</h4>
+      <div class="mx-grid g5">${GRADS.map(([id, l]) => `<button type="button" class="mx-opt" data-k="grad" data-v="${id}" aria-pressed="${S.grad === id}"><span class="mx-sw" style="background:${gradPreview[id]}"></span>${l}</button>`).join('')}</div>
+      <h4>Motion</h4>
+      <div class="mx-seg" role="group" aria-label="Motion">${MOTIONS.map(([id, l]) => `<button type="button" data-k="motion" data-v="${id}" aria-pressed="${(reduce ? 'off' : S.motion) === id}"${reduce ? ' disabled' : ''}>${l}</button>`).join('')}</div>
+      <div class="mx-foot"><span>${reduce ? 'Your system asks for reduced motion, so the background stays still.' : 'A theme brings its own background; change it after.'}</span><button type="button" data-reset>Reset</button></div>`;
+  };
+  const place = () => { const r = b.getBoundingClientRect(); pop.style.top = `${Math.round(r.bottom + 8)}px`; pop.style.right = `${Math.max(12, Math.round(innerWidth - r.right))}px`; };
+  const open = (on) => { pop.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) { render(); place(); pop.querySelector('[aria-pressed="true"]')?.focus(); } };
+  b.onclick = (e) => { e.stopPropagation(); open(pop.hidden); };
+  pop.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', motion: 'full' }); ['mx-theme', 'mx-scene', 'mx-grad', 'mx-motion'].forEach((k) => put(k, '')); }
+    else {
+      const o = e.target.closest('[data-k]'); if (!o) return;
+      const k = o.dataset.k, v = o.dataset.v; S[k] = v; put(`mx-${k}`, v);
+      if (k === 'theme') { S.scene = TH[v].scene; S.grad = TH[v].grad; put('mx-scene', S.scene); put('mx-grad', S.grad); }
+    }
+    apply(); kick(); render();
+    pop.querySelector(`[data-k="${e.target.closest('[data-k]')?.dataset.k}"][aria-pressed="true"]`)?.focus();
+  });
+  document.addEventListener('click', () => { if (!pop.hidden) open(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); b.focus(); } });
+  addEventListener('resize', () => { if (!pop.hidden) place(); });
+  document.body.appendChild(pop);
+}
+
+// ---------------------------------------------------------------- tab bar: faded edges, wheel scrolls sideways, keep the open tab in view
+function tabbar() {
+  const t = document.querySelector('.hdr > .tabs'); if (!t) return;
+  const upd = () => { const over = t.scrollWidth > t.clientWidth + 2; t.classList.toggle('ov-l', over && t.scrollLeft > 2); t.classList.toggle('ov-r', over && t.scrollLeft + t.clientWidth < t.scrollWidth - 2); };
+  t.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
+  t.addEventListener('wheel', (e) => { if (t.scrollWidth <= t.clientWidth + 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); t.scrollLeft += e.deltaY; }, { passive: false });
+  const show = () => { const s = t.querySelector('[aria-selected="true"]'); if (!s) return; const l = s.offsetLeft - t.offsetLeft, r = l + s.offsetWidth; if (l < t.scrollLeft + 40 || r > t.scrollLeft + t.clientWidth - 40) t.scrollLeft = l - (t.clientWidth - s.offsetWidth) / 2; upd(); };
+  new MutationObserver(show).observe(t, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+  setTimeout(show, 300); upd();
+}
+
+function init() { const c = layers(); picker(); tabbar(); field(c); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
