@@ -1,0 +1,319 @@
+{
+ "built": "2026-12-13",
+ "books": {
+  "IPF": {
+   "title": "IPF Technical Rulebook, effective 1 March 2026 (v3)",
+   "url": "https://www.irishpowerliftingfederation.com/wp-content/uploads/2026/03/2026-IPF-Technical-Rulebook-effective-01-March-2026-v3.pdf"
+  },
+  "IWF": {
+   "title": "IWF Technical and Competition Rules & Regulations 2024",
+   "url": "https://pzpc.pl/download/file/7080"
+  }
+ },
+ "exercises": [
+  {
+   "id": "squat",
+   "name": "Back squat",
+   "view": "side view, whole body in frame",
+   "checks": [
+    {
+     "id": "depth",
+     "label": "Depth: hip below the top of the knee",
+     "measure": "hip_below_knee",
+     "tol": {},
+     "src": "IPF",
+     "where": "4.1 Squat, rule 3",
+     "page": 21,
+     "quote": "the lifter must bend the knees and lower the body until the top surface of the legs at the hip joint is lower than the top of the knees."
+    },
+    {
+     "id": "lock",
+     "label": "Knees locked at the finish",
+     "measure": "knee_locked_end",
+     "tol": {
+      "deg": 170
+     },
+     "src": "IPF",
+     "where": "4.1 Squat, rule 4",
+     "page": 21,
+     "quote": "The lifter must recover at will to an upright position with the knees locked."
+    },
+    {
+     "id": "bounce",
+     "label": "No dip on the way up",
+     "measure": "no_down_on_ascent",
+     "tol": {
+      "cm": 2
+     },
+     "src": "IPF",
+     "where": "4.1.1 Causes for disqualification, 2",
+     "page": 21,
+     "quote": "Double bouncing at the bottom of the lift, or any downward movement during the ascent."
+    },
+    {
+     "id": "feet",
+     "label": "Feet stay put",
+     "measure": "feet_still",
+     "tol": {
+      "cm": 4
+     },
+     "src": "IPF",
+     "where": "4.1.1 Causes for disqualification, 4",
+     "page": 21,
+     "quote": "Stepping backward or forward or moving the feet laterally."
+    }
+   ]
+  },
+  {
+   "id": "bench",
+   "name": "Bench press",
+   "view": "side view, lifter lying, camera at bench height",
+   "checks": [
+    {
+     "id": "depth",
+     "label": "Elbows to shoulder level or below",
+     "measure": "elbow_below_shoulder",
+     "tol": {},
+     "src": "IPF",
+     "where": "4.2 Bench press, rule 8",
+     "page": 22,
+     "quote": "the underside of both elbow joints is lowered level with or below the top surface of each respective shoulder joint"
+    },
+    {
+     "id": "lock",
+     "label": "Elbows locked at the finish",
+     "measure": "elbow_locked_end",
+     "tol": {
+      "deg": 165
+     },
+     "src": "IPF",
+     "where": "4.2.1 Causes for disqualification, 7",
+     "page": 24,
+     "quote": "Failure to press the bar to straight arms’ length elbows locked at the completion of the lift."
+    },
+    {
+     "id": "down",
+     "label": "Bar never sinks while pressing",
+     "measure": "no_down_on_ascent",
+     "tol": {
+      "cm": 2
+     },
+     "src": "IPF",
+     "where": "4.2.1 Causes for disqualification, 5",
+     "page": 24,
+     "quote": "Any downward movement of the whole of the bar in the course of being pressed out."
+    },
+    {
+     "id": "hips",
+     "label": "Hips stay on the bench",
+     "measure": "hip_still",
+     "tol": {
+      "cm": 3
+     },
+     "src": "IPF",
+     "where": "4.2.1 Causes for disqualification, 2",
+     "page": 24,
+     "quote": "any raising movement of the head, shoulders, or buttocks, from the bench"
+    }
+   ]
+  },
+  {
+   "id": "deadlift",
+   "name": "Deadlift",
+   "view": "side view, whole body and bar in frame",
+   "checks": [
+    {
+     "id": "lock",
+     "label": "Knees locked at the finish",
+     "measure": "knee_locked_end",
+     "tol": {
+      "deg": 170
+     },
+     "src": "IPF",
+     "where": "4.3.1 Causes for disqualification, 3",
+     "page": 25,
+     "quote": "Failure to lock the knees straight at the completion of the lift."
+    },
+    {
+     "id": "erect",
+     "label": "Stand erect, shoulders back",
+     "measure": "trunk_upright_end",
+     "tol": {
+      "deg": 10
+     },
+     "src": "IPF",
+     "where": "4.3.1 Causes for disqualification, 2",
+     "page": 25,
+     "quote": "Failure to stand erect with the shoulders back."
+    },
+    {
+     "id": "down",
+     "label": "Bar never sinks on the way up",
+     "measure": "no_down_on_ascent",
+     "tol": {
+      "cm": 2
+     },
+     "src": "IPF",
+     "where": "4.3.1 Causes for disqualification, 1",
+     "page": 25,
+     "quote": "Any downward movement of the bar before it reaches the final position."
+    },
+    {
+     "id": "feet",
+     "label": "Feet stay put",
+     "measure": "feet_still",
+     "tol": {
+      "cm": 4
+     },
+     "src": "IPF",
+     "where": "4.3.1 Causes for disqualification, 5",
+     "page": 25,
+     "quote": "Stepping backward or forward or moving the feet laterally."
+    }
+   ]
+  },
+  {
+   "id": "overhead",
+   "name": "Push press / overhead press / jerk",
+   "view": "side view, whole body and bar in frame",
+   "checks": [
+    {
+     "id": "arms",
+     "label": "Arms fully extended at the finish",
+     "measure": "elbow_locked_end",
+     "tol": {
+      "deg": 165
+     },
+     "src": "IWF",
+     "where": "2.6.1 Incomplete movements",
+     "page": 7,
+     "quote": "Uneven or incomplete extension of the arms at the completion of the lift."
+    },
+    {
+     "id": "knees",
+     "label": "Knees fully extended at the finish",
+     "measure": "knee_locked_end",
+     "tol": {
+      "deg": 170
+     },
+     "src": "IWF",
+     "where": "2.6.3 Incomplete movements",
+     "page": 7,
+     "quote": "Failing to fully extend the knees at the completion of the lift."
+    },
+    {
+     "id": "pause",
+     "label": "No pause while the arms extend",
+     "measure": "no_pause_press",
+     "tol": {
+      "s": 0.15
+     },
+     "src": "IWF",
+     "where": "2.5.1.3 Incorrect movements",
+     "page": 6,
+     "quote": "Pause during the extension of the arms."
+    },
+    {
+     "id": "hold",
+     "label": "Held still at the top",
+     "measure": "hold_top",
+     "tol": {
+      "s": 0.3,
+      "ms": 0.1
+     },
+     "src": "IWF",
+     "where": "2.2.1 Snatch (final position)",
+     "page": 4,
+     "quote": "The lifted weight must be maintained in the final motionless position, with both arms and legs fully extended"
+    }
+   ]
+  }
+ ],
+ "velocity": [
+  {
+   "pmcid": "PMC9036296",
+   "use": "mvt",
+   "quote": "For example, in the SQ, the MVT is about 0.30 m·s−1, in the Smith machine BP it is 0.15 m·s−1, and in the free-weight BP it is 0.18 m·s−1 , while in the Prone Bench Pull it is 0.50 m·s−1 ."
+  },
+  {
+   "pmcid": "PMC8898007",
+   "use": "mvt",
+   "quote": "Whereas researchers have found back squat MVT to be around 0.30 ms−1, others have recorded deadlift 1RM velocities as 0.16–0.17 ms−1 (Izquierdo et al., 2006; Sanchez-Medina, Perez & Gonzalez-Badillo, 2010)."
+  },
+  {
+   "pmcid": "PMC8156188",
+   "use": "vloss",
+   "quote": "The analyzed studies suggest that applying velocity losses of 10–20% can help induce neuromuscular adaptations and reduce neuromuscular fatigue."
+  },
+  {
+   "pmcid": "PMC8973460",
+   "use": "vloss",
+   "quote": "In this regard, a significant body of literature now suggests terminating training sets after VL20–25% has been reached."
+  }
+ ],
+ "refs": {
+  "PMC9036296": {
+   "pmcid": "PMC9036296",
+   "title": "Perception of Velocity during Free-Weight Exercises: Difference between Back Squat and Bench Press",
+   "journal": "Journal of Functional Morphology and Kinesiology",
+   "year": 2022,
+   "lic": "CC BY",
+   "doi": "10.3390/jfmk7020034",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9036296/",
+   "authors": [
+    "Ruggero Romagnoli",
+    "Maria Francesca Piacentini"
+   ]
+  },
+  "PMC8898007": {
+   "pmcid": "PMC8898007",
+   "title": "Reliability and validity of the multi-point method and the 2-point method’s variations of estimating the one-repetition maximum for deadlift and back squat exercises",
+   "journal": "PeerJ",
+   "year": 2022,
+   "lic": "CC BY",
+   "doi": "10.7717/peerj.13013",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8898007/",
+   "authors": [
+    "Onat Çetin",
+    "Zeki Akyildiz",
+    "Barbaros Demirtaş",
+    "Yılmaz Sungur",
+    "Filipe Manuel Clemente",
+    "Florin Cazan",
+    "et al."
+   ]
+  },
+  "PMC8156188": {
+   "pmcid": "PMC8156188",
+   "title": "Effects of Velocity-Based Training on Strength and Power in Elite Athletes—A Systematic Review",
+   "journal": "International Journal of Environmental Research and Public Health",
+   "year": 2021,
+   "lic": "CC BY",
+   "doi": "10.3390/ijerph18105257",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8156188/",
+   "authors": [
+    "Michał Włodarczyk",
+    "Przemysław Adamus",
+    "Jacek Zieliński",
+    "Adam Kantanista"
+   ]
+  },
+  "PMC8973460": {
+   "pmcid": "PMC8973460",
+   "title": "Using cluster and rest redistribution set structures as alternatives to resistance training prescription method based on velocity loss thresholds",
+   "journal": "PeerJ",
+   "year": 2022,
+   "lic": "CC BY",
+   "doi": "10.7717/peerj.13195",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8973460/",
+   "authors": [
+    "Ivan Jukic",
+    "Eric R. Helms",
+    "Michael R. McGuigan",
+    "Amador García-Ramos"
+   ]
+  }
+ },
+ "plate_mm": 450,
+ "note": "Rules quoted unchanged from the federations' rulebooks (short quotes with page, for reference) and CC BY articles. Tolerances are the app's own settings for 2D video, not from the sources."
+}

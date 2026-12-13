@@ -1772,3 +1772,13 @@ body.ask-open .ask-fab { display: none; }
 .ask-web h5 { margin: 10px 0 2px; } .ask-aibtns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 @media (max-width: 600px) { .ask-fab { right: 112px; bottom: 18px; padding: 9px 12px; } .ask-fab kbd { display: none; } }
 @media print { .ask-fab, .ask-panel { display: none !important; } }
+
+/* Brain map -> Predicted brain response (TRIBE v2), js/brain_tribe.js */
+#br-tribe { margin-top: 16px; }
+.tb-grid { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 960px) { .tb-grid { grid-template-columns: 1fr; } }
+.tb-side video { width: 100%; border-radius: 10px; background: #000; margin: 8px 0 4px; }
+.tb-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 8px 0; font-size: 12.5px; }
+.tb-stage canvas { width: 100%; height: 520px; display: block; border-radius: 14px; background: radial-gradient(800px 500px at 50% 40%, rgba(120,140,255,.10), transparent); }
+.tb-scale i { display: inline-block; width: 140px; height: 10px; border-radius: 5px; vertical-align: middle; background: linear-gradient(90deg, #1a7cff, #59b8ff 35%, #888 50%, #ff9a2a 65%, #ffe14d); }
+.tb-credit { font-size: 11.5px; }

@@ -1,0 +1,40 @@
+{
+ "built": "2026-12-13",
+ "mesh": {
+  "left": {
+   "n": 10242,
+   "faces": 20480
+  },
+  "right": {
+   "n": 10242,
+   "faces": 20480
+  }
+ },
+ "vertices": 20484,
+ "model": {
+  "name": "TRIBE v2",
+  "maker": "Meta FAIR (d'Ascoli et al. 2026)",
+  "licence": "CC BY-NC 4.0",
+  "card": "https://huggingface.co/facebook/tribev2",
+  "code": "https://github.com/facebookresearch/tribev2",
+  "paper": "https://arxiv.org/abs/2605.04326",
+  "demo": "https://aidemos.atmeta.com/tribev2/"
+ },
+ "readme_quote": "Predictions are for the \"average\" subject (see paper for details) and live on the fsaverage5 cortical mesh (~20k vertices). They are offset by 5 seconds in the past, in order to compensate for the hemodynamic lag.",
+ "clips": [
+  {
+   "id": "df3c51bf0e0a",
+   "title": "Two cells progressing through mitosis (3D light-sheet imaging)",
+   "licence": "CC BY 2.0",
+   "author": "Lorenzo C, Frongia C, Jorand R, Fehrenbach J, Weiss P, Maandhui A, Gay G, Ducommun B, Lobjois V",
+   "source": "https://commons.wikimedia.org/wiki/File:Live-cell-division-dynamics-monitoring-in-3D-large-spheroid-tumor-models-using-light-sheet-1747-1028-6-22-S10.ogv",
+   "video": "/meridian-4D/rt/life/vid/mitosis/df3c51bf0e0a.webm",
+   "T": 6,
+   "scale": 0.4293898642063141,
+   "mean_abs": 0.09220121055841446,
+   "events": {
+    "Video": 1
+   }
+  }
+ ]
+}

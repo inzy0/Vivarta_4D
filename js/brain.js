@@ -56,6 +56,10 @@ export async function startBrain() {
     const h = document.querySelector('#br-studio');
     if (h && !h.dataset.watch) { h.dataset.watch = '1'; const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./brain_studio.js').then((m) => m.startStudio(h)); } }, { rootMargin: '200px' }); io.observe(h); }
   }
+  { // Predicted brain response (TRIBE v2) below the studio (tools/tribe_brain_build.py)
+    const h = document.querySelector('#br-tribe');
+    if (h && !h.dataset.watch) { h.dataset.watch = '1'; const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./brain_tribe.js').then((m) => m.startTribe(h)); } }, { rootMargin: '200px' }); io.observe(h); }
+  }
   const status = $('#brain-status'), canvas = $('#brain-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.localClippingEnabled = true;

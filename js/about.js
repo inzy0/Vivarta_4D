@@ -26,6 +26,7 @@ export function startAbout() {
       ${pub ? '<li>This public copy runs Training 4D in your browser on a privacy-cleaned copy of the workbook. Nothing you enter is sent anywhere.</li>' : ''}
       ${pub && window.__GOOGLE_CLIENT_ID ? '<li>Sign in with Google (optional) uses Google Identity Services: Google confirms who you are and the page keeps your name, email and picture in this browser only, to keep your data apart. This site has no server and receives nothing; Google’s own privacy policy covers the sign-in itself. Sign-in does not sync between devices: use Export / Import.</li>' : ''}
       <li>The Ask window (Ctrl+I) answers from passages stored with the site. Live web results are fetched by your browser from Europe PMC and Wikipedia, and the external-AI buttons open those services in a new tab under their own terms; this site stores none of it beyond your recent questions in this browser.</li>
+      <li>Form check (Training 4D): the video you choose is read by your browser and never uploaded or saved; tracking, scores, the exported video and the report are made on your device.</li>
     </ul></section>
   <section class="card"><div class="card-h"><h2>Credits and licences</h2></div>${CREDITS}</section>
   <p class="fine">Free and non-commercial.</p>`;
