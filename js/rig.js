@@ -220,6 +220,13 @@ function buildSegments(atlas, J) {
       if (!key && /cartilage|hyoid|thyrohyoid|cricothyroid|vocal ligament/.test(n) && !/costal/.test(n)) key = 'v_C4'; // larynx and hyoid travel with the neck
     }
     if (!key && part.layer === 'skeleton' && geometry.boundingSphere.center.y > c2y) key = 'head';
+    // soft tissue that only lies near the arm at rest: chest-wall muscles and lung pieces stay on the rib cage,
+    // scapular muscles ride the shoulder girdle (nearest-axis put them on the humerus, so a raised arm swung them out)
+    if (!key && part.layer !== 'skeleton') {
+      const sd = /left/.test(n) ? 'l' : /right/.test(n) ? 'r' : null, c = geometry.boundingSphere.center;
+      if (/serratus|intercostal|subcostal|transversus thoracis|levator(es)? costa|pectoralis major|bronch|lung|pleura|pulmonary|lingula|trachea|thymus|mammary|breast/.test(n)) key = 'ribs';
+      else if (/pectoralis minor|subscapularis|supraspinatus|infraspinatus|teres (major|minor)|subclavius|rhomboid|levator scapulae/.test(n)) key = `${sd || (c.x * atlas.anchors.leftX > 0 ? 'l' : 'r')}_girdle`;
+    }
     if (!key) { // nearest segment axis (muscles, vessels, organs, remaining pieces)
       const c = geometry.boundingSphere.center; let best = null;
       for (const s of segList) { const d = distToSeg(c, s); if (!best || d < best[0]) best = [d, s.key]; }

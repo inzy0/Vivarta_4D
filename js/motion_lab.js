@@ -239,6 +239,7 @@ function fingerAngles(hands, t) {
       const [lo, hi] = j.id === 'thumb_mcp' ? FLIM_THUMB_MCP : FLIM[j.id.split('_')[1]];
       return Math.min(hi, Math.max(lo, hingeFlexion(h.world[j.p], h.world[j.j], h.world[j.n])));
     }));
+    L.handW = L.handW || {}; L.handW[k] = { w: h.world, t };
     L.fingers[k] = prev ? cur.map((a, i) => a.map((v, n) => prev[i][n] + 0.5 * (v - prev[i][n]))) : cur; // light smoothing
     L.fingers['t' + k] = t;
   }
@@ -260,6 +261,13 @@ function onFrame(fr) {
   if (!L.sx || !L.sz) return;
   const A = L.atlas.anchors, W = {};
   for (const i of NEED) W[i] = new THREE.Vector3(A.leftX * L.sx * w[i].x, -w[i].y, A.anterior * L.sz * -w[i].z);
+  // wrist + palm from the hand tracker: its 2nd / 5th knuckles (hand points 5, 17) are the same points the twin's hand is built on
+  // (2nd / 5th metacarpal heads), far steadier than the body tracker's hand points; they set wrist bend and forearm turn
+  for (const [k, wr, pk, ix] of [['l', 15, 17, 19], ['r', 16, 18, 20]]) {
+    const hw = L.handW?.[k]; if (!hw || fr.t - hw.t > 250) continue;
+    const o = hw.w[0], put = (pi, hi) => { const d = hw.w[hi]; W[pi] = W[wr].clone().add(new THREE.Vector3(A.leftX * L.sx * (d.x - o.x), -(d.y - o.y), A.anterior * L.sz * -(d.z - o.z))); vis[pi] = 1; };
+    put(pk, 17); put(ix, 5); vis[wr] = Math.max(vis[wr], 0.9);
+  }
   L.W = W; L.vis = vis; L.src = 'camera';
   footLift(res.landmarks[0], w, res.landmarks[0].map((p) => p.pvis ?? p.visibility ?? 1), fr.aspect || 16 / 9, fr.t);
   step(fr.t);
