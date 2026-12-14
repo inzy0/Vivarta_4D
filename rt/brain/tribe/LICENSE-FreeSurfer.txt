@@ -1,4 +1,4 @@
-This product includes fsaverage5 surfaces obtained under license from The General Hospital Corporation (FreeSurfer). Modified: converted from GIFTI to raw little-endian arrays; vertices and faces unchanged.
+This product includes fsaverage5 surfaces (and Destrieux labels, when present) obtained under license from The General Hospital Corporation (FreeSurfer). Modified: converted to raw little-endian arrays; vertices, faces and labels unchanged.
 
 #acl AdminGroup:read,write,delete,revert All:read
 
