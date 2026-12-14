@@ -128,7 +128,7 @@ function viewer(el) {
 
   // ---------- 3D
   const cv = el.querySelector('.bs-3d');
-  const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio));
+  const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
   const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x202030, 1.1));
   const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(120, -160, 200); scene.add(dl);
   const dl2 = new THREE.DirectionalLight(0x9ecbff, 0.5); dl2.position.set(-150, 150, -60); scene.add(dl2);
@@ -284,7 +284,7 @@ async function cellsView(el) {
       <div class="bs-ccard"><p class="fine muted">Click a cell.</p></div></aside></div>
     <p class="fine">${esc(H.source)}. ${esc(H.units)}. Layer and type are the dataset's own tags; counts (synapses, spines, myelin) are the dataset's measured properties.</p>`;
   const cv = el.querySelector('.bs-c3d');
-  const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio));
+  const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 1, 20000); cam.up.set(0, 1, 0);
   const oc = new OrbitControls(cam, cv); oc.enableDamping = true;
   const lines = [], box = new THREE.Box3();

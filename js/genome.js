@@ -204,7 +204,7 @@ function chem() {
 let R, S, C, OC, root;
 function initThree() {
   const cv = $('#gn-cv');
-  R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
+  R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
   S = new THREE.Scene(); S.background = new THREE.Color('#040a14'); S.fog = new THREE.FogExp2('#040a14', 0.004);
   S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
   C = new THREE.PerspectiveCamera(45, 1, 0.1, 3000); C.position.set(0, 0, 120);

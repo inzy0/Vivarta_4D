@@ -25,7 +25,7 @@ const M = { meshes: [], tissueOf: new Map(), cur: null, play: null };
 export async function startMolecular() {
   if (M.started) return; M.started = true;
   const status = $('#mol-status'), canvas = $('#mol-canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
   const scene = new THREE.Scene(); studio(renderer, scene);
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50); const controls = new OrbitControls(camera, canvas); controls.enableDamping = true;
   Object.assign(M, { renderer, scene, camera, controls });

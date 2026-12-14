@@ -59,7 +59,7 @@ export async function startTribe(host) {
   const NL = hemis.left.n;
 
   const canvas = $('#tb-canvas', host), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
   // fsaverage space: x = left->right, y = back->front, z = down->up. The camera always sits behind (-y) with z up;
   // views are made by turning the hemispheres, so OrbitControls keeps one fixed "up".
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 4000); cam.up.set(0, 0, 1); cam.position.set(0, -500, 0);

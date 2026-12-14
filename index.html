@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="/meridian-4D/css/lab.css">
 <link rel="stylesheet" href="/meridian-4D/css/training.css">
 <link rel="stylesheet" href="/meridian-4D/css/theme.css">
+<script>/* performance tier before first paint: "lite" on low-memory, few-core or small touch devices and on data saver; Theme > Performance overrides (mx-perf) */
+(function(){var o=null;try{o=localStorage.getItem('mx-perf')}catch(e){}var n=navigator,c=n.connection||{},m=n.deviceMemory||0,k=n.hardwareConcurrency||0,touch=matchMedia('(pointer:coarse)').matches;
+var low=!!c.saveData||/(^|-)2g$/.test(c.effectiveType||'')||(m&&m<=2)||(k&&k<=2)||(touch&&((m&&m<=4)||(k&&k<=4)||Math.min(screen.width,screen.height)<400));
+var fixed=o==='lite'||o==='full',t=fixed?o:(low?'lite':'full'),r=document.documentElement;r.dataset.perf=t;r.dataset.perfAuto=fixed?'0':'1';window.__pxCap=t==='lite'?1:2;})();</script>
 <script type="module" src="/meridian-4D/js/backdrop.js"></script>
 <script type="importmap">
 { "imports": {
@@ -39,6 +43,7 @@
       <p class="hdr-status"><span class="hs-ok" title="Tracking runs in WebAssembly in this browser. No frames leave this machine.">● On-device</span><span class="mono" id="fps">— fps</span><span class="hs-warn" title="Schematic overlays on surface landmarks and a single reference anatomy. Not imaging, not a diagnosis.">Education &amp; research only · not a diagnostic device</span></p>
     </div>
   </div>
+  <button type="button" class="chip hdr-menu" id="hdr-menu" aria-expanded="false" aria-controls="hdr-chips" aria-label="Open tools menu" title="Tools">☰</button>
   <nav class="tabs" role="tablist">
     <button role="tab" data-mode="home" aria-selected="false">Home</button>
     <button role="tab" data-mode="mirror" aria-selected="false">Live Mirror</button>
@@ -60,7 +65,7 @@
     <button role="tab" data-mode="ext" aria-selected="false">Extensions</button>
     <button role="tab" data-mode="about" aria-selected="false">About</button>
   </nav>
-  <div class="chips">
+  <div class="chips" id="hdr-chips">
     <span class="nav-arrows" role="group" aria-label="History"><button class="chip nav-ar" id="nav-back" title="Back (Alt+←)" aria-label="Back" disabled>←</button><button class="chip nav-ar" id="nav-fwd" title="Forward (Alt+→)" aria-label="Forward" disabled>→</button></span>
     <button class="chip cam-off-chip" id="cam-off-chip" title="Turn the camera off (every tab that uses it)">■ <span class="tl">Camera off</span></button>
     <button class="chip sq-btn" id="sq-open" title="Search the whole site (Ctrl+K)">🔍 <span class="tl">Search</span> <kbd>Ctrl K</kbd></button>

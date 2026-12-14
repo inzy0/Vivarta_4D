@@ -21,7 +21,13 @@ async function load(onStatus) {
   const center = [0, 1, 2].map((a) => mn[a] + span[a] / 2);
 
   const parts = []; // { part, geometry }
+  // Lite tier (low-end phones): skip vessels, nerves and organs (~52 of ~105 MB, and their memory); one tap loads all
+  const lite = document.documentElement.dataset.perf === 'lite' && sessionStorage.getItem('atlas-all') !== '1';
+  const SKIP = new Set(lite ? ['arteries', 'veins', 'nerves', 'organs'] : []);
+  index.skipped = index.layers.filter((L) => SKIP.has(L.key)).map((L) => L.key);
+  if (index.skipped.length) liteNote(index.layers.filter((L) => SKIP.has(L.key)).reduce((a, L) => a + L.bytes, 0));
   for (const L of index.layers) {
+    if (SKIP.has(L.key)) continue;
     onStatus(`Loading ${L.label} (${(L.bytes / 1e6).toFixed(1)} MB)…`);
     const buf = await (await fetch(`/meridian-4D/rt/atlas/${L.file}`)).arrayBuffer();
     for (const p of index.parts.filter((q) => q.layer === L.key)) {
@@ -110,4 +116,14 @@ export function regionOf3D(p, A) {
   if (p.y > (yS + yH) / 2 + 0.02) return 'thorax';
   if (p.y > yH + 0.04) return 'abdomen';
   return 'hip';
+}
+
+function liteNote(bytes) {
+  if (document.getElementById('atlas-lite-note')) return;
+  const d = document.createElement('div'); d.id = 'atlas-lite-note'; d.className = 'perf-toast'; d.setAttribute('role', 'status');
+  d.innerHTML = `Lite mode: arteries, veins, nerves and organs not loaded (saves ${(bytes / 1e6).toFixed(1)} MB). <button type="button" class="chip-btn">Load all layers</button> <button type="button" class="chip-btn" aria-label="Close">✕</button>`;
+  const [all, x] = d.querySelectorAll('button');
+  all.onclick = () => { sessionStorage.setItem('atlas-all', '1'); location.reload(); };
+  x.onclick = () => d.remove();
+  document.body.appendChild(d); setTimeout(() => d.remove(), 15000);
 }

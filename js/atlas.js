@@ -21,7 +21,7 @@ export async function startAtlas() {
   const status = $('#atlas-status');
   const canvas = $('#atlas-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
   renderer.localClippingEnabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
@@ -62,8 +62,8 @@ export async function startAtlas() {
   // ---- nervous system: central (brain from BodyParts3D + spinal cord fitted along this body's vertebral canal) and
   // peripheral (Z-Anatomy, CC BY-SA 4.0: spinal nerves and plexuses, cranial nerves along their course, sympathetic
   // trunks, ganglia and nerves, spinal ganglia). Shown as their own layers next to BodyParts3D's 'nerves' layer.
-  S.layers = index.layers.map((L) => (L.key === 'nerves' ? { ...L, label: 'CNS: brain, brainstem, cerebellum (+ cranial nerve roots)' } : L));
-  try {
+  S.layers = index.layers.filter((L) => !index.skipped?.includes(L.key)).map((L) => (L.key === 'nerves' ? { ...L, label: 'CNS: brain, brainstem, cerebellum (+ cranial nerve roots)' } : L));
+  if (!index.skipped?.includes('nerves')) try { // Lite tier skips the nerve layers (see atlas_data.js)
     status.textContent = 'Adding the spinal cord and peripheral nerves…';
     const [{ spinalCordGeometry }, { zNerveGeoms }] = await Promise.all([import('./cord.js'), import('./znerves.js')]);
     const [cord, zs] = await Promise.all([spinalCordGeometry(atlas), zNerveGeoms(atlas)]);

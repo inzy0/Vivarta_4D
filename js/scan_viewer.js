@@ -251,7 +251,7 @@ function show(host, vol) {
 
   // ---------- 3D volume rendering (ray marching, WebGL2)
   const cv = main.querySelector('.sv-3d');
-  const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio));
+  const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 0.01, 100); cam.up.set(0, 0, 1);
   const oc = new OrbitControls(cam, cv); oc.enableDamping = true;
   const step = Math.max(1, Math.ceil(Math.max(nx, ny, nz) / 256)), dx = Math.ceil(nx / step), dy = Math.ceil(ny / step), dz = Math.ceil(nz / step);

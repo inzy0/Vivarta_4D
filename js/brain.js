@@ -62,7 +62,7 @@ export async function startBrain() {
   }
   const status = $('#brain-status'), canvas = $('#brain-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.localClippingEnabled = true;
+  renderer.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio)); renderer.localClippingEnabled = true;
   const scene = new THREE.Scene(); studio(renderer, scene);
   const camera = new THREE.PerspectiveCamera(35, 1, 0.002, 20);
   const controls = new OrbitControls(camera, canvas); controls.enableDamping = true;

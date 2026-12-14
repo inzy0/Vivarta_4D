@@ -425,3 +425,57 @@ main.mode.home[hidden] { display: none !important; }
 .mx-own[aria-pressed="true"] { background: var(--grad); color: var(--on-accent); border-color: transparent; font-weight: 600; }
 :root[data-motion="off"] :is(.fx-rv, .fx-in) { opacity: 1 !important; transform: none !important; animation: none !important; filter: none !important; }
 @media (prefers-reduced-motion: reduce) { .fx-rv, .fx-in { opacity: 1 !important; transform: none !important; animation: none !important; } .fx-ripple { display: none; } }
+
+/* ---------------------------------------------------------------- Lite performance tier (low-end phones and PCs)
+   set by the head script in index.html (device memory / cores / small touch screen / data saver) or by the frame-rate
+   watchdog in backdrop.js; Theme > Performance overrides. Blur is the costliest effect on weak GPUs, so it goes first. */
+:root[data-perf="lite"] *, :root[data-perf="lite"] *::before, :root[data-perf="lite"] *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+:root[data-perf="lite"] #bg-field, :root[data-perf="lite"] #bg-aurora, :root[data-perf="lite"] #bg-grid { filter: none !important; }
+:root[data-perf="lite"] #bg-aurora, :root[data-perf="lite"] #bg-grid { animation: none !important; }
+:root[data-perf="lite"] { scroll-behavior: auto; }
+:root[data-perf="lite"] .card, :root[data-perf="lite"] section.card { box-shadow: none; }
+.perf-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9999; max-width: min(92vw, 560px); padding: 10px 16px; border-radius: 12px;
+  background: var(--panel, #10181c); color: var(--fg, #e8f6f0); border: 1px solid var(--line-strong, #2a3a40); font-size: 13px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.mx-note { margin: 6px 2px 2px; opacity: .8; line-height: 1.35; }
+
+/* ---------------------------------------------------------------- floating header (d14)
+   a glass bar inset from the window edges that floats over the page and stays locked at the top; the page shows
+   through it (blur on Full, near-solid on Lite); slims once the page scrolls; phones fold the tools into a menu */
+html body header.hdr {
+  position: sticky !important; top: 10px !important; z-index: 60; margin: 10px clamp(8px, 1.4vw, 22px) 0; border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 52%, transparent), color-mix(in srgb, var(--bg) 30%, transparent)) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important; -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+  box-shadow: 0 22px 60px -28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.03) !important;
+  transition: padding 0.28s ease, top 0.28s ease, background 0.28s ease, box-shadow 0.28s ease, row-gap 0.28s ease;
+  isolation: isolate;
+}
+/* light sheen across the glass, like the edge of a pane */
+html body header.hdr::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0.09), transparent 28%, transparent 70%, color-mix(in srgb, var(--accent) 10%, transparent)); }
+html body header.hdr::after { left: 22px !important; right: 22px !important; bottom: 0 !important; border-radius: 2px; }
+html body header.hdr > .tabs { background: color-mix(in srgb, var(--text) 3%, transparent) !important; border-color: color-mix(in srgb, var(--text) 8%, transparent) !important; border-radius: 14px; }
+/* scrolled: slimmer and a little more opaque so text under it does not fight the labels */
+html body header.hdr.is-floating { top: 6px !important; padding-top: 7px !important; padding-bottom: 7px !important; row-gap: 6px !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 52%, transparent)) !important; }
+html body header.hdr.is-floating .hdr-status { display: none; }
+html body header.hdr.is-floating .brand .mark { width: 30px; height: 30px; }
+html body header.hdr .brand .mark { transition: width 0.28s, height 0.28s; }
+:root[data-perf="lite"] body header.hdr, :root[data-perf="lite"] body header.hdr.is-floating { background: color-mix(in srgb, var(--bg) 92%, transparent) !important; transition: none; }
+.hdr-menu { display: none !important; }
+/* phones and narrow windows: brand + menu button on one line, tabs below; tools open as a floating panel */
+@media (max-width: 760px) {
+  html body header.hdr { grid-template-areas: "brand menu" "tabs tabs" !important; grid-template-columns: minmax(0, 1fr) auto !important; margin: 8px 8px 0; border-radius: 16px; padding: 8px 10px 7px !important; top: 6px !important; }
+  html body header.hdr .hdr-menu { display: inline-flex !important; grid-area: menu; width: 38px; height: 38px; justify-content: center; font-size: 17px; padding: 0 !important; }
+  html body header.hdr > .chips { display: none !important; }
+  html body header.hdr.menu-open > .chips { display: flex !important; flex-wrap: wrap !important; overflow: visible !important; position: absolute; top: calc(100% + 8px); left: 0; right: 0; gap: 8px; padding: 12px;
+    border-radius: 16px; border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
+    background: color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85); animation: hdr-drop 0.22s ease; }
+  html body header.hdr.menu-open > .chips .chip { height: 38px; }
+  html body header.hdr.menu-open > .chips .chip .tl { display: inline !important; }
+  html body header.hdr.menu-open > .chips .tool-sep { display: none; }
+  :root[data-perf="lite"] body header.hdr.menu-open > .chips { background: var(--bg2, var(--bg)); }
+}
+@keyframes hdr-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+:root[data-motion="off"] header.hdr.menu-open > .chips { animation: none; }

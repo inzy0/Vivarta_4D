@@ -243,7 +243,7 @@ function placeLens(frame, P) {
   const lens = $('#lens');
   lens.style.width = lens.style.height = `${2 * R}px`;
   lens.style.left = `${g.ox + P.x * g.k}px`; lens.style.top = `${g.oy + P.y * g.k}px`;
-  const px = Math.round(2 * R * Math.min(2, devicePixelRatio));
+  const px = Math.round(2 * R * Math.min(window.__pxCap || 2, devicePixelRatio));
   const hud = $('#lens-hud'); if (hud.width !== px) { hud.width = hud.height = px; }
   if ($('#lens-gl').width !== px) renderer.setSize(px, px, false); // pixel ratio is fixed at 1 in buildScene
   scanner.k = g.k;

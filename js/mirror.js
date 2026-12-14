@@ -25,20 +25,22 @@ const listeners = [];
 export const extern = { pose: false, hands: false }; // hands: Motion Lab drives the twin's fingers from the hand tracker
 export function subscribeFrames(fn) { listeners.push(fn); }
 
-// heavy model too slow on this machine (fewer than 20 tracked frames in its first 5 s): fall back to full, once, and say so
+// detection too slow on this device (under 10 tracked frames a second over the first 5 s): step down one mode
+// (Max accuracy -> Balanced -> Max speed -> Low-power), once per camera start, and say so
 let speed = null;
+const STEP_DOWN = { accuracy: 'balanced', balanced: 'speed', speed: 'eco' };
 function watchPoseSpeed(now) {
-  if (poseModel !== 'heavy') return;
   speed = speed || { t0: now, n: 0, done: false };
   if (speed.done) return;
   speed.n++;
   if (now - speed.t0 > 5000) {
     speed.done = true;
-    if (speed.n < 20) {
-      setPerfMode('balanced').then(() => {
-        const pm = document.querySelector('#perf-mode'); if (pm) pm.value = 'balanced';
-        const st = document.querySelector('#mirror-status'); if (st) st.textContent = `Live · Max accuracy ran at ${(speed.n / 5).toFixed(1)} fps here, switched to Balanced`;
-        const sel = document.querySelector('#lab-posemodel'); if (sel) sel.value = 'full';
+    const from = perfMode, to = STEP_DOWN[from], fps = speed.n / 5;
+    if (to && fps < 10) {
+      setPerfMode(to).then(() => {
+        const pm = document.querySelector('#perf-mode'); if (pm) pm.value = to;
+        const st = document.querySelector('#mirror-status'); if (st) st.textContent = `Live · ${PERF[from].label} ran at ${fps.toFixed(1)} fps here, switched to ${PERF[to].label}`;
+        const sel = document.querySelector('#lab-posemodel'); if (sel) sel.value = PERF[to].pose;
       });
     }
   }
@@ -52,7 +54,8 @@ export const PERF = {
   speed: { label: 'Max speed', pose: 'lite', face: 3, hands: 2, res: [960, 540] },
   eco: { label: 'Low-power PC', pose: 'lite', face: 6, hands: 4, res: [640, 360] },
 };
-let perfMode = (() => { try { return localStorage.getItem('perfMode') || 'balanced'; } catch { return 'balanced'; } })();
+const DEF_PERF = () => (document.documentElement.dataset.perf === 'lite' ? 'eco' : 'balanced'); // Lite devices start on the light models
+let perfMode = (() => { try { return localStorage.getItem('perfMode') || DEF_PERF(); } catch { return DEF_PERF(); } })();
 export function getPerfMode() { return perfMode; }
 export async function setPerfMode(m) {
   if (!PERF[m]) return; perfMode = m; try { localStorage.setItem('perfMode', m); } catch { /* private window */ }
@@ -87,6 +90,7 @@ const state = {
 
 // ------------------------------------------------------------------ setup
 export async function startMirror() {
+  speed = null; // re-check detection speed on every camera start
   if (state.running) return;
   if (state.starting) return state.starting;
   state.starting = startMirrorInner().finally(() => { state.starting = null; });

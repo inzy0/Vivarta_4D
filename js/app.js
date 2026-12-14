@@ -1,5 +1,3 @@
-import { initMirrorUI } from './mirror.js';
-import('./notes.js').then((m) => m.initNotes()).catch((e) => console.error('notes', e));
 import('./notes.js').then((m) => m.initNotes()).catch((e) => console.error('notes', e));
 
 let atlasLoaded = false;
@@ -7,6 +5,7 @@ let labLoaded = false;
 let brainLoaded = false;
 
 function setMode(mode, push = false) {
+  if (mode === 'mirror' || mode === 'lab' || mode === 'diag') loadMirror();
   const tab = mode === 'tissue' ? 'atlas' : mode; // Tissue, fascia & chains is the second view of the 3D Atlas tab
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === tab)));
   document.querySelectorAll('main.mode').forEach((m) => { m.hidden = m.id !== `mode-${mode}`; });
@@ -64,7 +63,11 @@ document.querySelector('#nav-fwd')?.addEventListener('click', () => history.forw
 if (window.navigation && 'canGoBack' in window.navigation) window.navigation.addEventListener('currententrychange', updateNavArrows);
 window.addEventListener('popstate', updateNavArrows);
 window.addEventListener('hashchange', updateNavArrows);
-initMirrorUI();
+// the camera module (pose models, 3D engine, scanner, AR) loads only when a camera view is opened: the landing page
+// and the reading tabs no longer download it, which matters most on phones and slow connections
+let mirrorP = null;
+const loadMirror = () => (mirrorP ||= import('./mirror.js').then((m) => { m.initMirrorUI(); return m; }).catch((e) => { mirrorP = null; console.error('mirror', e); }));
+document.querySelector('#cam-off-chip')?.addEventListener('click', () => { if (!mirrorP) window.dispatchEvent(new Event('cameras-off-all')); });
 import('./site_search.js').then((m) => m.initSearch()).catch((e) => console.error(e));
 import('./ask.js').then((m) => m.initAsk()).catch((e) => console.error(e));
 import('./mini_player.js').then((m) => m.initPlayer()).catch((e) => console.error(e));

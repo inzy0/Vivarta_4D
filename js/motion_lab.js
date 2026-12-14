@@ -98,7 +98,7 @@ async function startMotionLabInner() {
   const status = $('#lab-status');
   const canvas = $('#lab-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
   const scene = new THREE.Scene();
   studio(renderer, scene);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 50);

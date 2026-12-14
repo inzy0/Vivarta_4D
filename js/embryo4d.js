@@ -64,7 +64,7 @@ function fourD(el) {
     <aside class="e4-side"></aside></div>`;
   const cv = el.querySelector('canvas'), tip = el.querySelector('.e4-tip');
   const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  R.setPixelRatio(Math.min(2, devicePixelRatio)); R.localClippingEnabled = true; R.outputColorSpace = THREE.SRGBColorSpace;
+  R.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio)); R.localClippingEnabled = true; R.outputColorSpace = THREE.SRGBColorSpace;
   const S = new THREE.Scene();
   S.add(new THREE.HemisphereLight(0xdfe8ff, 0x20202a, 1.1));
   const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(3, 5, 4); S.add(dl);

@@ -36,10 +36,43 @@ const S = { theme: get('mx-theme') };
 if (!TH[S.theme]) S.theme = 'aurora';
 S.scene = SCENES.some((s) => s[0] === get('mx-scene')) ? get('mx-scene') : TH[S.theme].scene;
 S.grad = GRADS.some((g) => g[0] === get('mx-grad')) ? get('mx-grad') : TH[S.theme].grad;
-S.motion = MOTIONS.some((m) => m[0] === get('mx-motion')) ? get('mx-motion') : 'full';
-// surfaces: frosted glass (default) or solid panels; background blur in px; optional own palette
-S.surface = get('mx-surface') === 'solid' ? 'solid' : 'glass';
-S.blur = Math.max(0, Math.min(40, Number(get('mx-blur') ?? 14) || 0));
+// performance tier (set in index.html before paint): Lite = still background, solid panels, no blur, unless the visitor chose otherwise
+const isLite = () => document.documentElement.dataset.perf === 'lite';
+function tierDefaults() {
+  S.motion = MOTIONS.some((m) => m[0] === get('mx-motion')) ? get('mx-motion') : isLite() ? 'off' : 'full';
+  // surfaces: frosted glass (default) or solid panels; background blur in px; optional own palette
+  S.surface = ['glass', 'solid'].includes(get('mx-surface')) ? get('mx-surface') : isLite() ? 'solid' : 'glass';
+  S.blur = Math.max(0, Math.min(40, Number(get('mx-blur') || (isLite() ? 0 : 14)) || 0));
+}
+tierDefaults();
+S.perf = ['lite', 'full'].includes(get('mx-perf')) ? get('mx-perf') : 'auto';
+function setTier(t, why) {
+  const r = document.documentElement; r.dataset.perf = t; window.__pxCap = t === 'lite' ? 1 : 2;
+  tierDefaults(); apply(); kick();
+  window.dispatchEvent(new CustomEvent('perf-tier', { detail: { tier: t, why } }));
+}
+// automatic tier: if the page draws slower than ~24 frames a second for 3 s, switch to Lite once and say so
+function frameWatch() {
+  if (S.perf !== 'auto' || isLite() || reduce) return;
+  const gaps = []; let prev = 0, t0 = 0;
+  const tick = (now) => {
+    if (document.hidden) { prev = 0; requestAnimationFrame(tick); return; }
+    if (!t0) t0 = now; if (prev) gaps.push(now - prev); prev = now;
+    if (now - t0 < 3000) { requestAnimationFrame(tick); return; }
+    const med = gaps.sort((a, b) => a - b)[gaps.length >> 1] || 16;
+    if (med > 42) { setTier('lite', `drawing ran at ${(1000 / med).toFixed(0)} fps`); toast(`Switched to Lite for smoothness (page drew ${(1000 / med).toFixed(0)} fps). Theme → Performance to change.`); }
+  };
+  setTimeout(() => requestAnimationFrame(tick), 2500);
+}
+function autoTier() { // same test as the head script in index.html
+  const n = navigator, c = n.connection || {}, m = n.deviceMemory || 0, k = n.hardwareConcurrency || 0, touch = matchMedia('(pointer:coarse)').matches;
+  const low = !!c.saveData || /(^|-)2g$/.test(c.effectiveType || '') || (m && m <= 2) || (k && k <= 2) || (touch && ((m && m <= 4) || (k && k <= 4) || Math.min(screen.width, screen.height) < 400));
+  return low ? 'lite' : 'full';
+}
+function toast(msg) {
+  const d = document.createElement('div'); d.className = 'perf-toast'; d.setAttribute('role', 'status'); d.textContent = msg;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 7000);
+}
 const DEF_PAL = { accent: '#8de0c8', accent2: '#4fb3a5', accent3: '#ff8fc8', bg: '#05090c' };
 let PAL = DEF_PAL; try { PAL = { ...DEF_PAL, ...JSON.parse(get('mx-pal') || '{}') }; } catch { /* bad value */ }
 S.own = get('mx-own') === '1';
@@ -75,7 +108,7 @@ function field(canvas) {
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1, mx = 0, my = 0, px = -1e4, py = -1e4, clock = 0, prev = 0, last = 0;
   const oc = document.createElement('canvas'), octx = oc.getContext('2d');
-  const resize = () => { dpr = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); oc.width = Math.max(8, Math.round(W / 8)); oc.height = Math.max(8, Math.round(H / 8)); kick(); };
+  const resize = () => { dpr = Math.min(isLite() ? 1 : 1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); oc.width = Math.max(8, Math.round(W / 8)); oc.height = Math.max(8, Math.round(H / 8)); kick(); };
   addEventListener('resize', resize);
   addEventListener('pointermove', (e) => { mx = e.clientX / W - 0.5; my = e.clientY / H - 0.5; px = e.clientX; py = e.clientY; }, { passive: true });
   resize();
@@ -219,6 +252,9 @@ function picker() {
       <h4>Your palette</h4>
       <div class="mx-pal">${[['accent', 'Main'], ['accent2', 'Second'], ['accent3', 'Highlight'], ['bg', 'Background']].map(([k, l]) => `<label><input type="color" value="${PAL[k]}" data-pal="${k}"><span>${l}</span></label>`).join('')}
         <button type="button" class="mx-own" data-own aria-pressed="${S.own}">${S.own ? 'Using my palette ✓' : 'Use my palette'}</button></div>
+      <h4>Performance</h4>
+      <div class="mx-seg" role="group" aria-label="Performance">${[['auto', 'Auto'], ['lite', 'Lite'], ['full', 'Full']].map(([id, l]) => `<button type="button" data-perf="${id}" aria-pressed="${S.perf === id}">${l}</button>`).join('')}</div>
+      <p class="fine mx-note">${S.perf === 'auto' ? `Auto picked <b>${isLite() ? 'Lite' : 'Full'}</b> for this device.` : ''} Lite: still background, solid panels, no blur, lighter 3D (1× pixels, no vessels, nerves or organs until you ask), lighter camera models. Reload to apply fully.</p>
       <h4>Motion</h4>
       <div class="mx-seg" role="group" aria-label="Motion">${MOTIONS.map(([id, l]) => `<button type="button" data-k="motion" data-v="${id}" aria-pressed="${(reduce ? 'off' : S.motion) === id}"${reduce ? ' disabled' : ''}>${l}</button>`).join('')}</div>
       <div class="mx-foot"><span>${reduce ? 'Your system asks for reduced motion, so the background stays still.' : 'A theme brings its own background; change it after.'}</span><button type="button" data-reset>Reset</button></div>`;
@@ -229,6 +265,8 @@ function picker() {
   pop.addEventListener('click', (e) => {
     e.stopPropagation();
     if (e.target.closest('input')) return;
+    const pf = e.target.closest('[data-perf]');
+    if (pf) { S.perf = pf.dataset.perf; put('mx-perf', S.perf === 'auto' ? '' : S.perf); document.documentElement.dataset.perfAuto = S.perf === 'auto' ? '1' : '0'; setTier(S.perf === 'auto' ? autoTier() : S.perf, 'chosen'); render(); return; }
     if (e.target.closest('[data-own]')) { S.own = !S.own; put('mx-own', S.own ? '1' : '0'); apply(); kick(); render(); return; }
     if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', motion: 'full', surface: 'glass', blur: 14, own: false }); ['mx-theme', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); }
     else {
@@ -280,5 +318,20 @@ function effects() {
   }, { passive: true });
 }
 
-function init() { const c = layers(); picker(); tabbar(); field(c); effects(); }
+// ---------------------------------------------------------------- floating header: locks at the top, slims down once the page scrolls; phones get a tools menu
+function floatHeader() {
+  const h = document.querySelector('header.hdr'); if (!h) return;
+  let on = false;
+  const upd = () => { const y = Math.max(scrollY, document.scrollingElement?.scrollTop || 0); const f = y > 24; if (f !== on) { on = f; h.classList.toggle('is-floating', f); } };
+  addEventListener('scroll', upd, { passive: true }); upd();
+  const btn = document.getElementById('hdr-menu'), chips = document.getElementById('hdr-chips');
+  if (btn && chips) {
+    const set = (o) => { h.classList.toggle('menu-open', o); btn.setAttribute('aria-expanded', String(o)); btn.textContent = o ? '✕' : '☰'; };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); set(!h.classList.contains('menu-open')); });
+    chips.addEventListener('click', (e) => { if (e.target.closest('button, a') && !e.target.closest('#theme-btn')) set(false); });
+    document.addEventListener('click', (e) => { if (!h.contains(e.target)) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  }
+}
+function init() { const c = layers(); picker(); tabbar(); field(c); effects(); frameWatch(); floatHeader(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

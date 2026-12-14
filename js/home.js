@@ -116,11 +116,13 @@ function sky(host) {
   const spd = document.documentElement.dataset.motion === 'calm' ? 0.4 : 1;
   const ridge = (seed, amp, base, freq) => (x, t) => base + amp * (Math.sin(x * freq + seed + t * 0.00004) * 0.55 + Math.sin(x * freq * 2.3 + seed * 1.7 - t * 0.00003) * 0.3 + Math.sin(x * freq * 5.1 + seed * 2.9) * 0.15);
   const R = [ridge(1.3, 0.07, 0.70, 0.004), ridge(4.1, 0.06, 0.80, 0.006), ridge(7.7, 0.05, 0.90, 0.009)];
-  const P = Array.from({ length: 36 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, v: 0.00002 + Math.random() * 0.00005, p: i }));
-  cancelAnimationFrame(raf);
+  const lite = document.documentElement.dataset.perf === 'lite';
+  const P = Array.from({ length: lite ? 12 : 36 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, v: 0.00002 + Math.random() * 0.00005, p: i }));
+  cancelAnimationFrame(raf); let lastDraw = -1e9;
   const draw = (t) => {
     if (host.hidden) { raf = 0; return; }
-    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (t - lastDraw < (lite ? 66 : 33)) { raf = requestAnimationFrame(draw); return; } lastDraw = t; // background sky: 30 fps (Lite 15) is plenty
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(lite ? 1 : 1.5, devicePixelRatio || 1);
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const tt = t * spd;

@@ -40,7 +40,7 @@ export async function startTissue() {
 // ------------------------------------------------------------------ 3D
 async function scene3d() {
   const canvas = $('#tis-canvas'), status = $('#tis-status');
-  const ren = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio));
+  const ren = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
   const scene = new THREE.Scene(); studio(ren, scene);
   const cam = new THREE.PerspectiveCamera(32, 1, 0.01, 50), ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true;
   Object.assign(T, { ren, scene, cam, ctl });
