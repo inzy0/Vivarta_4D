@@ -19,6 +19,7 @@ import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rotAbout = (p, axis, deg) => new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(new THREE.Matrix4().makeRotationAxis(axis.clone().normalize(), THREE.MathUtils.degToRad(deg))).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
 let X = null;
+const FINGER_ORDER = ['thumb', 'index finger', 'middle finger', 'ring finger', 'little finger'];
 
 function meshPts(m, step = 3) { const pa = m.geometry.attributes.position, out = []; for (let i = 0; i < pa.count; i += step) out.push(V(pa.getX(i), pa.getY(i), pa.getZ(i))); return out; }
 function extreme(P, d) { let b = null, bv = -Infinity; for (const p of P) { const v = p.dot(d); if (v > bv) { bv = v; b = p; } } return b?.clone(); }
@@ -102,11 +103,13 @@ export function applyExtras(M, p, rhythm = true) {
       if (mf && mh && pro) { const W = mf.clone().multiply(Rr).multiply(mf.clone().invert()); X.desc(`${k}_hand`).forEach((s) => { const m = M.get(s); if (m) m.premultiply(W); }); }
     }
     // fingers (grip 0..1): MCP 80°, PIP 100°, DIP 70°; thumb MCP 50°, IP 70°
-    const grip = p[`${k}Grip`] || 0;
+    // or measured per joint: p.lFingers / p.rFingers = [[MCP, IP] thumb, [MCP, PIP, DIP] x 4] in degrees (camera hand tracker)
+    const grip = p[`${k}Grip`] || 0, fj = p[`${k}Fingers`];
     for (const f of o.fingers) {
       const angs = f.f === 'thumb' ? [50, 70] : [80, 100, 70], axis = f.f === 'thumb' ? X.ant.clone().multiplyScalar(o.med.dot(X.left) > 0 ? 1 : -1) : o.fAxis;
+      const meas = fj && fj[FINGER_ORDER.indexOf(f.f)];
       let C = new THREE.Matrix4();
-      f.ph.forEach((ph, i) => { const piv = ph.pivot.clone().applyMatrix4(C); C = rotAbout(piv, axis, grip * angs[i]).multiply(C); setLocal(ph.m, C); });
+      f.ph.forEach((ph, i) => { const piv = ph.pivot.clone().applyMatrix4(C); C = rotAbout(piv, axis, meas ? (meas[i] || 0) : grip * angs[i]).multiply(C); setLocal(ph.m, C); });
     }
     // toes: + flexion (curl), - extension
     const toe = p[`${k}Toe`] || 0;

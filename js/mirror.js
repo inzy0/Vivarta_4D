@@ -22,7 +22,7 @@ const GHOST_S = 0.2;
 // Other views (Motion Lab) subscribe to processed frames; `extern.pose` keeps
 // pose detection on for them even when the Body overlay is off.
 const listeners = [];
-export const extern = { pose: false };
+export const extern = { pose: false, hands: false }; // hands: Motion Lab drives the twin's fingers from the hand tracker
 export function subscribeFrames(fn) { listeners.push(fn); }
 
 // heavy model too slow on this machine (fewer than 20 tracked frames in its first 5 s): fall back to full, once, and say so
@@ -101,7 +101,7 @@ export function stopMirror() {
   const video = $('#cam'); try { video.srcObject?.getTracks().forEach((t) => t.stop()); } catch { /* already stopped */ }
   video.pause?.(); video.srcObject = null;
   try { [...multicam.cams].forEach((c) => removeCamera(c.id)); } catch (e) { console.error(e); }
-  extern.pose = false; state.lastRes = null;
+  extern.pose = false; extern.hands = false; state.lastRes = null;
   const ov = $('#overlay'); ov?.getContext('2d')?.clearRect(0, 0, ov.width, ov.height);
   document.body.classList.remove('cam-live');
   $('#mirror-start').hidden = false;
@@ -216,7 +216,7 @@ function processFrame(now, meta) {
   const t = ts / 1000, L = state.layers, sc = scanner.enabled, P = PERF[perfMode], k = state.k;
   // stagger face and hands across frames when they do not run every frame
   const runFace = (L.skull || L.brain || sc) && (k % P.face === 0);
-  const runHands = (L.hands || sc) && ((k + 1) % P.hands === 0);
+  const runHands = (L.hands || sc || extern.hands) && ((k + 1) % P.hands === 0);
   const runPose = !!(L.body || sc || extern.pose);
   if (state.worker) {
     // the worker is still on the previous frame: drop this one, so the overlay always shows the newest frame (no backlog)
@@ -238,7 +238,7 @@ function finishFrame(res, ts, ms) {
   const video = $('#cam'), canvas = $('#overlay'), now = performance.now(), t = ts / 1000, L = state.layers, sc = scanner.enabled;
   if (res.hands) state.lastHands = res.hands;
   if (res.face) state.lastFace = res.face;
-  const hands = (L.hands || sc) ? state.lastHands : null, face = (L.skull || L.brain || sc) ? state.lastFace : null, pose = res.pose || null;
+  const hands = (L.hands || sc || extern.hands) ? state.lastHands : null, face = (L.skull || L.brain || sc) ? state.lastFace : null, pose = res.pose || null;
   ST.detMs = ST.detMs ? ST.detMs * 0.9 + ms * 0.1 : ms; ST.det.push(now);
   if (state.lastResAt != null) { (ST.resIv ||= []).push(now - state.lastResAt); if (ST.resIv.length > 60) ST.resIv.shift(); } state.lastResAt = now;
   if (pose) watchPoseSpeed(now);
@@ -367,7 +367,7 @@ function render(canvas, res, t) {
     const sm = smooth((state.smoothers.hands[side] ||= new LandmarkSmoother(21, 1.5, 8)), lm, t).map(toScreen);
     const world = res.hands.worldLandmarks?.[i];
     if (world) for (const hj of HAND_JOINTS) track(`${side}_${hj.id}`, `${side} ${hj.finger} ${hj.joint}`, `${side} hand`, hingeFlexion(world[hj.p], world[hj.j], world[hj.n]), t, 'finger');
-    frame.hands.push({ side, pts: sm });
+    frame.hands.push({ side, pts: sm, world: world || null });
     if (!state.layers.hands) return;
     drawHand(ctx, sm, side, labels, t);
     if (state.layers.ghost) drawGhost(ctx, extrapolate(sm, GHOST_S), HAND_BONES.map((b) => ({ from: b.from, to: b.to })), null);

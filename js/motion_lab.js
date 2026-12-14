@@ -11,11 +11,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadAtlas } from './atlas_data.js';
 import { studio, materialFor, tissueKind, KIND_LABEL, DEPTH_CLASSES } from './look.js';
 import { buildRig, restLandmarks, LANDMARK_SEG, segmentFrames, solve, poseMatrices, posedPoint, angleAt, relEuler, refineThorax, refineTrunk, tiltPelvis, LUMBOPELVIC_ALPHA } from './rig.js';
-import { LandmarkSmoother } from './kinematics.js';
+import { LandmarkSmoother, hingeFlexion } from './kinematics.js';
 import { startMirror, stopMirror, subscribeFrames, extern } from './mirror.js';
 import { channels, bodyPosition, DrillRecognizer, DRILLS } from './drills.js';
 import { buildJointMap } from './joint_map.js';
-import { MUSCLE_ACTIONS } from './anatomy_maps.js';
+import { MUSCLE_ACTIONS, handJoints } from './anatomy_maps.js';
+import { initExtras, applyExtras, clearExtras } from './rig_extras.js';
 import { analyse, interpret, GROUPS, SOURCE as BSP_SOURCE } from './biomech.js';
 
 const $ = (s) => document.querySelector(s);
@@ -92,7 +93,7 @@ export function labLandmarksFor(p) { return landmarksFrom(commanded(p)).W; }
 let labStarted = null;
 export function startMotionLab() { return (labStarted ||= startMotionLabInner()); }
 async function startMotionLabInner() {
-  window.__lab = L;
+  window.__lab = L; L.feedFrame = onFrame; // test hook: push a frame as the camera would
   import('./exercise_lib.js').then((m) => m.initExerciseLibrary()).catch((e) => console.error('exercise library', e));
   const status = $('#lab-status');
   const canvas = $('#lab-canvas');
@@ -226,8 +227,28 @@ function applyMatrices() {
 
 // ------------------------------------------------------------------ live frames (from the camera loop)
 const NEED = [0, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+// fingers from the hand tracker: flexion at each joint (180 - angle between the two bones), in the subject's own left / right hand
+const HJ = handJoints(), FKEYS = ['thumb', 'index', 'middle', 'ring', 'little'];
+const FLIM = { mcp: [-20, 90], pip: [0, 110], dip: [-5, 80], ip: [-10, 80] }, FLIM_THUMB_MCP = [-10, 60];
+function fingerAngles(hands, t) {
+  L.fingers = L.fingers || { l: null, r: null, tl: 0, tr: 0 };
+  for (const h of hands || []) {
+    if (!h.world || (h.side !== 'L' && h.side !== 'R')) continue;
+    const k = h.side === 'L' ? 'l' : 'r', prev = L.fingers[k];
+    const cur = FKEYS.map((f) => HJ.filter((j) => j.id.startsWith(f + '_')).map((j) => {
+      const [lo, hi] = j.id === 'thumb_mcp' ? FLIM_THUMB_MCP : FLIM[j.id.split('_')[1]];
+      return Math.min(hi, Math.max(lo, hingeFlexion(h.world[j.p], h.world[j.j], h.world[j.n])));
+    }));
+    L.fingers[k] = prev ? cur.map((a, i) => a.map((v, n) => prev[i][n] + 0.5 * (v - prev[i][n]))) : cur; // light smoothing
+    L.fingers['t' + k] = t;
+  }
+  // a hand out of view for over a second relaxes back to straight
+  for (const k of ['l', 'r']) if (L.fingers[k] && t - L.fingers['t' + k] > 1000) L.fingers[k] = L.fingers[k].map((a) => a.map((v) => v * 0.85));
+}
+
 function onFrame(fr) {
   if (!L.rig || L.demo || L.studio || ($('#mode-lab').hidden && $('#mode-diag').hidden && !L.mirrorAR)) return;
+  fingerAngles(fr.hands, fr.t);
   const res = fr.pose; if (!res?.worldLandmarks?.length) return;
   const w = L.smoother.apply(res.worldLandmarks[0], fr.t);
   const vis = res.landmarks[0].map((p) => p.visibility ?? 1);
@@ -258,7 +279,9 @@ function step(t) {
     if (L.Fref === L.FrefRest) refineTrunk(L.rig, L.R, L.W);          // pelvis tilt + thorax solved together
     else tiltPelvis(L.R, L.R.pelvis.clone(), L.atlas.anchors);     // calibrated: apply the same lumbopelvic rhythm
   }
-  L.M = ground(poseMatrices(L.rig, L.R)); applyMatrices();
+  L.M = ground(poseMatrices(L.rig, L.R));
+  if (L.src === 'camera' && (L.fingers?.l || L.fingers?.r)) { initExtras(L); applyExtras(L.M, { lFingers: L.fingers.l, rFingers: L.fingers.r }, false); }
+  applyMatrices();
   L.meas = measure(L.W, L.R);
   L.lastFrameT = t;
   feedRecognizer(t);
@@ -576,8 +599,8 @@ function setupUI() {
   $('#lab-show-labels').onchange = (e) => { L.showLabels = e.target.checked; };
   $('#lab-ghost').onchange = (e) => { L.ghost.visible = e.target.checked; };
   $('#lab-cam-stop').onclick = () => stopMirror();
-  window.addEventListener('camera-off', () => { const v = $('#lab-video'); if (v) { v.pause(); v.srcObject = null; } });
-  $('#lab-cam').onclick = async () => { L.studio?.stop(); await startMirror(); extern.pose = true; const v = $('#lab-video'); v.srcObject = $('#cam').srcObject; v.play().catch(() => {}); L.demo = null; $('#lab-demo').textContent = 'Demo motion'; $('#lab-demo-name').textContent = ''; };
+  window.addEventListener('camera-off', () => { if (L.fingers && !L.studio) { L.fingers = null; clearExtras(); } const v = $('#lab-video'); if (v) { v.pause(); v.srcObject = null; } });
+  $('#lab-cam').onclick = async () => { L.studio?.stop(); await startMirror(); extern.pose = true; extern.hands = true; const v = $('#lab-video'); v.srcObject = $('#cam').srcObject; v.play().catch(() => {}); L.demo = null; $('#lab-demo').textContent = 'Demo motion'; $('#lab-demo-name').textContent = ''; };
   $('#lab-calib').onclick = calibrate;
   $('#lab-demo').onclick = () => { L.studio?.stop(); L.demo = L.demo ? null : true; $('#lab-demo').textContent = L.demo ? 'Stop demo' : 'Demo motion'; if (!L.demo) { $('#lab-demo-name').textContent = ''; } };
   $('#lab-selftest-btn').onclick = selfTest;

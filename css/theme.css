@@ -59,6 +59,13 @@
   --aur1: rgba(255, 181, 71, 0.16); --aur2: rgba(255, 94, 122, 0.20); --aur3: rgba(255, 157, 226, 0.12);
   --line: rgba(255, 190, 160, 0.14); --line-strong: rgba(255, 190, 160, 0.28);
 }
+:root[data-theme="glass"] {
+  --bg: #040a09; --bg2: #0b1a18;
+  --panel: rgba(16, 34, 31, 0.58); --panel-2: rgba(22, 44, 40, 0.50);
+  --line: rgba(190, 240, 225, 0.12); --line-strong: rgba(190, 240, 225, 0.26); --text: #eaf6f2; --muted: #8fa9a2;
+  --accent: #8de0c8; --accent2: #4fb3a5; --accent3: #e8f6f0; --on-accent: #031210;
+  --aur1: rgba(141, 224, 200, 0.16); --aur2: rgba(79, 179, 165, 0.18); --aur3: rgba(232, 246, 240, 0.06);
+}
 :root[data-theme="mono"] {
   --bg: #050506; --bg2: #16171c;
   --panel: rgba(18, 18, 22, 0.78); --panel-2: rgba(28, 28, 34, 0.66);
@@ -358,3 +365,63 @@ main.mode.home[hidden] { display: none !important; }
   .hm-card { left: 3%; right: 3%; } .hm-fin { grid-template-columns: 48px 1fr; } .hm-ficon { width: 48px; height: 48px; } .hm-open { grid-column: 1 / -1; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .hm-h span, .hm-stat b.in, .hm-fin { animation: none !important; } }
+
+/* ---------------------------------------------------------------- glass surfaces (data-surface="glass", Theme picker -> Surfaces)
+   Frosted panels: the moving background is blurred once (--bg-blur on the background layers), panels are tinted glass with a
+   soft glow rising from the bottom edge, a bright top rim and a deep shadow; buttons are glass pills with a light sweep. */
+#bg-field, #bg-aurora, #bg-grid { filter: blur(var(--bg-blur, 14px)) saturate(1.15); transform: scale(1.06); }
+:root[data-surface="glass"] {
+  --glass: radial-gradient(130% 90% at 50% 118%, color-mix(in srgb, var(--accent2) 30%, transparent) 0%, transparent 58%),
+           linear-gradient(165deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.025) 38%, rgba(0, 0, 0, 0.12) 100%),
+           color-mix(in srgb, var(--bg2) 52%, transparent);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -24px 48px -28px color-mix(in srgb, var(--accent) 30%, transparent);
+  --glass-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  --pill: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%) no-repeat -150% 0 / 250% 100%,
+          linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02)),
+          color-mix(in srgb, var(--bg2) 45%, transparent);
+}
+:root[data-surface="glass"] :is(.card, section.card, .layers, .plan, .img-card, .ask-card, .hp-ch, .hp-tcard, .hm-tile, .gen-rule, .gx-guide-in, .bs-timeline, .scan-bar, .mx-pop, .sq-dlg, .gen-kv > div) {
+  background: var(--glass) !important; border: 1px solid rgba(255, 255, 255, 0.10) !important; border-radius: 22px;
+  box-shadow: var(--glass-rim), var(--glass-shadow) !important;
+  backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+:root[data-surface="glass"] .gen-kv > div { border-radius: 14px; }
+:root[data-surface="glass"] :is(.card, .hp-ch, .hm-tile, .img-card, .hp-tcard):hover { border-color: color-mix(in srgb, var(--accent) 40%, transparent) !important;
+  box-shadow: var(--glass-rim), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent), 0 26px 60px -26px color-mix(in srgb, var(--accent2) 55%, transparent) !important; }
+:root[data-surface="glass"] :is(.chip, .chip-btn, .ghost-btn, .btn, .tabs button, .mx-opt, .mx-seg button, .mp-ib, .hm-chips a) {
+  background: var(--pill) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px -10px rgba(0, 0, 0, 0.7);
+  transition: background-position .7s ease, transform .2s, box-shadow .25s, border-color .25s;
+}
+:root[data-surface="glass"] .mx-opt { border-radius: 14px; }
+:root[data-surface="glass"] :is(.chip, .chip-btn, .ghost-btn, .btn, .tabs button, .mx-opt, .mx-seg button, .mp-ib, .hm-chips a):not(:disabled):hover {
+  background-position: 150% 0, 0 0, 0 0 !important; transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 18px -4px color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-surface="glass"] :is(.chip-btn.on, .ghost-btn.on, .tabs button[aria-selected="true"], .mx-opt[aria-pressed="true"], .mx-seg button[aria-pressed="true"]) {
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.25) 50%, transparent 65%) no-repeat -150% 0 / 250% 100%,
+              linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, transparent), color-mix(in srgb, var(--accent2) 30%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent) !important; color: #fff !important; }
+:root[data-surface="glass"] :is(.primary, .hm-open, .gen-act .btn) { border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 26px -12px color-mix(in srgb, var(--accent) 70%, transparent); }
+:root[data-surface="glass"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]), select, textarea) {
+  background: color-mix(in srgb, var(--bg2) 55%, transparent) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); backdrop-filter: blur(8px); }
+:root[data-surface="glass"] :is(input, select, textarea):focus { outline: none; border-color: color-mix(in srgb, var(--accent) 60%, transparent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+:root[data-surface="glass"] .hdr { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 40%, transparent)) !important; }
+/* entrance + press effects (js/backdrop.js effects) */
+.fx-rv { opacity: 0; transform: translateY(18px) scale(.985); }
+.fx-in { animation: fx-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.fx-rh { overflow: hidden; }
+.fx-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%); transform: scale(0); animation: fx-rip .65s ease-out forwards; }
+@keyframes fx-rip { to { transform: scale(1); opacity: 0; } }
+/* theme picker: surfaces, blur, own palette */
+.mx-range { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 8px 0 2px; }
+.mx-range input { flex: 1; accent-color: var(--accent); } .mx-range b { min-width: 38px; text-align: right; color: var(--text); font-weight: 600; }
+.mx-pal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end; }
+.mx-pal label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); cursor: pointer; }
+.mx-pal input[type=color] { width: 100%; height: 34px; padding: 0; border: 1px solid var(--line-strong); border-radius: 10px; background: none; cursor: pointer; }
+.mx-pal input[type=color]::-webkit-color-swatch-wrapper { padding: 3px; } .mx-pal input[type=color]::-webkit-color-swatch { border: 0; border-radius: 7px; }
+.mx-own { grid-column: 1 / -1; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); cursor: pointer; font-size: 12px; }
+.mx-own[aria-pressed="true"] { background: var(--grad); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+:root[data-motion="off"] :is(.fx-rv, .fx-in) { opacity: 1 !important; transform: none !important; animation: none !important; filter: none !important; }
+@media (prefers-reduced-motion: reduce) { .fx-rv, .fx-in { opacity: 1 !important; transform: none !important; animation: none !important; } .fx-ripple { display: none; } }

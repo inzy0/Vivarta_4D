@@ -15,6 +15,7 @@ const THEMES = [
   { id: 'forest', label: 'Forest', scene: 'topo', grad: 'diagonal', sw: ['#0b2219', '#1c4a35', '#a9d79b', '#efe3bf'] },
   { id: 'ocean', label: 'Ocean', scene: 'dots', grad: 'horizon', sw: ['#020a12', '#38e1d4', '#3b8bff', '#7cf3ff'] },
   { id: 'ember', label: 'Ember', scene: 'fluid', grad: 'horizon', sw: ['#0b0507', '#ffb547', '#ff5e7a', '#ff9de2'] },
+  { id: 'glass', label: 'Glass', scene: 'fluid', grad: 'mesh', sw: ['#040a09', '#8de0c8', '#4fb3a5', '#e8f6f0'] },
   { id: 'mono', label: 'Mono', scene: 'dots', grad: 'flat', sw: ['#050506', '#2a2b31', '#a6a9b6', '#f2f3f7'] },
 ];
 const SCENES = [
@@ -36,9 +37,25 @@ if (!TH[S.theme]) S.theme = 'aurora';
 S.scene = SCENES.some((s) => s[0] === get('mx-scene')) ? get('mx-scene') : TH[S.theme].scene;
 S.grad = GRADS.some((g) => g[0] === get('mx-grad')) ? get('mx-grad') : TH[S.theme].grad;
 S.motion = MOTIONS.some((m) => m[0] === get('mx-motion')) ? get('mx-motion') : 'full';
+// surfaces: frosted glass (default) or solid panels; background blur in px; optional own palette
+S.surface = get('mx-surface') === 'solid' ? 'solid' : 'glass';
+S.blur = Math.max(0, Math.min(40, Number(get('mx-blur') ?? 14) || 0));
+const DEF_PAL = { accent: '#8de0c8', accent2: '#4fb3a5', accent3: '#ff8fc8', bg: '#05090c' };
+let PAL = DEF_PAL; try { PAL = { ...DEF_PAL, ...JSON.parse(get('mx-pal') || '{}') }; } catch { /* bad value */ }
+S.own = get('mx-own') === '1';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
-function apply() { root.dataset.theme = S.theme; root.dataset.scene = S.scene; root.dataset.grad = S.grad; root.dataset.motion = reduce ? 'off' : S.motion; }
+const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v * (1 - k) + y[i] * k).toString(16).padStart(2, '0')).join(''); };
+const OWN_VARS = ['--accent', '--accent2', '--accent3', '--bg', '--bg2', '--panel', '--panel-2', '--line', '--line-strong', '--aur1', '--aur2', '--aur3', '--on-accent'];
+function apply() {
+  root.dataset.theme = S.theme; root.dataset.scene = S.scene; root.dataset.grad = S.grad; root.dataset.motion = reduce ? 'off' : S.motion;
+  root.dataset.surface = S.surface; root.style.setProperty('--bg-blur', `${S.blur}px`);
+  if (S.own) {
+    const { accent: a, accent2: b, accent3: c, bg } = PAL, bg2 = mixHex(bg, b, 0.16), al = (h, x) => `color-mix(in srgb, ${h} ${x}%, transparent)`;
+    const v = { '--accent': a, '--accent2': b, '--accent3': c, '--bg': bg, '--bg2': bg2, '--panel': al(bg2, 72), '--panel-2': al(bg2, 60), '--line': al(a, 16), '--line-strong': al(a, 32), '--aur1': al(a, 20), '--aur2': al(b, 22), '--aur3': al(c, 14), '--on-accent': bg };
+    for (const [k, x] of Object.entries(v)) root.style.setProperty(k, x);
+  } else OWN_VARS.forEach((k) => root.style.removeProperty(k));
+}
 apply();
 
 function layers() {
@@ -196,6 +213,12 @@ function picker() {
       <div class="mx-grid g3">${SCENES.map(([id, l, svg]) => `<button type="button" class="mx-opt" data-k="scene" data-v="${id}" aria-pressed="${S.scene === id}"><svg class="mx-ic" viewBox="0 0 36 32" aria-hidden="true">${svg}</svg>${l}</button>`).join('')}</div>
       <h4>Gradient</h4>
       <div class="mx-grid g5">${GRADS.map(([id, l]) => `<button type="button" class="mx-opt" data-k="grad" data-v="${id}" aria-pressed="${S.grad === id}"><span class="mx-sw" style="background:${gradPreview[id]}"></span>${l}</button>`).join('')}</div>
+      <h4>Surfaces</h4>
+      <div class="mx-seg" role="group" aria-label="Surfaces"><button type="button" data-k="surface" data-v="glass" aria-pressed="${S.surface === 'glass'}">Glass</button><button type="button" data-k="surface" data-v="solid" aria-pressed="${S.surface === 'solid'}">Solid</button></div>
+      <label class="mx-range">Background blur <input type="range" min="0" max="40" step="1" value="${S.blur}" data-blur> <b>${S.blur}px</b></label>
+      <h4>Your palette</h4>
+      <div class="mx-pal">${[['accent', 'Main'], ['accent2', 'Second'], ['accent3', 'Highlight'], ['bg', 'Background']].map(([k, l]) => `<label><input type="color" value="${PAL[k]}" data-pal="${k}"><span>${l}</span></label>`).join('')}
+        <button type="button" class="mx-own" data-own aria-pressed="${S.own}">${S.own ? 'Using my palette ✓' : 'Use my palette'}</button></div>
       <h4>Motion</h4>
       <div class="mx-seg" role="group" aria-label="Motion">${MOTIONS.map(([id, l]) => `<button type="button" data-k="motion" data-v="${id}" aria-pressed="${(reduce ? 'off' : S.motion) === id}"${reduce ? ' disabled' : ''}>${l}</button>`).join('')}</div>
       <div class="mx-foot"><span>${reduce ? 'Your system asks for reduced motion, so the background stays still.' : 'A theme brings its own background; change it after.'}</span><button type="button" data-reset>Reset</button></div>`;
@@ -205,7 +228,9 @@ function picker() {
   b.onclick = (e) => { e.stopPropagation(); open(pop.hidden); };
   pop.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', motion: 'full' }); ['mx-theme', 'mx-scene', 'mx-grad', 'mx-motion'].forEach((k) => put(k, '')); }
+    if (e.target.closest('input')) return;
+    if (e.target.closest('[data-own]')) { S.own = !S.own; put('mx-own', S.own ? '1' : '0'); apply(); kick(); render(); return; }
+    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', motion: 'full', surface: 'glass', blur: 14, own: false }); ['mx-theme', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); }
     else {
       const o = e.target.closest('[data-k]'); if (!o) return;
       const k = o.dataset.k, v = o.dataset.v; S[k] = v; put(`mx-${k}`, v);
@@ -213,6 +238,11 @@ function picker() {
     }
     apply(); kick(); render();
     pop.querySelector(`[data-k="${e.target.closest('[data-k]')?.dataset.k}"][aria-pressed="true"]`)?.focus();
+  });
+  pop.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.matches('[data-blur]')) { S.blur = +t.value; put('mx-blur', String(S.blur)); t.nextElementSibling.textContent = `${S.blur}px`; apply(); }
+    if (t.matches('[data-pal]')) { PAL = { ...PAL, [t.dataset.pal]: t.value }; put('mx-pal', JSON.stringify(PAL)); if (!S.own) { S.own = true; put('mx-own', '1'); const ob = pop.querySelector('[data-own]'); if (ob) { ob.setAttribute('aria-pressed', 'true'); ob.textContent = 'Using my palette ✓'; } } apply(); kick(); }
   });
   document.addEventListener('click', () => { if (!pop.hidden) open(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { open(false); b.focus(); } });
@@ -231,5 +261,24 @@ function tabbar() {
   setTimeout(show, 300); upd();
 }
 
-function init() { const c = layers(); picker(); tabbar(); field(c); }
+// ---------------------------------------------------------------- site-wide motion: cards rise into view, buttons ripple on press
+function effects() {
+  const still = () => reduce || root.dataset.motion === 'off';
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('fx-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' }) : null;
+  const SEL = '.card, .hp-ch, .hm-tile, .gen-rule, .img-card, .ask-card, .plan, .hp-tcard';
+  const watch = (el) => { if (!io || still() || el.dataset.fx) return; el.dataset.fx = '1'; const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { el.classList.add('fx-in'); return; } el.classList.add('fx-rv'); io.observe(el); };
+  const scan = (n) => { if (n.nodeType !== 1) return; if (n.matches?.(SEL)) watch(n); n.querySelectorAll?.(SEL).forEach(watch); };
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(scan))).observe(document.body, { childList: true, subtree: true });
+  scan(document.body);
+  document.addEventListener('pointerdown', (e) => {
+    if (still()) return;
+    const b = e.target.closest('button, .chip, .chip-btn, .ghost-btn, .btn, .primary, a.hm-open'); if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+    s.className = 'fx-ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    b.classList.add('fx-rh'); b.appendChild(s); setTimeout(() => s.remove(), 650);
+  }, { passive: true });
+}
+
+function init() { const c = layers(); picker(); tabbar(); field(c); effects(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
