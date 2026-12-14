@@ -258,3 +258,41 @@ body #static-banner { background: linear-gradient(90deg, rgba(255, 192, 103, 0.1
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .mode:not([hidden]) > * { animation: none; } }
 :root[data-motion="off"] .mode:not([hidden]) > * { animation: none; }
+
+/* ---------------------------------------------------------------- mini player: colour flow (js/mini_player.js) */
+@property --mp-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes mp-spin { to { --mp-a: 360deg; } }
+@keyframes mp-flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes mp-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent3) 55%, transparent), 0 0 18px -2px color-mix(in srgb, var(--accent) 70%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent3) 0%, transparent), 0 0 26px 2px color-mix(in srgb, var(--accent2) 80%, transparent); } }
+.mp {
+  border: 2.5px solid transparent !important; border-radius: 16px !important; isolation: isolate;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--accent2) 16%, var(--bg2)) 0%, var(--bg2) 45%, color-mix(in srgb, var(--accent3) 14%, var(--bg2)) 100%) padding-box,
+    conic-gradient(from var(--mp-a), var(--accent), var(--accent2), var(--accent3), var(--accent)) border-box !important;
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, .7), 0 0 34px -6px color-mix(in srgb, var(--accent2) 55%, transparent) !important;
+  animation: mp-spin calc(7s * var(--spd, 1)) linear infinite;
+}
+.mp.playing { animation-duration: calc(3.5s * var(--spd, 1)); box-shadow: 0 18px 50px -12px rgba(0, 0, 0, .7), 0 0 46px -4px color-mix(in srgb, var(--accent) 65%, transparent) !important; }
+.mp-h {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 48%, transparent), color-mix(in srgb, var(--accent2) 52%, transparent), color-mix(in srgb, var(--accent3) 48%, transparent), color-mix(in srgb, var(--accent) 48%, transparent));
+  background-size: 300% 100%; animation: mp-flow calc(9s * var(--spd, 1)) ease-in-out infinite;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent2) 40%, transparent) !important; padding: 8px 10px !important;
+}
+.mp-h b { background: var(--grad); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; letter-spacing: .02em; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 40%, transparent)); }
+.mp-title { color: var(--text) !important; opacity: .85; }
+.mp-ib { border-color: color-mix(in srgb, var(--accent2) 45%, transparent) !important; background: color-mix(in srgb, var(--accent2) 10%, transparent) !important; transition: background .2s, transform .15s, box-shadow .2s; }
+.mp-ib:hover { background: color-mix(in srgb, var(--accent) 24%, transparent) !important; box-shadow: 0 0 12px -2px color-mix(in srgb, var(--accent) 70%, transparent); transform: translateY(-1px); }
+.mp-play { background: var(--grad) !important; background-size: 200% 100% !important; color: var(--on-accent, #050a14) !important; border: 0 !important; font-weight: 800; border-radius: 999px !important; padding: 3px 16px !important;
+  animation: mp-flow calc(6s * var(--spd, 1)) ease-in-out infinite; box-shadow: 0 0 16px -3px color-mix(in srgb, var(--accent) 70%, transparent); }
+.mp.playing .mp-play { animation: mp-flow calc(3s * var(--spd, 1)) ease-in-out infinite, mp-pulse 1.8s ease-in-out infinite; }
+.mp input[type=range], .mp input[type=checkbox] { accent-color: var(--accent); }
+.mp-seek input { accent-color: var(--accent3); height: 4px; }
+.mp-video { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent2) 30%, transparent); }
+.mp-art { background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 55%), radial-gradient(circle at 80% 85%, color-mix(in srgb, var(--accent3) 32%, transparent), transparent 55%), linear-gradient(135deg, color-mix(in srgb, var(--accent2) 30%, var(--bg)), var(--bg)) !important;
+  background-size: 160% 160% !important; animation: mp-flow calc(10s * var(--spd, 1)) ease-in-out infinite; }
+.mp-q li.on .mp-qt { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.mp-adv { border-top-color: color-mix(in srgb, var(--accent2) 30%, transparent) !important; }
+#mp-open { background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent3) 22%, transparent)); background-size: 200% 100%; animation: mp-flow calc(8s * var(--spd, 1)) ease-in-out infinite; border-color: color-mix(in srgb, var(--accent2) 50%, transparent) !important; }
+:root[data-motion="off"] .mp, :root[data-motion="off"] .mp *, :root[data-motion="off"] #mp-open { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .mp, .mp *, #mp-open { animation: none !important; } }

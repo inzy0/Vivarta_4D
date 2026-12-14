@@ -164,7 +164,7 @@ function queue() {
 // ------------------------------------------------------------------ adapters: one interface for every source
 function stop() { try { AD?.destroy?.(); } catch { /* ignore */ } AD = null; const st = box.querySelector('#mp-stage'); [...st.children].forEach((c) => { if (c.id !== 'mp-msg') c.remove(); }); }
 function mount(tag, attrs = {}) { const st = box.querySelector('#mp-stage'); const el = document.createElement(tag); el.className = 'mp-media'; Object.assign(el, attrs); st.insertBefore(el, st.firstChild); return el; }
-const playing = (on) => { box.querySelector('#mp-play').textContent = on ? '⏸' : '▶'; };
+const playing = (on) => { box.querySelector('#mp-play').textContent = on ? '⏸' : '▶'; box.classList.toggle('playing', !!on); };
 async function start(i, t, autoplay) {
   const item = S.queue[i]; if (!item) return;
   S.i = i; ab = null; queue(); msg(''); stop();
