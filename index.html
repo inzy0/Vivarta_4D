@@ -27,7 +27,7 @@
 </head>
 <body>
 <header class="hdr">
-  <div class="brand">
+  <div class="brand" id="brand-home" role="link" tabindex="0" title="Meridian home" style="cursor:pointer">
     <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3"/>
       <circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -40,7 +40,8 @@
     </div>
   </div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-mode="mirror" aria-selected="true">Live Mirror</button>
+    <button role="tab" data-mode="home" aria-selected="false">Home</button>
+    <button role="tab" data-mode="mirror" aria-selected="false">Live Mirror</button>
     <button role="tab" data-mode="lab" aria-selected="false">Motion Lab 4D</button>
     <button role="tab" data-mode="diag" aria-selected="false">Diagnostics</button>
     <button role="tab" data-mode="atlas" aria-selected="false">3D Atlas</button>
@@ -60,6 +61,7 @@
     <button role="tab" data-mode="about" aria-selected="false">About</button>
   </nav>
   <div class="chips">
+    <span class="nav-arrows" role="group" aria-label="History"><button class="chip nav-ar" id="nav-back" title="Back (Alt+←)" aria-label="Back" disabled>←</button><button class="chip nav-ar" id="nav-fwd" title="Forward (Alt+→)" aria-label="Forward" disabled>→</button></span>
     <button class="chip cam-off-chip" id="cam-off-chip" title="Turn the camera off (every tab that uses it)">■ <span class="tl">Camera off</span></button>
     <button class="chip sq-btn" id="sq-open" title="Search the whole site (Ctrl+K)">🔍 <span class="tl">Search</span> <kbd>Ctrl K</kbd></button>
     <button class="chip mp-btn" id="an-open" title="Draw on the page: pencil, highlighter, laser pointer, pins (Alt+D)">✏ <span class="tl">Draw</span></button>
@@ -73,7 +75,8 @@
 </header>
 
 <!-- ============================================================ LIVE MIRROR -->
-<main id="mode-mirror" class="mode">
+<main id="mode-home" class="mode home" hidden></main>
+<main id="mode-mirror" class="mode" hidden>
   <section class="stage-wrap">
     <div class="stage">
       <video id="cam" playsinline muted></video>

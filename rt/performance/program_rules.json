@@ -1,0 +1,751 @@
+{
+ "built": "2026-12-14",
+ "rules": [
+  {
+   "id": "reps_pct",
+   "what": "Repetitions to failure at each % of 1RM (used to set a load from reps + reps in reserve)",
+   "use": {
+    "table": [
+     [
+      100,
+      1
+     ],
+     [
+      95,
+      2
+     ],
+     [
+      93,
+      3
+     ],
+     [
+      90,
+      4
+     ],
+     [
+      87,
+      5
+     ],
+     [
+      85,
+      6
+     ],
+     [
+      83,
+      7
+     ],
+     [
+      80,
+      8
+     ],
+     [
+      77,
+      9
+     ],
+     [
+      75,
+      10
+     ],
+     [
+      70,
+      11
+     ],
+     [
+      67,
+      12
+     ],
+     [
+      65,
+      15
+     ]
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC10933212",
+     "text": "For many years, a table of the REPS ~ %1RM relationship has been published in a commonly assigned strength training textbook (Table 1) ."
+    },
+    {
+     "pmcid": "PMC10933212",
+     "text": "The current REPS ~ %1RM table provides only point estimates for the number of repetitions that individuals might be expected to complete at a given relative load."
+    },
+    {
+     "pmcid": "PMC10933212",
+     "text": "Analysis of moderators suggested little influences of sex, age, or training status on the REPS ~ %1RM relationship, thus the general main model REPS ~ %1RM table can be applied to all individuals and to all exercises other than the bench press and leg press."
+    }
+   ],
+   "table_from": "PMC10933212 Table 1 (textbook table reproduced in the article)"
+  },
+  {
+   "id": "public_health",
+   "what": "Starting dose for everyone: days a week, sets, reps, rep speed and rest",
+   "use": {
+    "days_min": 2,
+    "sets": [
+     1,
+     3
+    ],
+    "reps": [
+     8,
+     15
+    ],
+    "con_s": [
+     1,
+     2
+    ],
+    "ecc_s": [
+     1,
+     2
+    ],
+    "rest_min": [
+     1,
+     3
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC11127831",
+     "text": "Public health bodies recommend that individuals participate in resistance exercise or other muscle-strengthening activities (e.g., heavy gardening or carrying heavy loads) ≥ 2 days per week ."
+    },
+    {
+     "pmcid": "PMC11127831",
+     "text": "The guidelines also recommend that each exercise be performed for one to three sets of 8–15 eccentric–concentric repetitions using a moderate movement speed (1–2 s concentric and 1–2 s eccentric) and interset rests of 1–3 min."
+    }
+   ]
+  },
+  {
+   "id": "load_by_level",
+   "what": "Load and reps by training level for strength",
+   "use": {
+    "novice": {
+     "pct": [
+      60,
+      70
+     ],
+     "reps": [
+      8,
+      12
+     ]
+    },
+    "advanced": {
+     "pct": [
+      80,
+      100
+     ],
+     "reps": [
+      1,
+      6
+     ]
+    }
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC8310485",
+     "text": "For maximum strength gains, the ACSM recommends that novice to intermediate individuals should use loads corresponding to 60–70%1RM for 8–12 repetitions (which translates to a total TUT of 24–60 s per set), for advanced individuals loads of 80–100%1RM for 1–6 repetitions (which translates to a total TUT of 3–25 s per set) to maximize muscular strength ."
+    }
+   ]
+  },
+  {
+   "id": "untrained",
+   "what": "Untrained people: load, days and sets per exercise",
+   "use": {
+    "pct": 60,
+    "days": 3,
+    "sets": 4
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC5684266",
+     "text": "In their consideration of untrained populations, they recommended RT loading at 60% of 1RM for 3 days·week−1 and employing four sets per exercise."
+    }
+   ]
+  },
+  {
+   "id": "strength_reps",
+   "what": "Strength blocks: reps per set and rep speed",
+   "use": {
+    "reps": [
+     1,
+     5
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC8310485",
+     "text": "The recommendations for strength development include a low number of repetitions 1–5 with volitional movement tempo, which translates approximately to 2–5 s of TUT for one repetition."
+    }
+   ]
+  },
+  {
+   "id": "hyp_volume",
+   "what": "Muscle growth: hard sets per muscle per week, and how close to failure",
+   "use": {
+    "sets_week": [
+     12,
+     20
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC9935748",
+     "text": "Our findings suggest that during RT, achieving a sufficient proximity-to-failure coupled with an adequate set volume for a given muscle group (approximately 12–20 sets performed per week on average ) are key determinants of muscle hypertrophy, rather than any specific benefit of performing RT to momentary muscular failure per se."
+    }
+   ]
+  },
+  {
+   "id": "rir",
+   "what": "Reps in reserve (RIR): how a set's effort is written",
+   "use": {
+    "example_rir": 2,
+    "example_reps": [
+     10,
+     15
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC9908800",
+     "text": "Nonetheless, subjective RIR prediction is likely the most practical method of controlling proximity-to-failure during RT as it can be easily implemented in an RT prescription (e.g. 3 sets of 10–15 repetitions with 2-RIR), particularly in resistance-trained individuals, and its rigorous application in research may address current methodological limitations and help better translate findings to practical recommendations."
+    },
+    {
+     "pmcid": "PMC11766398",
+     "text": "RPE based on RIR seems to be an effective prescription method for resistance training in cardiac rehabilitation, showing similar efficacy to the standardized practice of percentage of 1RM."
+    }
+   ]
+  },
+  {
+   "id": "recovery_48h",
+   "what": "Recovery between hard sessions for the same lift",
+   "use": {
+    "hours": 48
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC9908800",
+     "text": "A slight decrement in neuromuscular function when RT was performed to momentary muscular failure and 1-RIR was sustained at 24 h post-exercise versus 3-RIR, with 48 h of recovery post-exercise likely sufficient for complete recovery of neuromuscular function when RT is performed for six sets on the barbell bench press exercise, independent of the proximity-to-failure reached."
+    }
+   ]
+  },
+  {
+   "id": "rest_hyp",
+   "what": "Rest between sets for muscle growth",
+   "use": {
+    "min_s": 60,
+    "plateau_s": 90
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC11349676",
+     "text": "In conclusion, results suggest a small hypertrophic benefit to employing inter-set rest interval durations >60 s, perhaps mediated by reductions in volume load."
+    },
+    {
+     "pmcid": "PMC11349676",
+     "text": "However, our analysis did not detect appreciable differences in hypertrophy when resting >90 s between sets, consistent with evidence that detrimental effects on volume load tend to plateau beyond this time-frame."
+    }
+   ]
+  },
+  {
+   "id": "power_load",
+   "what": "Power and jumping: load as % of 1RM",
+   "use": {
+    "power_pct": [
+     40,
+     70
+    ],
+    "jump_pct": 30
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC11239729",
+     "text": "Improvements in strength are likely to be maximised with the heaviest loads, whereas vertical jump performance may be maximised with relatively light loads (~ 30% 1RM), and power with low to moderate loads (40–70% 1RM)."
+    }
+   ]
+  },
+  {
+   "id": "maintenance",
+   "what": "Maintenance / in-season / busy weeks: the smaller weekly dose",
+   "use": {
+    "sets": [
+     2,
+     4
+    ],
+    "times": [
+     2,
+     3
+    ],
+    "sets_week": [
+     4,
+     12
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC8449772",
+     "text": "Regarding weekly training volume, current guidelines recommend performing 2–4 sets per muscle group for 2–3 times a week , which corresponds to a weekly training volume of 4–12 sets per muscle group."
+    }
+   ]
+  },
+  {
+   "id": "deload",
+   "what": "Deload weeks: how often, how long, what changes",
+   "use": {
+    "every_weeks": [
+     4,
+     6
+    ],
+    "days": 7,
+    "every_weeks_wide": [
+     4,
+     8
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC10511399",
+     "text": "Deloading is generally undertaken every 4–6 weeks for a period of ~ 7 days, although some deloads might range in duration from a singular training session to 2 weeks ."
+    },
+    {
+     "pmcid": "PMC10511399",
+     "text": "In this dimension (Table 2), the expert panel considered deloading to be a reduction in overall training demand facilitated through a decrease in either training volume or intensity of effort."
+    },
+    {
+     "pmcid": "PMC10511399",
+     "text": "Coaches might also reduce the overall intensity of effort by decreasing the percentage of one-repetition maximum (1-RM) or stopping sets further from muscular failure (i.e., increasing repetitions in reserve)."
+    },
+    {
+     "pmcid": "PMC10948666",
+     "text": "The typical duration of a deload was 6.4 ± 1.7 days, integrated into the training programme every 5.6 ± 2.3 weeks."
+    }
+   ]
+  },
+  {
+   "id": "deload_optional",
+   "what": "Short blocks may not need a deload",
+   "use": {
+    "weeks_max": 9,
+    "sets_week_max": 90
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC10809978",
+     "text": "From a research standpoint, our results suggest that relatively short-term investigations (≤ 9 weeks) with training volumes ≤ 90 total sets per week do not require deloads to facilitate recovery in young participants."
+    },
+    {
+     "pmcid": "PMC10809978",
+     "text": "In conclusion, our findings suggest that a 1-week deload period at the midpoint of a 9-week RT program appears to negatively influence measures of lower body muscle strength but has no effect on lower body hypertrophy, power or local muscular endurance."
+    }
+   ]
+  },
+  {
+   "id": "taper",
+   "what": "Taper before a competition or test",
+   "use": {
+    "volume_cut": [
+     30,
+     70
+    ],
+    "pct_min": 85,
+    "weeks": [
+     1,
+     2
+    ],
+    "off_days": [
+     2,
+     7
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC10948666",
+     "text": "Tapering recommendations and practices (for strength athletes) that appear within the literature include reducing volume by ~ 30–70% whilst maintaining intensity ≥ 85% 1RM, using an exponential or step-like taper for 1–2 weeks prior to competition, and with a short cessation period of 2–7 days ."
+    }
+   ]
+  },
+  {
+   "id": "timeline",
+   "what": "How long before muscle growth shows",
+   "use": {
+    "weeks": 6
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC10948666",
+     "text": "Similarly, resistance training provokes adaptive responses within skeletal muscle that increase cross-sectional area incrementally as muscle protein accretion accumulates to observable levels, typically evident after 6 or more weeks of training ."
+    }
+   ]
+  },
+  {
+   "id": "youth",
+   "what": "Youth athletes (conventional strength programmes)",
+   "use": {
+    "weeks_min": 23,
+    "sets": 5,
+    "reps": [
+     6,
+     8
+    ],
+    "pct": [
+     80,
+     89
+    ],
+    "rest_min": [
+     3,
+     4
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC4941165",
+     "text": "A training period of more than 23 weeks, 5 sets per exercise, 6–8 repetitions per set, a training intensity of 80–89% of 1 RM, and 3–4 min rest between sets were most effective for conventional RT programmes to improve muscle strength in youth athletes."
+    }
+   ]
+  },
+  {
+   "id": "progress_reps",
+   "what": "When to add load (double progression)",
+   "use": {
+    "extra_reps": [
+     1,
+     2
+    ],
+    "upper_pct": [
+     2,
+     10
+    ],
+    "lower_pct": [
+     2,
+     15
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC6820510",
+     "text": "On the other hand, if a subject was able to perform one or two more repetitions (i.e., 13-14 repetitions), the load was increased by 2-10% for the upper body and 2-15% for lower body exercises ()."
+    },
+    {
+     "pmcid": "PMC5944280",
+     "text": "Briefly, when subjects could have achieved more than 2 repetitions over the prescribed number, the load was increased by 2–5%."
+    }
+   ]
+  },
+  {
+   "id": "progress_week",
+   "what": "Weekly load step",
+   "use": {
+    "upper_pct": [
+     2,
+     5
+    ],
+    "lower_pct": [
+     5,
+     10
+    ]
+   },
+   "quotes": [
+    {
+     "pmcid": "PMC6215847",
+     "text": "The training was adjusted weekly (increase/decrease of 2–5 and 5–10% for upper and lower limbs, respectively) as recommended by Schoenfeld et al."
+    }
+   ]
+  },
+  {
+   "id": "tempo_mix",
+   "what": "Tempo: mixing slow and fast reps",
+   "use": {},
+   "quotes": [
+    {
+     "pmcid": "PMC8310485",
+     "text": "Furthermore, it must be stated that controlled movement tempos (e.g., 6/0/1/0) do not have to be used in every set or in every repetition , (Table 5)."
+    },
+    {
+     "pmcid": "PMC8310485",
+     "text": "It can be speculated that alternating one set with a slower tempo (e.g., 5/0/5/0) and one with a faster one (e.g., 1/0/X/0) or performing “SLO/FAS super-sets” could combine the benefits of both, faster and slower movement tempos."
+    }
+   ]
+  }
+ ],
+ "settings": {
+  "round_kg": 2.5,
+  "pct_cap": 90,
+  "start_step": "lowest step of the quoted range",
+  "deload_change": "sets halved and 1-2 more reps in reserve (the quote allows less volume or less effort; the split is a setting)",
+  "volume_ramp": "weekly sets rise from the bottom to the top of the quoted range across a block, then reset after the deload"
+ },
+ "refs": {
+  "PMC10933212": {
+   "pmcid": "PMC10933212",
+   "title": "Maximal Number of Repetitions at Percentages of the One Repetition Maximum: A Meta-Regression and Moderator Analysis of Sex, Age, Training Status, and Exercise",
+   "journal": "Sports Medicine (Auckland, N.z.)",
+   "year": 2023,
+   "lic": "CC BY",
+   "doi": "10.1007/s40279-023-01937-7",
+   "authors": [
+    "James L. Nuzzo",
+    "Matheus D. Pinto",
+    "Kazunori Nosaka",
+    "James Steele"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10933212/"
+  },
+  "PMC11127831": {
+   "pmcid": "PMC11127831",
+   "title": "Resistance Exercise Minimal Dose Strategies for Increasing Muscle Strength in the General Population: an Overview",
+   "journal": "Sports Medicine (Auckland, N.z.)",
+   "year": 2024,
+   "lic": "CC BY",
+   "doi": "10.1007/s40279-024-02009-0",
+   "authors": [
+    "James L. Nuzzo",
+    "Matheus D. Pinto",
+    "Benjamin J. C. Kirk",
+    "Kazunori Nosaka"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11127831/"
+  },
+  "PMC8310485": {
+   "pmcid": "PMC8310485",
+   "title": "The Influence of Movement Tempo During Resistance Training on Muscular Strength and Hypertrophy Responses: A Review",
+   "journal": "Sports Medicine (Auckland, N.z.)",
+   "year": 2021,
+   "lic": "CC BY",
+   "doi": "10.1007/s40279-021-01465-2",
+   "authors": [
+    "Michal Wilk",
+    "Adam Zajac",
+    "James J. Tufano"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8310485/"
+  },
+  "PMC5684266": {
+   "pmcid": "PMC5684266",
+   "title": "The Effect of Weekly Set Volume on Strength Gain: A Meta-Analysis",
+   "journal": "Sports Medicine (Auckland, N.z.)",
+   "year": 2017,
+   "lic": "CC BY",
+   "doi": "10.1007/s40279-017-0762-7",
+   "authors": [
+    "Grant W. Ralston",
+    "Lon Kilgore",
+    "Frank B. Wyatt",
+    "Julien S. Baker"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5684266/"
+  },
+  "PMC9935748": {
+   "pmcid": "PMC9935748",
+   "title": "Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis",
+   "journal": "Sports Medicine (Auckland, N.z.)",
+   "year": 2022,
+   "lic": "CC BY",
+   "doi": "10.1007/s40279-022-01784-y",
+   "authors": [
+    "Martin C. Refalo",
+    "Eric R. Helms",
+    "Eric. T. Trexler",
+    "D. Lee Hamilton",
+    "Jackson J. Fyfe"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748/"
+  },
+  "PMC9908800": {
+   "pmcid": "PMC9908800",
+   "title": "Influence of Resistance Training Proximity-to-Failure, Determined by Repetitions-in-Reserve, on Neuromuscular Fatigue in Resistance-Trained Males and Females",
+   "journal": "Sports Medicine - Open",
+   "year": 2023,
+   "lic": "CC BY",
+   "doi": "10.1186/s40798-023-00554-y",
+   "authors": [
+    "Martin C. Refalo",
+    "Eric R. Helms",
+    "D. Lee Hamilton",
+    "Jackson J. Fyfe"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9908800/"
+  },
+  "PMC11766398": {
+   "pmcid": "PMC11766398",
+   "title": "Rate of Perceived Exertion Based on Repetitions in Reserve Versus Percentage of One-Repetition Maximum for Resistance Training Prescription in Cardiac Rehabilitation: A Pilot Study",
+   "journal": "Journal of Cardiovascular Development and Disease",
+   "year": 2024,
+   "lic": "CC BY",
+   "doi": "10.3390/jcdd12010008",
+   "authors": [
+    "Alessandro Gismondi",
+    "Ferdinando Iellamo",
+    "Giuseppe Caminiti",
+    "Barbara Sposato",
+    "Emanuele Gregorace",
+    "Valentino D’Antoni",
+    "et al."
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11766398/"
+  },
+  "PMC11349676": {
+   "pmcid": "PMC11349676",
+   "title": "Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy",
+   "journal": "Frontiers in Sports and Active Living",
+   "year": 2024,
+   "lic": "CC BY",
+   "doi": "10.3389/fspor.2024.1429789",
+   "authors": [
+    "Alec Singer",
+    "Milo Wolf",
+    "Leonardo Generoso",
+    "Elizabeth Arias",
+    "Kenneth Delcastillo",
+    "Edwin Echevarria",
+    "et al."
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/"
+  },
+  "PMC11239729": {
+   "pmcid": "PMC11239729",
+   "title": "Dose–Response Modelling of Resistance Exercise Across Outcome Domains in Strength and Conditioning: A Meta-analysis",
+   "journal": "Sports Medicine (Auckland, N.z.)",
+   "year": 2024,
+   "lic": "CC BY",
+   "doi": "10.1007/s40279-024-02006-3",
+   "authors": [
+    "Paul Alan Swinton",
+    "Brad J. Schoenfeld",
+    "Andrew Murphy"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11239729/"
+  },
+  "PMC8449772": {
+   "pmcid": "PMC8449772",
+   "title": "No Time to Lift? Designing Time-Efficient Training Programs for Strength and Hypertrophy: A Narrative Review",
+   "journal": "Sports Medicine (Auckland, N.z.)",
+   "year": 2021,
+   "lic": "CC BY",
+   "doi": "10.1007/s40279-021-01490-1",
+   "authors": [
+    "Vegard M. Iversen",
+    "Martin Norum",
+    "Brad J. Schoenfeld",
+    "Marius S. Fimland"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/"
+  },
+  "PMC10511399": {
+   "pmcid": "PMC10511399",
+   "title": "Integrating Deloading into Strength and Physique Sports Training Programmes: An International Delphi Consensus Approach",
+   "journal": "Sports Medicine - Open",
+   "year": 2023,
+   "lic": "CC BY",
+   "doi": "10.1186/s40798-023-00633-0",
+   "authors": [
+    "Lee Bell",
+    "Ben William Strafford",
+    "Max Coleman",
+    "Patroklos Androulakis Korakakis",
+    "David Nolan"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/"
+  },
+  "PMC10948666": {
+   "pmcid": "PMC10948666",
+   "title": "Deloading Practices in Strength and Physique Sports: A Cross-sectional Survey",
+   "journal": "Sports Medicine - Open",
+   "year": 2024,
+   "lic": "CC BY",
+   "doi": "10.1186/s40798-024-00691-y",
+   "authors": [
+    "David Rogerson",
+    "David Nolan",
+    "Patroklos Androulakis Korakakis",
+    "Velu Immonen",
+    "Milo Wolf",
+    "Lee Bell"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10948666/"
+  },
+  "PMC10809978": {
+   "pmcid": "PMC10809978",
+   "title": "Gaining more from doing less? The effects of a one-week deload period during supervised resistance training on muscular adaptations",
+   "journal": "PeerJ",
+   "year": 2024,
+   "lic": "CC BY",
+   "doi": "10.7717/peerj.16777",
+   "authors": [
+    "Max Coleman",
+    "Ryan Burke",
+    "Francesca Augustin",
+    "Alec Piñero",
+    "Jaime Maldonado",
+    "James P. Fisher",
+    "et al."
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/"
+  },
+  "PMC4941165": {
+   "pmcid": "PMC4941165",
+   "title": "Effects and dose–response relationships of resistance training on physical performance in youth athletes: a systematic review and meta-analysis",
+   "journal": "British Journal of Sports Medicine",
+   "year": 2016,
+   "lic": "CC BY-NC",
+   "doi": "10.1136/bjsports-2015-095497",
+   "authors": [
+    "Melanie Lesinski",
+    "Olaf Prieske",
+    "Urs Granacher"
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4941165/"
+  },
+  "PMC6820510": {
+   "pmcid": "PMC6820510",
+   "title": "Does whole-body electrical muscle stimulation combined with strength training promote morphofunctional alterations?",
+   "journal": "Clinics",
+   "year": 2019,
+   "lic": "CC BY",
+   "doi": "10.6061/clinics/2019/e1334",
+   "authors": [
+    "Alexandre Lopes Evangelista",
+    "Cauê Vazquez La Scala Teixeira",
+    "Bruna Massaroto Barros",
+    "Jônatas Bezerra de Azevedo",
+    "Marcos Rodolfo Ramos Paunksnis",
+    "Cleison Rodrigues de Souza",
+    "et al."
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6820510/"
+  },
+  "PMC5944280": {
+   "pmcid": "PMC5944280",
+   "title": "The Effects of Krill Oil on mTOR Signaling and Resistance Exercise: A Pilot Study",
+   "journal": "Journal of Nutrition and Metabolism",
+   "year": 2018,
+   "lic": "CC BY",
+   "doi": "10.1155/2018/7625981",
+   "authors": [
+    "John Georges",
+    "Matthew H. Sharp",
+    "Ryan P. Lowery",
+    "Jacob M. Wilson",
+    "Martin Purpura",
+    "Troy A. Hornberger",
+    "et al."
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5944280/"
+  },
+  "PMC6215847": {
+   "pmcid": "PMC6215847",
+   "title": "Effect of Volume in Resistance Training on Inhibitory Control in Young Adults: A Randomized and Crossover Investigation",
+   "journal": "Frontiers in Psychology",
+   "year": 2018,
+   "lic": "CC BY",
+   "doi": "10.3389/fpsyg.2018.02028",
+   "authors": [
+    "Leonardo de Sousa Fortes",
+    "Manoel da Cunha Costa",
+    "Raphael José Perrier-Melo",
+    "Jorge Luís Brito-Gomes",
+    "José Roberto Andrade Nascimento-Júnior",
+    "Dalton Roberto Alves Araújo de Lima-Júnior",
+    "et al."
+   ],
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6215847/"
+  }
+ },
+ "note": "Planning aid for healthy people. Numbers come from the quoted sentences; settings are choices you can change. Not a prescription, not medical advice."
+}
