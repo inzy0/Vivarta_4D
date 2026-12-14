@@ -8,7 +8,7 @@ import {
   handBones, CARPALS, handJoints, FACE_OVAL, JAW, EYE_R, EYE_L, NOSE, SKULL_LABELS, BRAIN_LABELS,
   POSE_BONES, POSE_JOINTS, MUSCLE_ACTIONS, MODEL_ACCURACY, OPENSTAX_AP2E,
 } from './anatomy_maps.js';
-import { LandmarkSmoother, extrapolate, hingeFlexion, shoulderAngles, hipAngles, trunkPose, JointTrack, phaseOf } from './kinematics.js';
+import { LandmarkSmoother, extrapolate, hingeFlexion, shoulderAngles, hipAngles, trunkPose, trunkFrame, JointTrack, phaseOf, OneEuro } from './kinematics.js';
 import { mirrorRom, mirrorRomFeed, mirrorRomDraw } from './rom_panel.js';
 import { scanner, initScannerUI, setScannerEnabled, updateScanner } from './scanner.js';
 import { initMirrorAR, setMirrorAR } from './mirror_ar.js';
@@ -277,13 +277,53 @@ state.calib = (() => { try { return JSON.parse(localStorage.getItem('mx-calib') 
 function track(id, label, zone, raw, t, extra, planeDeg) {
   let j = state.joints.get(id);
   if (state.predicting) return j; // display-only frames never update angles, range of motion or recordings
-  if (!j) { j = new JointTrack(id, label, zone); state.joints.set(id, j); if (!state.selected) state.selected = id; }
+  if (!j) { j = new JointTrack(id, label, zone); j.f = newFilter(); state.joints.set(id, j); if (!state.selected) state.selected = id; }
   if (state.calibrating && Number.isFinite(raw)) (state.calibrating.s[id] ||= []).push(raw);
   const off = state.calib.offsets?.[id] || 0;
   j.update(Number.isFinite(raw) ? raw - off : raw, t, extra, planeDeg);
   if (state.recording && Number.isFinite(j.angle)) state.recording.push([t.toFixed(3), id, j.angle.toFixed(2), j.vel.toFixed(1), extra]);
   return j;
 }
+
+// ---- angle settings (Live Mirror "Angles" row): scale, reference, method, smoothing; saved in this browser
+const AC = (() => { const d = { scale: '180', ref: 'auto', method: 'plane', smooth: 'balanced' }; try { return { ...d, ...JSON.parse(localStorage.getItem('angleCfg') || '{}') }; } catch { return d; } })();
+const SMOOTH = { steady: [0.3, 0.02], balanced: [0.5, 0.04], fast: [1.2, 0.1] }; // One Euro min cutoff (Hz), speed coefficient
+const newFilter = () => new OneEuro(...(SMOOTH[AC.smooth] || SMOOTH.balanced), 1.0);
+document.querySelectorAll('[data-ac]').forEach((el) => {
+  el.value = AC[el.dataset.ac];
+  el.addEventListener('change', () => {
+    AC[el.dataset.ac] = el.value; try { localStorage.setItem('angleCfg', JSON.stringify(AC)); } catch { /* private window */ }
+    for (const j of state.joints.values()) { j.f = newFilter(); j.raw5 = []; j.min = Infinity; j.max = -Infinity; j.hist = []; } // new units: start the range again
+  });
+});
+const seenLm = (p) => p && (p.visibility ?? 1) >= 0.5 && p.y < 1.02 && p.y > -0.02;
+// trunk reference: real hips, or (hips out of view / chosen) a vertical line under each shoulder (camera world +y is down)
+function referenceWorld(world, raw) {
+  const vertical = AC.ref === 'gravity' || (AC.ref === 'auto' && !(seenLm(raw[23]) && seenLm(raw[24])));
+  if (!vertical) return { w: world, vertical };
+  const w = world.slice(); w[23] = { ...world[11], y: world[11].y + 0.5 }; w[24] = { ...world[12], y: world[12].y + 0.5 };
+  return { w, vertical };
+}
+// shoulder: in-plane angle like a goniometer (frontal for abduction, sagittal for flexion / extension), or the 3D tilt
+function shoulderValue(w, side) {
+  const s = shoulderAngles(w, side);
+  let v = s.elevation;
+  if (AC.method === 'plane') {
+    let a = s.plane === 'abduction' ? s.frontal : (s.plane === 'flexion' || s.plane === 'extension') ? s.sagittal : null;
+    if (s.elevation >= 140) {
+      // overhead both planes end at 180 and camera depth error tips the plane label; the plane the camera sees flat on
+      // (frontal when facing it, sagittal when side-on) has no depth in it, so read that one if the arm lies in it
+      const F = trunkFrame(w), seg = unitV(subV(w[side === 'l' ? 13 : 14], w[side === 'l' ? 11 : 12]));
+      const facing = Math.abs(F.fwd[2]), sideOn = Math.abs(F.right[2]);
+      const inF = Math.hypot(dotV(seg, F.right), dotV(seg, F.up)), inS = Math.hypot(dotV(seg, F.fwd), dotV(seg, F.up));
+      a = facing >= 0.7 && inF >= 0.9 ? s.frontal : sideOn >= 0.7 && inS >= 0.9 ? s.sagittal : null; // within ~25° of that plane, else the 3D tilt
+    }
+    if (a !== null) v = AC.scale === '360' ? (a < -100 ? a + 360 : a) : Math.abs(a); // 360: keeps counting past overhead (no jump at 180)
+  }
+  return { v, s };
+}
+const subV = (a, b) => [a.x - b.x, a.y - b.y, a.z - b.z], dotV = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unitV = (a) => { const n = Math.hypot(...a) || 1; return a.map((x) => x / n); };
+let refNoteT = 0;
 
 // real frames filter the new detection; display-only frames use the filter's prediction
 const smooth = (s, raw, t) => (state.predicting ? s.predict(t) || s.apply(raw, t) : s.apply(raw, t));
@@ -305,14 +345,16 @@ function render(canvas, res, t) {
     const world = res.pose.worldLandmarks?.[0];
     const shoulderW = dist(sm[11], sm[12]) || W * 0.2;
     if (world) {
+      const ref = referenceWorld(world, raw);
+      if (t - refNoteT > 1) { refNoteT = t; const el = document.getElementById('angle-ref-note'); if (el) el.textContent = ref.vertical ? 'Shoulders measured from vertical' + (AC.ref === 'auto' ? ' (hips out of view)' : '') : 'Shoulders measured from the trunk line'; }
       for (const jd of POSE_JOINTS) {
         const vis = (i) => (raw[i].visibility ?? 1) >= 0.5 && raw[i].y < 1.02 && raw[i].y > -0.02;
         if (!vis(jd.j) || !vis(jd.n) || (jd.p !== undefined && !vis(jd.p))) continue;
         if (jd.action === 'hip') { const s = hipAngles(world, jd.id[0]); track(jd.id, jd.label, jd.zone, s.elevation, t, s.plane, s.planeDeg); }
         else if (jd.kind === 'hinge') track(jd.id, jd.label, jd.zone, hingeFlexion(world[jd.p], world[jd.j], world[jd.n]), t, jd.action);
-        else { const s = shoulderAngles(world, jd.side); track(jd.id, jd.label, jd.zone, s.elevation, t, s.plane, s.planeDeg); }
+        else { const { v, s } = shoulderValue(ref.w, jd.side); track(jd.id, jd.label, jd.zone, v, t, s.plane, s.planeDeg); }
       }
-      if (!state.predicting) { try { mirrorRomFeed(world, raw, t); } catch (e) { console.error('ROM tracker', e); } } // every joint, every plane (js/rom_panel.js)
+      if (!state.predicting) { try { mirrorRomFeed(ref.w, raw, t); } catch (e) { console.error('ROM tracker', e); } } // every joint, every plane (js/rom_panel.js)
       if (!state.predicting) { // set-up check: trunk turn and lean relative to the camera (smoothed)
         const tp = trunkPose(world); const k = 0.15;
         state.trunk = state.trunk ? { yaw: state.trunk.yaw + k * (tp.yaw - state.trunk.yaw), roll: state.trunk.roll + k * (tp.roll - state.trunk.roll) } : tp;

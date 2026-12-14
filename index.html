@@ -109,6 +109,14 @@
       <label class="scan-toggle"><input type="checkbox" data-layer="ar"> 3D skeleton (AR)</label>
       <label class="scan-toggle"><input type="checkbox" data-layer="scanner"> Scanner lens</label>
     </div>
+    <div class="layers angle-cfg" id="angle-cfg" title="How joint angles are measured on the video">
+      <strong class="fine">Angles</strong>
+      <label>Scale <select data-ac="scale"><option value="180">0–180° goniometer</option><option value="360">360° continuous (counts past overhead)</option></select></label>
+      <label>Reference <select data-ac="ref"><option value="auto">Auto: trunk, or vertical when hips are out of view</option><option value="trunk">Trunk (shoulders to hips)</option><option value="gravity">Vertical (camera held level)</option></select></label>
+      <label>Method <select data-ac="method"><option value="plane">In plane (like a goniometer)</option><option value="3d">3D tilt (includes depth)</option></select></label>
+      <label>Smoothing <select data-ac="smooth"><option value="steady">Steady (holds)</option><option value="balanced">Balanced</option><option value="fast">Fast (quick moves)</option></select></label>
+      <span id="angle-ref-note" class="fine muted"></span>
+    </div>
     <div id="ar-bar" class="scan-bar ar-bar" hidden>
       <div class="grp"><span class="lbl">Bones</span><span id="ar-regions" class="ar-regions"></span><button id="ar-showall" class="ghost-btn">Show all</button></div>
       <div class="grp"><span class="lbl">Look</span><label><input type="radio" name="ar-style" value="xray" checked> X-ray</label><label><input type="radio" name="ar-style" value="anat"> Anatomical</label>
