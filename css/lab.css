@@ -1884,3 +1884,30 @@ html[data-perf="lite"] .jl-hud, html[data-perf="lite"] .jl-glide { backdrop-filt
 .jl-chip.jl-pre { border-style: dashed; }
 .jl-chip.jl-pre.on { border-style: solid; }
 .jl-lb.jl-cross { color: #dcc4ff; } .jl-ln.jl-cross { stroke: rgba(201, 165, 255, .95); stroke-width: 1.4; } .jl-dot.jl-cross { fill: #c9a5ff; }
+/* Brain map comments in 3D / 4D (js/brain_pins.js) */
+.bs-3dwrap { position: relative; }
+.bp-ov { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.bp-lb { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 11.5px/18px system-ui; color: #f4f7fb; background: rgba(4, 8, 16, .72); border: 1px solid var(--c); border-radius: 9px; padding: 0 7px 0 2px; }
+.bp-lb b { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; margin: 0 5px 0 0; border-radius: 8px; background: var(--c); color: #071019; text-align: center; font-size: 10px; }
+.bp-badge { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; width: 22px; height: 22px; line-height: 20px; border-radius: 50%; text-align: center; font: 700 11px system-ui; color: #fff; background: color-mix(in srgb, var(--c) 70%, #000); border: 2px solid #fff; box-shadow: 0 0 10px var(--c); }
+.bp-bar { position: absolute; left: 10px; top: 10px; z-index: 4; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.bp-bar button, .bp-t { border: 1px solid var(--line); background: rgba(4, 8, 16, .72); color: var(--text); border-radius: 999px; padding: 4px 11px; font-size: 12px; cursor: pointer; }
+.bp-bar button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #02101d; border-color: transparent; font-weight: 700; }
+.bp-t { display: inline-flex; gap: 6px; align-items: center; } .bp-t input { width: 110px; }
+.bp-hint { font-size: 11.5px; color: #ffd166; background: rgba(4, 8, 16, .72); padding: 3px 8px; border-radius: 8px; }
+.bp-cap { position: absolute; left: 10px; right: 10px; bottom: 44px; z-index: 4; padding: 8px 12px; border-radius: 12px; background: rgba(4, 8, 16, .8); border: 1px solid var(--line); font-size: 13px; }
+.bp-cap small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.bp-ed { position: absolute; z-index: 6; width: 290px; padding: 10px; border-radius: 12px; background: rgba(6, 12, 24, .95); border: 1px solid var(--line-strong, rgba(255,255,255,.25)); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.bp-ed textarea { width: 100%; box-sizing: border-box; margin: 6px 0; }
+.bp-where { font-size: 12.5px; line-height: 1.35; }
+.bp-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; font-size: 12px; } .bp-row input[type=number] { width: 56px; }
+.bp-sw { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; } .bp-sw.on { border-color: #fff; }
+.bp-tools { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.bp-areas, .bp-list, .bp-links { list-style: none; margin: 4px 0; padding: 0; }
+.bp-areas > li > button { display: flex; width: 100%; align-items: center; gap: 8px; background: transparent; border: 1px solid transparent; border-radius: 8px; color: var(--text); padding: 4px 6px; cursor: pointer; text-align: left; font-size: 12.5px; }
+.bp-areas > li > button:hover, .bp-areas > li.on > button { border-color: var(--c); }
+.bp-areas i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; } .bp-areas b { margin-left: auto; }
+.bp-list li { border-left: 3px solid var(--c, var(--line)); padding: 3px 0 3px 8px; margin: 4px 0 4px 6px; font-size: 12.5px; }
+.bp-list li > b { color: var(--c); } .bp-list small, .bp-links small { display: block; color: var(--muted); font-size: 11px; }
+.bp-links li { padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.bp-acts { display: inline-flex; gap: 4px; margin-top: 2px; } .bp-acts button { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }

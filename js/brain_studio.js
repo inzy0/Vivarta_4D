@@ -53,8 +53,8 @@ function viewer(el) {
   el.innerHTML = `<div class="bs-grid">
       <div class="bs-slices">${['axial', 'coronal', 'sagittal'].map((p) => `<figure class="bs-sl"><canvas data-pl="${p}"></canvas><figcaption><b>${p}</b><input type="range" data-sr="${p}"><span data-sv="${p}"></span></figcaption><div class="bs-tip" data-tp="${p}" hidden></div></figure>`).join('')}</div>
       <div class="bs-3dwrap"><canvas class="bs-3d" tabindex="0"></canvas><div class="bs-keys"><span><kbd>C</kbd> in context</span><span><kbd>Z</kbd> frame</span><span><kbd>I</kbd> isolate</span><span><kbd>A</kbd> show all</span><span><kbd>Esc</kbd> clear</span></div><div class="bs-tip3" hidden></div></div>
-      <aside class="bs-side"><div class="bs-stabs">${[['card', 'Structure'], ['jour', 'Journeys'], ['quiz', 'Name it'], ['layers', 'Layers']].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-st="${k}">${n}</button>`).join('')}</div>
-        <div data-sp="card"><p class="fine muted">Click a slice or a 3D structure.</p></div><div data-sp="jour" hidden></div><div data-sp="quiz" hidden></div><div data-sp="layers" hidden></div></aside>
+      <aside class="bs-side"><div class="bs-stabs">${[['card', 'Structure'], ['pins', 'Comments'], ['jour', 'Journeys'], ['quiz', 'Name it'], ['layers', 'Layers']].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-st="${k}">${n}</button>`).join('')}</div>
+        <div data-sp="card"><p class="fine muted">Click a slice or a 3D structure.</p></div><div data-sp="pins" hidden></div><div data-sp="jour" hidden></div><div data-sp="quiz" hidden></div><div data-sp="layers" hidden></div></aside>
     </div>
     <p class="fine">Sources: ${esc(S.sources.template)}; ${esc(S.sources.cerebra)}; ${esc(S.sources.cit168)}; ${esc(S.sources.yeo)}; ${esc(S.sources.quotes)}. ${esc(S.sources.note)} Volumes, centres (MNI millimetres) and neighbours are computed from the label volumes. Arterial territories are not included: the open arterial-territory atlas needs a NITRC login to download.</p>`;
   const side = el.querySelector('.bs-side');
@@ -195,6 +195,8 @@ function viewer(el) {
   cv.addEventListener('pointerup', (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return; const h = pick(e); if (h) select([h.object.userData.key]); });
   cv.addEventListener('pointermove', (e) => { const h = pick(e); tip3.hidden = !h; if (h) { const s = S.byKey[h.object.userData.key]; tip3.textContent = `${s.name} (${s.side})`; const b = cv.getBoundingClientRect(); tip3.style.left = (e.clientX - b.left + 12) + 'px'; tip3.style.top = (e.clientY - b.top + 12) + 'px'; } });
   cv.addEventListener('pointerleave', () => (tip3.hidden = true));
+  // comments pinned in 3D / 4D space (js/brain_pins.js): area-tagged, added up per area, linked by real fibres, played in time
+  import('./brain_pins.js').then((m) => m.attachPins({ wrap: el.querySelector('.bs-3dwrap'), cv, scene, cam, oc, meshes, planes, S, V, O, grid: S.grid, select, frame, side: side.querySelector('[data-sp=pins]'), sideTab: ST.sideTab })).catch((e) => console.error('brain comments', e));
   const keyh = (e) => {
     if (e.target.closest('input, textarea, select') || !el.offsetParent) return;
     const k = e.key.toLowerCase(), sel = [...ST.sel];
