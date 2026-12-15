@@ -128,6 +128,7 @@ async function startMotionLabInner() {
   import('./lab_capture.js').then((m) => m.initCapture()).catch((e) => console.error('camera studio', e));
   import('./bio_studio.js').then((m) => m.initBioStudio()).catch((e) => console.error('biomechanics studio', e));
   import('./lab_rom.js').then((m) => m.initLabRom()).catch((e) => console.error('ROM tracker', e));
+  import('./joint_live.js').then((m) => m.initJointLive()).catch((e) => console.error('joint close-up', e));
   status.textContent = `${L.rig.segs.size} rigid segments · ${Object.keys(L.rig.J).length} joint centres · ${Object.keys(L.rig.LM).length} bony landmarks. Start the camera, or press Demo.`;
   subscribeFrames(onFrame);
   renderer.setAnimationLoop(tick);
@@ -202,6 +203,7 @@ function applyLook() {
     m.material = mat; m.visible = vis;
   }));
   L.markers.forEach((m) => { m.visible = m.userData.marker === 'J' ? L.showJ : L.showLM; });
+  if (L.focusLook) L.focusLook(); // js/joint_live.js: joint close-up keeps only that joint's structures
 }
 
 // Keep the lowest heel or toe on the floor: the body lowers in a squat instead of the feet lifting.
@@ -241,10 +243,10 @@ function fingerAngles(hands, t) {
     }));
     L.handW = L.handW || {}; L.handW[k] = { w: h.world, t };
     L.fingers[k] = prev ? cur.map((a, i) => a.map((v, n) => prev[i][n] + 0.5 * (v - prev[i][n]))) : cur; // light smoothing
-    L.fingers['t' + k] = t;
+    L.fingers['t' + k] = t; L.fingers['w' + k] = performance.now(); // frame time (s) and wall time (ms)
   }
   // a hand out of view for over a second relaxes back to straight
-  for (const k of ['l', 'r']) if (L.fingers[k] && t - L.fingers['t' + k] > 1000) L.fingers[k] = L.fingers[k].map((a) => a.map((v) => v * 0.85));
+  for (const k of ['l', 'r']) if (L.fingers[k] && t - L.fingers['t' + k] > 1.0) L.fingers[k] = L.fingers[k].map((a) => a.map((v) => v * 0.85));
 }
 
 function onFrame(fr) {
@@ -264,7 +266,7 @@ function onFrame(fr) {
   // wrist + palm from the hand tracker: its 2nd / 5th knuckles (hand points 5, 17) are the same points the twin's hand is built on
   // (2nd / 5th metacarpal heads), far steadier than the body tracker's hand points; they set wrist bend and forearm turn
   for (const [k, wr, pk, ix] of [['l', 15, 17, 19], ['r', 16, 18, 20]]) {
-    const hw = L.handW?.[k]; if (!hw || fr.t - hw.t > 250) continue;
+    const hw = L.handW?.[k]; if (!hw || fr.t - hw.t > 0.25) continue; // frame times are in seconds
     const o = hw.w[0], put = (pi, hi) => { const d = hw.w[hi]; W[pi] = W[wr].clone().add(new THREE.Vector3(A.leftX * L.sx * (d.x - o.x), -(d.y - o.y), A.anterior * L.sz * -(d.z - o.z))); vis[pi] = 1; };
     put(pk, 17); put(ix, 5); vis[wr] = Math.max(vis[wr], 0.9);
   }
@@ -438,7 +440,7 @@ function prettyKey(k) {
 }
 function drawLabels() {
   const host = $('#lab-labels');
-  if (!L.showLabels) { host.innerHTML = ''; return; }
+  if (!L.showLabels || L.focus) { host.innerHTML = ''; L.labelEls = []; return; }
   const r = host.getBoundingClientRect(); const v = new THREE.Vector3();
   if (!L.labelEls.length) { host.innerHTML = LABEL_KEYS.map((k) => `<span class="lab-lbl" data-k="${k}">${esc(prettyKey(k))}</span>`).join(''); L.labelEls = [...host.children]; }
   const items = [];

@@ -19,6 +19,7 @@ import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rotAbout = (p, axis, deg) => new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(new THREE.Matrix4().makeRotationAxis(axis.clone().normalize(), THREE.MathUtils.degToRad(deg))).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
 let X = null;
+export function extrasState() { return X; }
 const FINGER_ORDER = ['thumb', 'index finger', 'middle finger', 'ring finger', 'little finger'];
 
 function meshPts(m, step = 3) { const pa = m.geometry.attributes.position, out = []; for (let i = 0; i < pa.count; i += step) out.push(V(pa.getX(i), pa.getY(i), pa.getZ(i))); return out; }
@@ -44,6 +45,18 @@ export function initExtras(L) {
       const ph = chain((f === 'thumb' ? ['proximal', 'distal'] : ['proximal', 'middle', 'distal']).map((w) => `${w} phalanx of ${side} ${f}`));
       return { f, ph: ph.map(({ m, top }) => ({ m, pivot: centroid(top.filter((p) => p.y > Math.max(...top.map((q) => q.y)) - 0.004)) })) };
     }).filter((x) => x.ph.length);
+    // flexion axis per finger, from the model itself: the long flexor tendon (FDP, or FPL for the thumb) lies on the palmar
+    // side of the proximal phalanx; axis = finger direction x palmar direction, so + rotation curls the finger toward the palm
+    const fdp = byName.get(`${side} flexor digitorum profundus`)?.m, fpl = byName.get(`${side} flexor pollicis longus`)?.m;
+    for (const f of o.fingers) {
+      const p0 = f.ph[0], nxt = f.ph[1] ? f.ph[1].pivot : f.ph[0].m.geometry.boundingSphere.center, d = nxt.clone().sub(p0.pivot).normalize();
+      const mid = p0.pivot.clone().lerp(nxt, 0.5), tm = f.f === 'thumb' ? fpl : fdp; if (!tm) continue;
+      const bone = centroid(meshPts(p0.m, 1).filter((q) => q.distanceTo(mid) < 0.008)), tp = meshPts(tm, 1).filter((q) => q.distanceTo(mid) < 0.011);
+      if (tp.length < 5) continue;
+      const pal = centroid(tp).sub(bone); pal.sub(d.clone().multiplyScalar(pal.dot(d)));
+      if (pal.length() < 0.0015) continue;
+      f.axis = d.clone().cross(pal.normalize()).normalize(); f.dir = d; f.palmar = pal;
+    }
     o.toes = ['big toe', 'second toe', 'third toe', 'fourth toe', 'little toe'].map((t) => {
       const ph = chain((t === 'big toe' ? ['proximal', 'distal'] : ['proximal', 'middle', 'distal']).map((w) => `${w} phalanx of ${side} ${t}`));
       return { t, ph: ph.map(({ m, top }) => ({ m, pivot: centroid(top.filter((p) => p.dot(ant) < Math.min(...top.map((q) => q.dot(ant))) + 0.004)) })) };
@@ -106,7 +119,7 @@ export function applyExtras(M, p, rhythm = true) {
     // or measured per joint: p.lFingers / p.rFingers = [[MCP, IP] thumb, [MCP, PIP, DIP] x 4] in degrees (camera hand tracker)
     const grip = p[`${k}Grip`] || 0, fj = p[`${k}Fingers`];
     for (const f of o.fingers) {
-      const angs = f.f === 'thumb' ? [50, 70] : [80, 100, 70], axis = f.f === 'thumb' ? X.ant.clone().multiplyScalar(o.med.dot(X.left) > 0 ? 1 : -1) : o.fAxis;
+      const angs = f.f === 'thumb' ? [50, 70] : [80, 100, 70], axis = f.axis || (f.f === 'thumb' ? X.ant.clone().multiplyScalar(o.med.dot(X.left) > 0 ? 1 : -1) : o.fAxis);
       const meas = fj && fj[FINGER_ORDER.indexOf(f.f)];
       let C = new THREE.Matrix4();
       f.ph.forEach((ph, i) => { const piv = ph.pivot.clone().applyMatrix4(C); C = rotAbout(piv, axis, meas ? (meas[i] || 0) : grip * angs[i]).multiply(C); setLocal(ph.m, C); });

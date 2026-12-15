@@ -54,7 +54,7 @@ const B = { meshes: [], groups: new Map(), tracts: [], selTract: null, selRegion
 export async function startBrain() {
   { // Brain atlas studio below the map: loads when scrolled into view (tools/brain_studio_build.py)
     const h = document.querySelector('#br-studio');
-    if (h && !h.dataset.watch) { h.dataset.watch = '1'; const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); import('./brain_studio.js').then((m) => m.startStudio(h)); } }, { rootMargin: '200px' }); io.observe(h); }
+    if (h && !h.dataset.watch) { h.dataset.watch = '1'; const go = () => import('./brain_studio.js').then((m) => m.startStudio(h)); if (/^#brain\/net-/.test(location.hash)) go(); else { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '200px' }); io.observe(h); } }
   }
   { // Predicted brain response (TRIBE v2) below the studio (tools/tribe_brain_build.py)
     const h = document.querySelector('#br-tribe');
