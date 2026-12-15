@@ -48,6 +48,7 @@ button { font: inherit; cursor: pointer; }
 .mode { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px 20px 20px; min-height: 0; }
 .mode[hidden] { display: none; }
 .side { display: flex; flex-direction: column; gap: 12px; overflow: auto; max-height: calc(100vh - 100px); }
+.side > * { flex-shrink: 0; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
 .card > h2, .card-h { margin-bottom: 8px; }
 .card-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -308,8 +309,9 @@ ul.obs { padding-left: 18px; font-size: 13px; } ul.obs li.flag { color: var(--wa
 .cam-list { list-style: none; padding: 0; margin: 4px 0; font-size: 12px; }
 .cam-list li { padding: 2px 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 
-.ctl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; font-size: 12px; }
-.ctl-grid label { display: flex; flex-direction: column; gap: 3px; }
+.ctl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin: 8px 0; font-size: 12px; }
+.ctl-grid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ctl-grid select, .ctl-grid input[type=range] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; text-overflow: ellipsis; }
 @media (max-width: 700px) { .ctl-grid { grid-template-columns: 1fr; } }
 
 /* muscle picker */
@@ -1869,7 +1871,7 @@ body.ask-open .ask-fab { display: none; }
 .jl-r i { width: 10px; height: 3px; border-radius: 2px; } .jl-r b { font: 700 15px system-ui; font-variant-numeric: tabular-nums; }
 .jl-chart { width: 100%; height: 85px; display: block; margin-top: 6px; }
 .jl-x { font-size: 12.5px; margin-top: 4px; } .jl-x b { font: 700 22px Georgia, serif; color: #ffd166; }
-.jl-glide { position: absolute; right: 12px; top: 58px; z-index: 5; width: 250px; padding: 10px 12px; border-radius: 14px; background: rgba(4, 8, 16, .72); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(8px); color: #f2f5fa; }
+.jl-glide { position: absolute; right: 12px; top: 58px; z-index: 5; width: 250px; max-height: calc(100% - 76px); overflow-y: auto; scrollbar-width: thin; padding: 10px 12px; border-radius: 14px; background: rgba(4, 8, 16, .72); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(8px); color: #f2f5fa; }
 .jl-gh { font: 700 14px Georgia, serif; margin-bottom: 4px; } .jl-gh small { font: 400 11px system-ui; color: #9fb0c4; }
 .jl-g { display: grid; grid-template-columns: auto auto 1fr; gap: 0 6px; align-items: baseline; margin: 4px 0; }
 .jl-g b { font: 700 24px Georgia, serif; color: #8fd3ff; font-variant-numeric: tabular-nums; } .jl-g small { color: #9fb0c4; }
@@ -1877,3 +1879,8 @@ body.ask-open .ask-fab { display: none; }
 .jl-gn { font-size: 10.5px; color: #8494a8; margin: 6px 0 0; }
 html[data-perf="lite"] .jl-hud, html[data-perf="lite"] .jl-glide { backdrop-filter: none; background: rgba(4, 8, 16, .92); }
 @media (max-width: 760px) { .jl-hud { width: 200px; padding: 8px; } .jl-glide { width: 170px; top: auto; bottom: 12px; } .jl-g b { font-size: 18px; } .jl-lb { font-size: 10.5px; } }
+/* joint close-up: combined joints, multi-joint muscles (d15) */
+.jl-x2 { display: inline-block; font: 700 9.5px/1.5 system-ui; font-style: normal; letter-spacing: .04em; text-transform: uppercase; color: #1a0633; background: #c9a5ff; border-radius: 999px; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
+.jl-chip.jl-pre { border-style: dashed; }
+.jl-chip.jl-pre.on { border-style: solid; }
+.jl-lb.jl-cross { color: #dcc4ff; } .jl-ln.jl-cross { stroke: rgba(201, 165, 255, .95); stroke-width: 1.4; } .jl-dot.jl-cross { fill: #c9a5ff; }

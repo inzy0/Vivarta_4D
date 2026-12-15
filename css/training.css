@@ -248,3 +248,12 @@ table.tt td.bad { color: #ff9b9b; font-weight: 600; }
 .gen-tbl span { padding: 2px 8px; border-radius: 8px; border: 1px solid var(--line); }
 @media (max-width: 720px) { .gen-kv > div { grid-template-columns: 1fr; } }
 @media print { .gen-form, .gen-act, #g-wk, .gen-rule { display: none !important; } .gen-tw { max-height: none; overflow: visible; } }
+/* Movement studio card: aligned roles grid, header row that wraps cleanly (d15) */
+.ms-card { min-width: 0; flex: none; height: auto; max-height: none; overflow: visible; }
+.ms-card .card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ms-card .card-h h2 { margin: 0; min-width: 0; }
+.ms-card .card-h .btnrow { display: flex; gap: 6px; flex: none; }
+.ms-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-top: 10px; }
+.ms-roles label { min-width: 0; line-height: 1.3; }
+.ms-roles input { margin: 0; flex: none; }
+.ms-roles i { flex: none; }
