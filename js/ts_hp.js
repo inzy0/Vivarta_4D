@@ -44,6 +44,7 @@ export async function page(p, main, args) {
   if (p === 'hp-plan') return planner(main, args);
   if (p === 'hp-session') return architect(main, args);
   if (p === 'hp-methods') return methods(main, args);
+  if (p === 'hp-people') return people(main, args);
   if (p === 'hp-sources') return sources(main);
 }
 
@@ -66,6 +67,7 @@ function guide(main) {
       <a class="hp-ch" href="${href('hp-gen')}" style="--c:#ff8fa3"><b>Program generator</b><small>Any level, goal, days a week and length: a full week-by-week sheet (A1/B1 order, % 1RM or reps in reserve, auto loads, tempo, rest, deloads, taper) built only from quoted rules. Download for Google Sheets / Excel.</small></a>
       <a class="hp-ch" href="${href('hp-session')}" style="--c:#64e6a8"><b>Session architect</b><small>Warm-up, primary / secondary / accessory activation, potentiation, main and accessory lifts, conditioning; exercises from your library; pattern balance; micro, standard and mega doses across the week; group station rotation.</small></a>
       <a class="hp-ch" href="${href('hp-methods')}" style="--c:#b49bff"><b>Methods and their makers</b><small>${D.methods.filter((m) => m.kind === 'method').length} methods and ${D.methods.filter((m) => m.kind === 'people').length} names, ${nM} quoted sentences from a pool of ${fmt(D.pool_size)} articles.</small></a>
+      <a class="hp-ch" href="${href('hp-people')}" style="--c:#6fd3ff"><b>People and their methods</b><small>Sports science, performance, S&amp;C, sports medicine, physiotherapy and surgery: who is credited with which method, in quoted sentences.</small></a>
       <a class="hp-ch" href="${href('hp-sources')}" style="--c:#ffc067"><b>Sources and licences</b><small>Every article quoted, with its licence and link.</small></a></div></section>
     <section class="card"><p class="fine muted">${esc(D.note)} Methods credited to named coaches appear only where the open literature describes them: private systems, paid courses and books are not quoted here, so a coach's method is shown in the words of researchers who discuss it, or not at all. Built ${esc(D.built)}. Education and planning only, not medical advice.</p></section>`;
   const showLv = (lv) => {
@@ -440,4 +442,44 @@ function sources(main) {
     <section class="card"><div class="rom-tablewrap"><table class="rom-trials"><thead><tr><th>Year</th><th>Article</th><th>Journal</th><th>Licence</th><th>Used in</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td class="mono">${esc(r.year)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><br><small class="muted">${esc((r.authors || []).join(', '))}</small></td><td>${esc(r.journal)}</td><td>${esc(r.lic)}</td>
       <td class="fine">${D.chapters.filter((c) => c.sources.some((s) => s.pmcid === r.pmcid)).map((c) => `<a href="${href('hp-learn', c.id)}">${esc(c.title.split(':')[0])}</a>`).join(', ')}${D.methods.filter((m) => m.quotes.some((q) => q.pmcid === r.pmcid)).map((m) => ` <a href="${href('hp-methods', m.name)}">${esc(m.name)}</a>`).join(',')}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+// ================================================================= PEOPLE AND THEIR METHODS (tools/people_build.py -> people.json)
+let PD = null;
+const FIELD_C = { 'Sports science and exercise physiology': '#6fd3ff', 'Sports nutrition': '#ffd166', 'Sports performance and coaching science': '#b49bff', 'Strength and conditioning': '#ff8f6b',
+  'Sports medicine and injury prevention': '#06d6a0', 'Sports physiotherapy and rehabilitation': '#f78fb3', 'Orthopaedic and sports surgery': '#ffc067' };
+// search links built from the display name (each person in "A and B" separately): surname + first initial
+function who(name) { return name.split(/ and /).map((n) => { const t = n.trim().split(/\s+/); const sur = t[t.length - 1], ini = (t[0] || '').replace(/[^A-Za-zÀ-ž]/g, '').charAt(0); return { full: n.trim(), sur, ini }; }); }
+function links(p) {
+  return who(p.name).map((w) => `<span class="pp-links"><b>${esc(w.full)}</b>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(`${w.sur} ${w.ini}[au]`)}" target="_blank" rel="noopener">PubMed</a>
+    <a href="https://europepmc.org/search?query=${encodeURIComponent(`AUTH:"${w.sur} ${w.ini}"`)}" target="_blank" rel="noopener">Europe PMC</a>
+    <a href="https://orcid.org/orcid-search/search?searchQuery=${encodeURIComponent(w.full.replace(/\./g, ''))}" target="_blank" rel="noopener">ORCID</a>
+    <a href="https://scholar.google.com/scholar?q=${encodeURIComponent(`author:"${w.full.replace(/\./g, '')}"`)}" target="_blank" rel="noopener">Scholar</a></span>`).join('');
+}
+async function people(main, args) {
+  if (!PD) { const r = await fetch('/meridian-4D/rt/performance/people.json'); if (!r.ok) { main.innerHTML = '<section class="card"><p class="muted">People data not built (tools/people_build.py).</p></section>'; return; } PD = await r.json(); }
+  const sel = args[0] || '', field = store.get('pp-field', ''), q = store.get('pp-q', '');
+  const nQ = PD.people.reduce((a, p) => a + p.methods.reduce((b, m) => b + m.quotes.length, 0), 0);
+  const per = Object.fromEntries(PD.fields.map((f) => [f, PD.people.filter((p) => p.field === f).length]));
+  const max = Math.max(1, ...Object.values(per));
+  const match = (p) => (!field || p.field === field) && (!q || `${p.name} ${p.methods.map((m) => m.label).join(' ')}`.toLowerCase().includes(q.toLowerCase()));
+  const list = PD.people.filter(match);
+  const cur = PD.people.find((p) => p.id === sel);
+  const refq = (x) => { const r = PD.refs[x.pmcid] || {}; return quote(x.text, `${esc(r.title || x.pmcid)} (${esc(r.journal || '')}, ${esc(r.year || '')}), <a href="${esc(r.url || `https://pmc.ncbi.nlm.nih.gov/articles/${x.pmcid}/`)}" target="_blank" rel="noopener">${esc(x.pmcid)}</a> · ${esc(r.lic || '')}`, x.sec); };
+  const card = (p) => `<a class="pp-card ${p === cur ? 'on' : ''}" href="${href('hp-people', p.id)}" style="--c:${FIELD_C[p.field] || '#9fb0c4'}">
+      <b>${esc(p.name)}</b><small class="pp-field">${esc(p.field)}</small>
+      <ul>${p.methods.filter((m) => m.quotes.length).map((m) => `<li>${esc(m.label)} <em>${m.n_articles} article${m.n_articles === 1 ? '' : 's'}</em></li>`).join('')}</ul></a>`;
+  main.innerHTML = `${header('People and their methods', `${PD.people.length} people across sports science, sports nutrition, sports performance, strength and conditioning, sports medicine, sports physiotherapy and orthopaedic / sports surgery, each shown with the methods the open-access literature credits to them: ${fmt(nQ)} quoted sentences from ${fmt(Object.keys(PD.refs).length)} articles (searched ${fmt(PD.pool)} articles).`, `<a href="${href('hp')}">High performance</a> › people`)}
+    <section class="card"><p class="fine muted">A person and a method are linked here only where an open-access article has a sentence that names both, quoted unchanged with its article and licence. The field is the field of the method, not a statement of the person's profession. Another author with the same surname can be cited, so check the linked article; the PubMed / Europe PMC / ORCID / Scholar links search their own publications.</p>
+      <div class="pp-bars">${PD.fields.map((f) => `<button class="pp-bar ${f === field ? 'on' : ''}" data-f="${esc(f)}" style="--c:${FIELD_C[f]}"><span>${esc(f)}</span><i style="width:${(per[f] / max) * 100}%"></i><b>${per[f]}</b></button>`).join('')}</div>
+      <div class="pp-tools"><input id="pp-q" type="search" placeholder="Find a person or method (e.g. Nordic, tendon, VO2max, ACL)" value="${esc(q)}"><button class="ghost-btn" id="pp-all" ${field || q ? '' : 'hidden'}>Show all</button><span class="fine muted">${list.length} shown</span></div></section>
+    ${cur ? `<section class="card pp-detail" style="--c:${FIELD_C[cur.field]}"><h3>${esc(cur.name)} <small class="pp-field">${esc(cur.field)}</small></h3><div class="pp-linkrow">${links(cur)}</div>
+      ${cur.methods.map((m) => `<h4>${esc(m.label)} <small class="muted">${m.quotes.length ? `${fmt(m.n_sentences)} sentence${m.n_sentences === 1 ? '' : 's'} in ${fmt(m.n_articles)} article${m.n_articles === 1 ? '' : 's'} name both; ${m.quotes.length} shown` : 'searched: no open-access sentence names both'}</small></h4>${m.quotes.map(refq).join('')}`).join('')}</section>` : ''}
+    ${PD.fields.filter((f) => !field || f === field).map((f) => { const ps = list.filter((p) => p.field === f); return ps.length ? `<section class="card"><h3 style="color:${FIELD_C[f]}">${esc(f)} <small class="muted">${ps.length}</small></h3><div class="pp-grid">${ps.map(card).join('')}</div></section>` : ''; }).join('')}
+    ${PD.not_found.length ? `<section class="card"><details><summary class="fine">Searched, no open-access sentence found (${PD.not_found.length}) - listed without any claim</summary><p class="fine muted">${PD.not_found.map((x) => `${esc(x.name)} <small>(searched with: ${x.searched_with.map(esc).join('; ')})</small>`).join(' · ')}</p></details></section>` : ''}`;
+  main.querySelectorAll('[data-f]').forEach((b) => (b.onclick = () => { store.set('pp-field', b.dataset.f === field ? '' : b.dataset.f); people(main, args); }));
+  const qi = $('#pp-q', main); let tq = 0; qi.oninput = () => { clearTimeout(tq); tq = setTimeout(() => { store.set('pp-q', qi.value.trim()); people(main, args); const n = $('#pp-q', main); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  $('#pp-all', main).onclick = () => { store.set('pp-field', ''); store.set('pp-q', ''); people(main, []); };
+  if (cur) main.querySelector('.pp-detail')?.scrollIntoView({ block: 'start' });
 }
