@@ -334,7 +334,7 @@ async function programsTab(a, body, main) {
 }
 
 function overrideForm(a, comp, row) {
-  const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'position:fixed;inset:20% 25% auto;z-index:50;box-shadow:0 20px 60px #000';
+  const box = document.createElement('div'); box.className = 'card ov-dialog'; box.style.cssText = 'position:fixed;inset:20% 25% auto;z-index:800;box-shadow:0 20px 60px #000';
   box.innerHTML = `<div class="card-h"><h2>Override · ${esc(row.label)}</h2><button class="ghost-btn" id="ovx">Close</button></div>
     <p class="mini">Automatic choice: <b>${esc(row.today)}</b> · ${esc(row.dose)} (${esc(row.why)})</p>
     <div class="formgrid"><label>What to change<select class="tr-sel" id="ovf"><option value="option">Option (P/A/B/C/N)</option><option value="exercise">Exercise (free text)</option><option value="dose">Dose (free text)</option></select></label>

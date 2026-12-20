@@ -480,3 +480,15 @@ html body header.hdr .brand .mark { transition: width 0.28s, height 0.28s; }
 }
 @keyframes hdr-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 :root[data-motion="off"] header.hdr.menu-open > .chips { animation: none; }
+
+/* One overlay layer for every page (owner 2026-12-20: a viewer's close button sat behind the floating header).
+   Full-screen viewers and dialogs sit above the header (60) and below the drawing layer (880), notes (9998) and
+   hands-free (99990), so Draw, Notes and Ask still work on top of an open viewer. */
+html body .iv, html body .em-modal, html body .hp-modal, html body .ov-dialog { z-index: 800 !important; }
+html body .iv [id$="-close"], html body .em-modal .em-x {
+  min-width: 36px; min-height: 36px; padding: 0 10px; font-size: 18px; line-height: 1; border-radius: 999px; cursor: pointer;
+  color: var(--text, #fff); background: color-mix(in srgb, var(--bg, #02060e) 70%, #fff 8%); border: 1px solid color-mix(in srgb, var(--text, #fff) 28%, transparent);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .5); position: relative; z-index: 2;
+}
+html body .iv [id$="-close"]:hover, html body .em-modal .em-x:hover { border-color: var(--accent, #6cf); color: var(--accent, #6cf); }
+html body .iv [id$="-close"]:focus-visible { outline: 2px solid var(--accent, #6cf); outline-offset: 2px; }
