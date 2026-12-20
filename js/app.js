@@ -7,7 +7,7 @@ let brainLoaded = false;
 function setMode(mode, push = false) {
   if (mode === 'mirror' || mode === 'lab' || mode === 'diag') loadMirror();
   const tab = mode === 'tissue' ? 'atlas' : mode; // Tissue, fascia & chains is the second view of the 3D Atlas tab
-  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === tab)));
+  document.querySelectorAll('.tabs button[data-mode], .tg-menu button[data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === tab)));
   document.querySelectorAll('main.mode').forEach((m) => { m.hidden = m.id !== `mode-${mode}`; });
   if (mode === 'atlas' && !atlasLoaded) {
     atlasLoaded = true;
@@ -50,7 +50,7 @@ function setMode(mode, push = false) {
   try { localStorage.setItem('anatomy-lab-mode', mode); } catch { /* storage may be blocked */ }
 }
 
-document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
+document.querySelectorAll('.tabs button[data-mode], .tg-menu button[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
 // Back / Forward arrows in the header: the browser's own history (tabs and pages inside tabs), greyed out when there is nowhere to go
 function updateNavArrows() {
   const nb = document.querySelector('#nav-back'), nf = document.querySelector('#nav-fwd'); if (!nb || !nf) return;
@@ -72,6 +72,8 @@ import('./site_search.js').then((m) => m.initSearch()).catch((e) => console.erro
 import('./ask.js').then((m) => m.initAsk()).catch((e) => console.error(e));
 import('./mini_player.js').then((m) => m.initPlayer()).catch((e) => console.error(e));
 import('./annotate.js').then((m) => m.initAnnotate()).catch((e) => console.error(e));
+import('./fold.js').then((m) => m.watchFolds()).catch((e) => console.error('fold', e));
+import('./nav_groups.js').then((m) => m.initNavGroups()).catch((e) => console.error('nav', e));
 import('./gesture.js').then((m) => m.initGestures()).catch((e) => console.error('gesture', e));
 const MODES = ['home', 'mirror', 'lab', 'diag', 'atlas', 'tissue', 'brain', 'molecular', 'clinical', 'tests', 'genome', 'imaging', 'academy', 'train', 'nutrition', 'emergency', 'space', 'life', 'ext', 'about'];
 let saved = 'mirror';

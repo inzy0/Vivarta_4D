@@ -232,7 +232,8 @@ function pageZoom(dir, x, y) {
   main.style.transformOrigin = `${x}px ${y}px`; main.style.transform = pz > 1.01 ? `scale(${pz.toFixed(3)})` : '';
 }
 function changeTab(dir) {
-  const tabs = [...document.querySelectorAll('.tabs button')].filter((b) => b.offsetParent !== null);
+  const tabs = [...document.querySelectorAll('.tabs button[data-mode], .tg-menu button[data-mode]')].filter((b) => getComputedStyle(b).display !== 'none')
+    .sort((a, b) => (+a.dataset.ord || 0) - (+b.dataset.ord || 0)); // grouped tabs live in dropdown menus (nav_groups.js)
   const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
   const n = tabs[clamp((i < 0 ? 0 : i) + dir, 0, tabs.length - 1)]; if (n) n.click();
 }

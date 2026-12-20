@@ -492,3 +492,65 @@ html body .iv [id$="-close"], html body .em-modal .em-x {
 }
 html body .iv [id$="-close"]:hover, html body .em-modal .em-x:hover { border-color: var(--accent, #6cf); color: var(--accent, #6cf); }
 html body .iv [id$="-close"]:focus-visible { outline: 2px solid var(--accent, #6cf); outline-offset: 2px; }
+
+/* Grouped header (nav_groups.js, 2026-12-20): Home · Movement ▾ · Body ▾ · Clinical ▾ · Explore ▾ · About, and a
+   Tools ▾ menu. Menus live on <body> (fixed), so the glass header never clips them. */
+html body header.hdr nav.tabs.tabs-grouped { gap: 6px; flex-wrap: nowrap; }
+html body .tabs-grouped .tg { display: inline-flex; }
+html body .tg-btn { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font: inherit; color: inherit; background: transparent;
+  border: 1px solid transparent; border-radius: 999px; padding: 7px 14px; white-space: nowrap; }
+html body .tabs-grouped .tg-btn:hover, html body .tg-btn[aria-expanded=true] { background: color-mix(in srgb, var(--text, #fff) 7%, transparent); border-color: color-mix(in srgb, var(--text, #fff) 14%, transparent); }
+html body .tabs-grouped .tg.on .tg-btn { background: color-mix(in srgb, var(--accent, #6cf) 18%, transparent); border-color: color-mix(in srgb, var(--accent, #6cf) 55%, transparent); }
+html body .tg-cur:not(:empty) { font-size: .86em; opacity: .85; padding-left: 7px; border-left: 1px solid color-mix(in srgb, var(--text, #fff) 25%, transparent); }
+html body .tg-car { font-size: .72em; opacity: .7; transition: transform .2s ease; }
+html body .tg-btn[aria-expanded=true] .tg-car { transform: rotate(180deg); }
+html body .tg-menu { position: fixed; z-index: 950; min-width: 280px; max-width: min(360px, 94vw); padding: 8px; display: grid; gap: 2px;
+  border-radius: 16px; border: 1px solid color-mix(in srgb, var(--text, #fff) 14%, transparent);
+  background: color-mix(in srgb, var(--bg, #06101e) 88%, transparent); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .75); animation: tg-in .16s ease-out; }
+html body .tg-menu[hidden] { display: none; }
+@keyframes tg-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+:root[data-motion="off"] .tg-menu { animation: none; }
+html body .tg-menu > button { display: grid; gap: 2px; text-align: left; width: 100%; padding: 9px 12px; border-radius: 10px; border: 0; background: transparent;
+  color: var(--text, #fff); cursor: pointer; font: inherit; }
+html body .tg-menu > button:hover, html body .tg-menu > button:focus-visible { background: color-mix(in srgb, var(--accent, #6cf) 14%, transparent); outline: none; }
+html body .tg-menu > button[aria-selected=true] { background: color-mix(in srgb, var(--accent, #6cf) 22%, transparent); }
+html body .tg-menu > button[aria-selected=true] b::after { content: " ●"; color: var(--accent, #6cf); font-size: .7em; vertical-align: middle; }
+html body .tg-menu > button b { font-weight: 600; font-size: 14px; }
+html body .tg-menu > button small { font-size: 12px; opacity: .68; line-height: 1.35; }
+/* Tools menu: chips become full-width rows with their labels */
+html body .tg-tools-menu { min-width: 220px; }
+html body .tg-tools-menu > .chip { justify-content: flex-start; border-radius: 10px; border-color: transparent; background: transparent; padding: 10px 12px; }
+html body .tg-tools-menu > .chip .tl { display: inline !important; }
+html body .tg-tools-menu > .chip:hover { background: color-mix(in srgb, var(--accent, #6cf) 14%, transparent); }
+/* more air in the header bar once it is grouped */
+html body header.hdr:has(.tabs-grouped) { row-gap: 12px !important; }
+html body header.hdr:has(.tabs-grouped) > .chips { gap: 8px; }
+html body .tg-tools-menu > .chip { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 10px !important; width: 100% !important;
+  min-height: 0 !important; height: auto !important; border-radius: 10px !important; box-shadow: none !important; font-size: 14px !important; text-align: left; }
+html body .tg-tools-menu > .chip > * { margin: 0 !important; }
+html body header.hdr nav.tabs.tabs-grouped { background: transparent !important; border-color: transparent !important; box-shadow: none !important; justify-content: flex-start; padding-left: 0; }
+
+/* Option folds (fold.js): data-fold rows become compact dropdown buttons with a floating panel */
+html body .opt-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin: 10px 0; }
+html body .opt-fold { position: relative; display: inline-block; margin: 8px 0; }
+html body .opt-row > .opt-fold { margin: 0; }
+html body .opt-sum { list-style: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 8px 14px; border-radius: 999px; font-size: 13.5px;
+  border: 1px solid color-mix(in srgb, var(--text, #fff) 16%, transparent); background: color-mix(in srgb, var(--text, #fff) 5%, transparent); }
+html body .opt-sum::-webkit-details-marker { display: none; }
+html body .opt-sum:hover, html body .opt-fold[open] > .opt-sum { border-color: color-mix(in srgb, var(--accent, #6cf) 60%, transparent); background: color-mix(in srgb, var(--accent, #6cf) 12%, transparent); }
+html body .opt-car { font-size: .75em; opacity: .7; transition: transform .2s ease; }
+html body .opt-fold[open] .opt-car { transform: rotate(180deg); }
+html body .opt-fold > .opt-panel { position: absolute; left: 0; top: calc(100% + 8px); z-index: 60; min-width: 300px; max-width: min(560px, 92vw);
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 14px; padding: 14px !important; margin: 0 !important;
+  border-radius: 16px !important; border: 1px solid color-mix(in srgb, var(--text, #fff) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--bg, #06101e) 92%, transparent) !important; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .8) !important; animation: tg-in .16s ease-out; }
+html body .opt-fold > .opt-panel > label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+html body .opt-fold > .opt-panel > label:has(select) { grid-column: 1 / -1; justify-content: space-between; }
+html body .opt-fold > .opt-panel select { max-width: 330px; }
+html body .opt-fold > .opt-panel > strong, html body .opt-fold > .opt-panel > .fine { grid-column: 1 / -1; }
+html body .opt-fold:has(> .opt-panel[hidden]) { display: none !important; }
+html body .opt-fold > .opt-panel > .grp, html body .opt-fold > .opt-panel > p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+html body .opt-fold > .opt-panel.scan-bar { min-width: min(520px, 92vw); }
+html body .opt-fold > .angle-cfg > strong { display: none; }

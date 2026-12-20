@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='14' fill='none' stroke='%236fd3ff' stroke-width='4'/%3E%3Cpath d='M24 3v8M24 37v8M3 24h8M37 24h8' stroke='%236fd3ff' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/meridian-4D/css/lab.css?v=1957b70d70">
 <link rel="stylesheet" href="/meridian-4D/css/training.css?v=763646aafc">
-<link rel="stylesheet" href="/meridian-4D/css/theme.css?v=2dd035837a">
+<link rel="stylesheet" href="/meridian-4D/css/theme.css?v=673376385c">
 <script>/* performance tier before first paint: "lite" on low-memory, few-core or small touch devices and on data saver; Theme > Performance overrides (mx-perf) */
 (function(){var o=null;try{o=localStorage.getItem('mx-perf')}catch(e){}var n=navigator,c=n.connection||{},m=n.deviceMemory||0,k=n.hardwareConcurrency||0,touch=matchMedia('(pointer:coarse)').matches;
 var low=!!c.saveData||/(^|-)2g$/.test(c.effectiveType||'')||(m&&m<=2)||(k&&k<=2)||(touch&&((m&&m<=4)||(k&&k<=4)||Math.min(screen.width,screen.height)<400));
@@ -105,7 +105,7 @@ try{localStorage.setItem('anatomy-lab-mode','train');}catch(e){}window.addEventL
         <p id="mirror-status" class="muted">Models and camera load locally.</p>
       </div>
     </div>
-    <div class="layers">
+    <div class="layers" data-fold="Layers on the video">
       <label><input type="checkbox" data-layer="hands"> Hands</label>
       <label><input type="checkbox" data-layer="skull"> Skull</label>
       <label><input type="checkbox" data-layer="brain"> Brain (schematic)</label>
@@ -117,7 +117,7 @@ try{localStorage.setItem('anatomy-lab-mode','train');}catch(e){}window.addEventL
       <label class="scan-toggle"><input type="checkbox" data-layer="ar"> 3D skeleton (AR)</label>
       <label class="scan-toggle"><input type="checkbox" data-layer="scanner"> Scanner lens</label>
     </div>
-    <div class="layers angle-cfg" id="angle-cfg" title="How joint angles are measured on the video">
+    <div class="layers angle-cfg" id="angle-cfg" data-fold="Angle settings" title="How joint angles are measured on the video">
       <strong class="fine">Angles</strong>
       <label>Scale <select data-ac="scale"><option value="180">0–180° goniometer</option><option value="360">360° continuous (counts past overhead)</option></select></label>
       <label>Reference <select data-ac="ref"><option value="auto">Auto: trunk, or vertical when hips are out of view</option><option value="trunk">Trunk (shoulders to hips)</option><option value="gravity">Vertical (camera held level)</option></select></label>
@@ -125,7 +125,7 @@ try{localStorage.setItem('anatomy-lab-mode','train');}catch(e){}window.addEventL
       <label>Smoothing <select data-ac="smooth"><option value="steady">Steady (holds)</option><option value="balanced">Balanced</option><option value="fast">Fast (quick moves)</option></select></label>
       <span id="angle-ref-note" class="fine muted"></span>
     </div>
-    <div id="ar-bar" class="scan-bar ar-bar" hidden>
+    <div id="ar-bar" class="scan-bar ar-bar" data-fold="3D skeleton settings" hidden>
       <div class="grp"><span class="lbl">Bones</span><span id="ar-regions" class="ar-regions"></span><button id="ar-showall" class="ghost-btn">Show all</button></div>
       <div class="grp"><span class="lbl">Look</span><label><input type="radio" name="ar-style" value="xray" checked> X-ray</label><label><input type="radio" name="ar-style" value="anat"> Anatomical</label>
         <span class="lbl">Opacity</span><input id="ar-opacity" type="range" min="10" max="100" value="75" aria-label="Skeleton opacity"></div>
@@ -136,7 +136,7 @@ try{localStorage.setItem('anatomy-lab-mode','train');}catch(e){}window.addEventL
       <p id="ar-fitmsg" class="fine" style="margin:0;flex-basis:100%"></p>
       <p id="ar-status" class="fine" style="margin:0;flex-basis:100%">Click a region to cycle show → fade → hide. Click a bone on the image to hide it.</p>
     </div>
-    <div id="scan-bar" class="scan-bar" hidden>
+    <div id="scan-bar" class="scan-bar" data-fold="Scanner lens settings" hidden>
       <div class="grp"><span class="lbl">Pointer</span>
         <label><input type="radio" name="scan-mode" value="mouse" checked> Mouse</label>
         <label><input type="radio" name="scan-mode" value="finger"> Index finger</label>
