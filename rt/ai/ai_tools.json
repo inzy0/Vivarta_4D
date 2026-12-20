@@ -218,7 +218,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/google/medgemma-4b-it",
    "status": 200,
    "licence": "other",
@@ -226,7 +226,7 @@
    "licence_link": "https://developers.google.com/health-ai-developer-foundations/terms",
    "gated": "auto",
    "task": "image-text-to-text",
-   "downloads_30d": 353749,
+   "downloads_30d": 278673,
    "updated": "2025-10-28",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -240,7 +240,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/google/medgemma-27b-text-it",
    "status": 200,
    "licence": "other",
@@ -248,7 +248,7 @@
    "licence_link": "https://developers.google.com/health-ai-developer-foundations/terms",
    "gated": "auto",
    "task": "text-generation",
-   "downloads_30d": 47844,
+   "downloads_30d": 66059,
    "updated": "2025-09-16",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -262,7 +262,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/google/txgemma-9b-chat",
    "status": 200,
    "licence": "other",
@@ -270,7 +270,7 @@
    "licence_link": "https://developers.google.com/health-ai-developer-foundations/terms",
    "gated": "auto",
    "task": "text-generation",
-   "downloads_30d": 226,
+   "downloads_30d": 414,
    "updated": "2025-04-10",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -284,7 +284,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/epfl-llm/meditron-7b",
    "status": 200,
    "licence": "llama2",
@@ -292,7 +292,7 @@
    "licence_link": "",
    "gated": "auto",
    "task": "text-generation",
-   "downloads_30d": 522,
+   "downloads_30d": 518,
    "updated": "2023-12-07",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -306,7 +306,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/BioMistral/BioMistral-7B",
    "status": 200,
    "licence": "apache-2.0",
@@ -314,7 +314,7 @@
    "licence_link": "",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 5104,
+   "downloads_30d": 4690,
    "updated": "2024-02-21",
    "quote": "In this paper, we introduce BioMistral, an open-source LLM tailored for the biomedical domain, utilizing Mistral as its foundation model and further pre-trained on PubMed Central.",
    "quote_src": "model card"
@@ -338,8 +338,8 @@
    "task": "text-generation",
    "downloads_30d": 3109,
    "updated": "2025-01-18",
-   "quote": "",
-   "quote_src": ""
+   "quote": "Introducing OpenBioLLM-8B: A State-of-the-Art Open Source Biomedical Large Language Model",
+   "quote_src": "model card"
   },
   {
    "kind": "hf",
@@ -416,7 +416,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/stanford-crfm/BioMedLM",
    "status": 200,
    "licence": "bigscience-bloom-rail-1.0",
@@ -424,7 +424,7 @@
    "licence_link": "",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 1735,
+   "downloads_30d": 1850,
    "updated": "2024-03-28",
    "quote": "Paper: BioMedLM: A 2.7B Parameter Language Model Trained On Biomedical Text",
    "quote_src": "model card"
@@ -460,7 +460,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/emilyalsentzer/Bio_ClinicalBERT",
    "status": 200,
    "licence": "mit",
@@ -468,10 +468,10 @@
    "licence_link": "",
    "gated": false,
    "task": "fill-mask",
-   "downloads_30d": 2333457,
+   "downloads_30d": 2124537,
    "updated": "2024-12-03",
-   "quote": "",
-   "quote_src": ""
+   "quote": "The Publicly Available Clinical BERT Embeddings paper contains four unique clinicalBERT models: initialized with BERT-Base (casedL-12H-768A-12) or BioBERT (BioBERT-Base v1.0 + PubMed 200K + PMC 270K) & trained on either all MIMIC notes or only discharge summaries.",
+   "quote_src": "model card"
   },
   {
    "kind": "hf",
@@ -514,8 +514,8 @@
    "task": "fill-mask",
    "downloads_30d": 1172781,
    "updated": "2023-11-06",
-   "quote": "",
-   "quote_src": ""
+   "quote": "BiomedBERT is pretrained from scratch using abstracts from PubMed and full-text articles from PubMedCentral.",
+   "quote_src": "model card"
   },
   {
    "kind": "gh",
@@ -610,7 +610,7 @@
    "url": "https://github.com/Project-MONAI/MONAI",
    "status": 200,
    "licence": "Apache-2.0",
-   "stars": 8927,
+   "stars": 8928,
    "updated": "2026-12-10",
    "archived": false,
    "quote": "AI Toolkit for Healthcare Imaging",
@@ -757,6 +757,88 @@
    "quote_src": "repository description"
   },
   {
+   "kind": "gh",
+   "ref": "facebookresearch/sam2",
+   "name": "SAM 2.1 (general promptable segmentation, images and video)",
+   "maker": "Meta FAIR",
+   "group": "img",
+   "audience": [
+    "R"
+   ],
+   "checked": "2026-12-20",
+   "url": "https://github.com/facebookresearch/sam2",
+   "status": 200,
+   "licence": "Apache-2.0",
+   "stars": 20388,
+   "updated": "2026-05-30",
+   "archived": false,
+   "quote": "The repository provides code for running inference with the Meta Segment Anything Model 2 (SAM 2), links for downloading the trained model checkpoints, and example notebooks that show how to use the model.",
+   "quote_src": "repository description"
+  },
+  {
+   "kind": "hf",
+   "ref": "nnInteractive/nnInteractive",
+   "name": "nnInteractive (3D segmentation from clicks, boxes, scribbles)",
+   "maker": "DKFZ (German Cancer Research Center)",
+   "group": "img",
+   "audience": [
+    "R"
+   ],
+   "checked": "2026-12-20",
+   "url": "https://huggingface.co/nnInteractive/nnInteractive",
+   "status": 200,
+   "licence": "cc-by-nc-sa-4.0",
+   "licence_name": "",
+   "licence_link": "",
+   "gated": false,
+   "task": "image-segmentation",
+   "downloads_30d": 0,
+   "updated": "2026-12-16",
+   "quote": "We introduce nnInteractive, the first comprehensive 3D interactive open-set segmentation method.",
+   "quote_src": "model card"
+  },
+  {
+   "kind": "hf",
+   "ref": "blueyo0/SAM-Med3D",
+   "name": "SAM-Med3D-turbo (3D promptable segmentation)",
+   "maker": "uni-medical (Shanghai AI Lab et al.)",
+   "group": "img",
+   "audience": [
+    "R"
+   ],
+   "checked": "2026-12-20",
+   "url": "https://huggingface.co/blueyo0/SAM-Med3D",
+   "status": 200,
+   "licence": "",
+   "licence_name": "",
+   "licence_link": "",
+   "gated": false,
+   "task": "",
+   "downloads_30d": 0,
+   "updated": "2025-05-26",
+   "quote": "",
+   "quote_src": ""
+  },
+  {
+   "kind": "gh",
+   "ref": "hhaentze/MRSegmentator",
+   "name": "MRSegmentator (40 structures in MRI and CT, automatic)",
+   "maker": "Charité Berlin / TUM et al.",
+   "group": "img",
+   "audience": [
+    "R"
+   ],
+   "checked": "2026-12-20",
+   "url": "https://github.com/hhaentze/MRSegmentator",
+   "status": 200,
+   "licence": "Apache-2.0",
+   "stars": 164,
+   "updated": "2026-09-11",
+   "archived": false,
+   "quote": "",
+   "quote_src": "repository description"
+  },
+  {
    "kind": "hf",
    "ref": "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
    "name": "BiomedCLIP",
@@ -875,7 +957,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/google/path-foundation",
    "status": 200,
    "licence": "other",
@@ -883,7 +965,7 @@
    "licence_link": "https://developers.google.com/health-ai-developer-foundations/terms",
    "gated": "auto",
    "task": "image-classification",
-   "downloads_30d": 30,
+   "downloads_30d": 61,
    "updated": "2025-02-20",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -897,7 +979,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/MahmoodLab/UNI",
    "status": 200,
    "licence": "cc-by-nc-nd-4.0",
@@ -905,7 +987,7 @@
    "licence_link": "",
    "gated": "auto",
    "task": "image-feature-extraction",
-   "downloads_30d": 127103,
+   "downloads_30d": 115441,
    "updated": "2025-03-06",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -919,7 +1001,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/MahmoodLab/CONCH",
    "status": 200,
    "licence": "cc-by-nc-nd-4.0",
@@ -927,7 +1009,7 @@
    "licence_link": "",
    "gated": "auto",
    "task": "image-feature-extraction",
-   "downloads_30d": 164187,
+   "downloads_30d": 170404,
    "updated": "2024-05-05",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -1026,7 +1108,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/google/hear",
    "status": 200,
    "licence": "other",
@@ -1034,7 +1116,7 @@
    "licence_link": "https://developers.google.com/health-ai-developer-foundations/terms",
    "gated": "auto",
    "task": "",
-   "downloads_30d": 28,
+   "downloads_30d": 33,
    "updated": "2025-04-17",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -1112,8 +1194,8 @@
    "task": "fill-mask",
    "downloads_30d": 447541,
    "updated": "2023-03-21",
-   "quote": "",
-   "quote_src": ""
+   "quote": "ESM-2 is a state-of-the-art protein model trained on a masked language modelling objective.",
+   "quote_src": "model card"
   },
   {
    "kind": "hf",
@@ -1132,7 +1214,7 @@
    "licence_link": "https://ai.google.dev/gemma/apache_2",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 32112,
+   "downloads_30d": 32612,
    "updated": "2026-12-01",
    "quote": "CellGemma is a lightweight, open model built by Google DeepMind on the Gemma 4 E4B architecture, fine-tuned for predicting cellular responses to perturbations.",
    "quote_src": "model card"
@@ -1154,7 +1236,7 @@
    "licence_link": "",
    "gated": false,
    "task": "",
-   "downloads_30d": 18127,
+   "downloads_30d": 18032,
    "updated": "2026-03-27",
    "quote": "TRIBE v2 is a deep multimodal brain encoding model that predicts fMRI brain responses to naturalistic stimuli (video, audio, text).",
    "quote_src": "model card"
@@ -1191,7 +1273,7 @@
    "url": "https://github.com/chemprop/chemprop",
    "status": 200,
    "licence": "NOASSERTION",
-   "stars": 2552,
+   "stars": 2553,
    "updated": "2026-12-15",
    "archived": false,
    "quote": "Message Passing Neural Networks for Molecule Property Prediction",
