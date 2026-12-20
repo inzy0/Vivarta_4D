@@ -583,3 +583,30 @@ html body .lt-tx { display: grid; gap: 3px; flex: 1; } html body .lt-tx b { font
 html body .lt-go { opacity: .5; font-size: 18px; transition: transform .2s, opacity .2s; } html body .launch-tile:hover .lt-go { opacity: 1; transform: translateX(3px); }
 :root[data-motion="off"] .launch-tile, :root[data-motion="off"] .lt-go { transition: none; }
 html body .launch-row { align-items: stretch !important; } html body .launch-row > .launch-tile { margin: 0 !important; height: 100%; vertical-align: top; }
+
+/* "On this page" bar (pagenav.js) */
+html body .pn-bar { position: sticky; top: var(--pn-top, 130px); z-index: 30; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 0 16px; padding: 7px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--text, #fff) 12%, transparent);
+  background: color-mix(in srgb, var(--bg, #06101e) 82%, transparent); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 12px 30px -18px rgba(0, 0, 0, .8); }
+html body .pn-bar::-webkit-scrollbar { display: none; }
+html body .pn-l { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; padding: 0 8px 0 6px; white-space: nowrap; }
+html body .pn-bar > button { flex: none; white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; opacity: .8; }
+html body .pn-bar > button:hover { opacity: 1; background: color-mix(in srgb, var(--text, #fff) 7%, transparent); }
+html body .pn-bar > button.on { opacity: 1; background: color-mix(in srgb, var(--accent, #6cf) 18%, transparent); border-color: color-mix(in srgb, var(--accent, #6cf) 50%, transparent); }
+html body .pn-jump { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+html body .pn-jump select { max-width: 340px; }
+html body .pn-cur { font-size: 13px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body .pn-replaced { display: none !important; }
+html body main.mode .pn-sec { scroll-margin-top: calc(var(--pn-top, 130px) + 64px); }
+/* Nutrition plan form: fields never overflow their cell, more air */
+html body .nu-form { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important; gap: 14px 16px !important; margin: 10px 0 16px !important; }
+html body .nu-form label { min-width: 0; gap: 6px !important; }
+html body .nu-form input:not([type=checkbox]):not([type=radio]), html body .nu-form select { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px !important; }
+html body .pn-bar > button[hidden] { display: none; }
+/* Document-style tabs grow with their content, so the sticky header and "On this page" bar stay pinned while you
+   scroll (before, body was one screen tall and long pages overflowed it). Full-screen app tabs (mirror, lab, diag,
+   atlas) keep the one-screen layout. */
+html:has(body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas)),
+html:has(body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas)) > body { height: auto; min-height: 100%; }
+html body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas) { flex: 1 0 auto; }
