@@ -1932,3 +1932,17 @@ html[data-perf="lite"] .jl-hud, html[data-perf="lite"] .jl-glide { backdrop-filt
 .as-table tr[data-s]:hover, .as-table tr.on { background: #13314f; }
 .as-pre { white-space: pre-wrap; font-size: 11px; background: #06101d; padding: 6px; border-radius: 6px; max-height: 220px; overflow: auto; }
 @media (max-width: 800px) { #aiseg .iv-body.as-body { grid-template-columns: minmax(0, 1fr); } .as-stage { min-height: 60vh; } }
+/* About: safety line, terms, licence table, grouped credits (2026-12-20) */
+.about .safety-line { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; border: 1px solid color-mix(in srgb, var(--accent, #6cf) 45%, transparent); background: color-mix(in srgb, var(--accent, #6cf) 9%, transparent); }
+.about .safety-line a { white-space: nowrap; }
+.about .legal h3, .about .cr-sec summary { font-size: 15px; margin: 16px 0 6px; }
+.about .terms { padding-left: 20px; } .about .terms li { margin: 7px 0; font-size: 13px; line-height: 1.55; }
+.about .lic-wrap { overflow-x: auto; }
+.about .lic-table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.45; }
+.about .lic-table th, .about .lic-table td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.about .lic-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.about .lic-table td:first-child { font-weight: 600; min-width: 150px; }
+.about .cr-sec { border-top: 1px solid var(--line); padding: 2px 0; }
+.about .cr-sec summary { cursor: pointer; font-weight: 700; margin: 10px 0; }
+.about .cr-sec summary:hover { color: var(--accent); }
+.about #about-terms, .about #about-credits { scroll-margin-top: 140px; }

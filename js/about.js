@@ -1,6 +1,6 @@
 // About tab: creator, purpose, education-only notice, privacy and full credits. Kept out of the header so the top of
 // every page stays clear (owner request 2026-11-24).
-import { CREDITS } from './credits.js';
+import { CREDITS, LEGAL, SAFETY_LINE } from './credits.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -9,6 +9,7 @@ export function startAbout() {
   const pub = !!window.__STATIC_SITE;
   const img = document.querySelector('.author img')?.getAttribute('src') || '/meridian-4D/img/author.jpg';
   host.innerHTML = `
+  <p class="safety-line" role="note">${SAFETY_LINE}. <a href="#about" data-jump="terms">Terms of use</a> · <a href="#about" data-jump="credits">Credits and licences</a></p>
   <section class="card about-hero">
     <img class="about-photo" src="${img}" alt="Inzamam Shaikh" width="120" height="120">
     <div><small class="mini">Created by</small><h2>Inzamam Shaikh</h2>
@@ -28,6 +29,11 @@ export function startAbout() {
       <li>The Ask window (Ctrl+I) answers from passages stored with the site. Live web results are fetched by your browser from Europe PMC and Wikipedia, and the external-AI buttons open those services in a new tab under their own terms; this site stores none of it beyond your recent questions in this browser.</li>
       <li>Form check (Training 4D): the video you choose is read by your browser and never uploaded or saved; tracking, scores, the exported video and the report are made on your device.</li>
     </ul></section>
-  <section class="card"><div class="card-h"><h2>Credits and licences</h2></div>${CREDITS}</section>
+  <section class="card legal" id="about-terms"><div class="card-h"><h2>Terms, licences and your safety</h2></div>${LEGAL}</section>
+  <section class="card" id="about-credits"><div class="card-h"><h2>Credits and licences</h2></div>
+    <p class="fine">Every platform, library, dataset, model and author whose work appears here, grouped by section. Open a group to read it; each item also carries its own credit where it is shown.</p>${CREDITS}</section>
   <p class="fine">Free and non-commercial.</p>`;
+  host.querySelectorAll('[data-jump]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault(); const t = host.querySelector('#about-' + a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
 }
