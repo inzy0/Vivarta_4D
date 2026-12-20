@@ -27,11 +27,14 @@ export async function startImaging() {
   const order = ['pneumoniamnist', 'chestmnist', 'organamnist', 'organcmnist', 'organsmnist', 'organmnist3d', 'nodulemnist3d', 'fracturemnist3d', 'adrenalmnist3d', 'vesselmnist3d', 'breastmnist', 'octmnist', 'ixi_brain_age', 'retinamnist', 'pathmnist', 'bloodmnist', 'tissuemnist', 'synapsemnist3d'];
   const keys = order.filter((k) => M[k]).concat(Object.keys(M).filter((k) => !order.includes(k)));
   host.innerHTML = keys.map((k) => card(M[k])).join('');
-  if (!document.getElementById('mri-open')) host.insertAdjacentHTML('beforebegin', `<div class="mri-open-bar"><button id="mri-open" class="primary small">Open MRI studio: full-resolution brain MRI (T1 · T2 · PD · MRA · fusion)</button> <span class="fine muted">Native-resolution scans of healthy volunteers (IXI), millimetre measurements, linked planes, MIP, cine.</span></div>`);
+  // three launcher tiles (tidied 2026-12-20; same ids and handlers as before)
+  const tile = (id, icon, t, d) => `<button id="${id}" class="launch-tile"><span class="lt-ic" aria-hidden="true">${icon}</span><span class="lt-tx"><b>${t}</b><small>${d}</small></span><span class="lt-go" aria-hidden="true">→</span></button>`;
+  if (!document.getElementById('mri-open')) host.insertAdjacentHTML('beforebegin', `<div class="mri-open-bar launch-row">${
+    tile('mri-open', '🧠', 'MRI studio', 'Full-resolution brain MRI of healthy volunteers (IXI): T1 · T2 · PD · MRA · fusion, millimetre measurements, linked planes')
+  }${tile('micro-open', '🔬', 'Microscopy lab', 'Stained tissue and blood cells: zoom, notes and an identify quiz')
+  }${tile('aiseg-open', '✨', 'AI segmentation lab', 'MedSAM2, ScribblePrompt, nnInteractive, MONAI and more, scored against expert labels')}</div>`);
   document.getElementById('mri-open').onclick = () => import('./mri_studio.js').then((m) => m.openMriStudio());
-  if (!document.getElementById('micro-open')) document.getElementById('mri-open').insertAdjacentHTML('afterend', ' <button id="micro-open" class="primary small">Open Microscopy lab: stained tissue &amp; blood cells, zoom, notes, identify quiz</button>');
   document.getElementById('micro-open').onclick = () => import('./micro_lab.js').then((m) => m.openMicroLab());
-  if (!document.getElementById('aiseg-open')) document.getElementById('micro-open').insertAdjacentHTML('afterend', ' <button id="aiseg-open" class="primary small">Open AI segmentation lab: MedSAM2 · ScribblePrompt · MONAI, scored against expert labels</button>');
   document.getElementById('aiseg-open').onclick = () => import('./aiseg.js').then((m) => m.openAiSeg());
   if (/^#imaging\/aiseg/.test(location.hash)) import('./aiseg.js').then((m) => m.openAiSeg());
   host.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => openTask(b.dataset.task)));

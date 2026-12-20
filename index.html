@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='14' fill='none' stroke='%236fd3ff' stroke-width='4'/%3E%3Cpath d='M24 3v8M24 37v8M3 24h8M37 24h8' stroke='%236fd3ff' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/meridian-4D/css/lab.css?v=1957b70d70">
 <link rel="stylesheet" href="/meridian-4D/css/training.css?v=763646aafc">
-<link rel="stylesheet" href="/meridian-4D/css/theme.css?v=673376385c">
+<link rel="stylesheet" href="/meridian-4D/css/theme.css?v=0fcb716dda">
 <script>/* performance tier before first paint: "lite" on low-memory, few-core or small touch devices and on data saver; Theme > Performance overrides (mx-perf) */
 (function(){var o=null;try{o=localStorage.getItem('mx-perf')}catch(e){}var n=navigator,c=n.connection||{},m=n.deviceMemory||0,k=n.hardwareConcurrency||0,touch=matchMedia('(pointer:coarse)').matches;
 var low=!!c.saveData||/(^|-)2g$/.test(c.effectiveType||'')||(m&&m<=2)||(k&&k<=2)||(touch&&((m&&m<=4)||(k&&k<=4)||Math.min(screen.width,screen.height)<400));
@@ -199,14 +199,16 @@ var fixed=o==='lite'||o==='full',t=fixed?o:(low?'lite':'full'),r=document.docume
       <div class="lab-hud"><span id="lab-src" class="chip mono">No live input</span> <span id="lab-demo-name" class="chip mono"></span></div>
       <div id="lab-status" class="atlas-status muted">Open this tab to build the skeleton rig.</div>
     </div>
-    <div class="layers lab-bar">
+    <div class="lab-ctl">
+    <div class="layers lab-bar" data-fold="Display">
       <label>Depth <select id="lab-depth" aria-label="Depth class"></select></label>
       <label><input id="lab-show-j" type="checkbox" checked> Joint centres</label>
       <label><input id="lab-show-lm" type="checkbox" checked> Bony landmarks</label>
       <label><input id="lab-show-labels" type="checkbox" checked> Labels</label>
       <label><input id="lab-ghost" type="checkbox"> Rest-pose ghost</label>
       <label><input id="lab-autorot" type="checkbox"> Turntable</label>
-      <span id="lab-views" class="views"></span>
+    </div>
+    <span id="lab-views" class="views"></span>
     </div>
   </section>
   <aside class="side">

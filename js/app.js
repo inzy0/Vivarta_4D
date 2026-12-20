@@ -73,6 +73,7 @@ import('./ask.js').then((m) => m.initAsk()).catch((e) => console.error(e));
 import('./mini_player.js').then((m) => m.initPlayer()).catch((e) => console.error(e));
 import('./annotate.js').then((m) => m.initAnnotate()).catch((e) => console.error(e));
 import('./fold.js').then((m) => m.watchFolds()).catch((e) => console.error('fold', e));
+import('./cards.js').then((m) => m.initCards()).catch((e) => console.error('cards', e));
 import('./nav_groups.js').then((m) => m.initNavGroups()).catch((e) => console.error('nav', e));
 import('./gesture.js').then((m) => m.initGestures()).catch((e) => console.error('gesture', e));
 const MODES = ['home', 'mirror', 'lab', 'diag', 'atlas', 'tissue', 'brain', 'molecular', 'clinical', 'tests', 'genome', 'imaging', 'academy', 'train', 'nutrition', 'emergency', 'space', 'life', 'ext', 'about'];
