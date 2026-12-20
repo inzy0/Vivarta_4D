@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-13",
+ "checked": "2026-12-20",
  "groups": {
   "lit": "Research & literature",
   "llm": "Medical language models",
@@ -23,7 +23,7 @@
     "R",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://www.ncbi.nlm.nih.gov/research/pubtator3/",
    "status": 200
   },
@@ -37,7 +37,7 @@
     "R",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://www.semanticscholar.org/",
    "status": 200,
    "quote": "Semantic Scholar uses groundbreaking AI and engineering to understand the semantics of scientific literature to help Scholars discover relevant research.",
@@ -53,7 +53,7 @@
     "R",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://elicit.com/",
    "status": 200,
    "quote": "Where humans and agents collaborate on scientific breakthroughs",
@@ -70,7 +70,7 @@
     "S",
     "C"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://consensus.app/",
    "status": 200,
    "quote": "Consensus is an AI academic search engine for peer-reviewed literature—your research OS for finding, organizing, and analyzing science 10x faster.",
@@ -85,7 +85,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://scite.ai/",
    "status": 200,
    "quote": "Scite searches 300M+ scholarly articles to give you citation-backed answers and show you how every claim is supported or disputed.",
@@ -101,7 +101,7 @@
     "R",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://www.researchrabbit.ai/",
    "status": 200,
    "quote": "Save hours on your literature review. Use ResearchRabbit to find related papers, build citation maps, and track research trends — powered by AI.",
@@ -117,7 +117,7 @@
     "R",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://www.connectedpapers.com/",
    "status": 200,
    "quote": "Connected Papers is a visual tool to help researchers and applied scientists find academic papers relevant to their field of work.",
@@ -133,7 +133,7 @@
     "R",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://www.alphaxiv.org/",
    "status": 200,
    "quote": "Discuss, discover, and read arXiv papers. Explore trending papers, see recent activity and discussions, and follow authors of arXiv papers on alphaXiv.",
@@ -148,7 +148,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/ncbi/MedCPT-Query-Encoder",
    "status": 200,
    "licence": "other",
@@ -156,7 +156,7 @@
    "licence_link": "LICENSE",
    "gated": false,
    "task": "feature-extraction",
-   "downloads_30d": 32992,
+   "downloads_30d": 34187,
    "updated": "2023-12-03",
    "quote": "",
    "quote_src": ""
@@ -171,7 +171,7 @@
     "S",
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://notebooklm.google/",
    "status": 200,
    "quote": "Meet Gemini Notebook, the AI research tool and thinking partner that can analyze your sources, turn complexity into clarity and transform your content.",
@@ -203,7 +203,7 @@
     "C",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://glass.health/",
    "status": 200,
    "quote": "Trusted clinical AI grounded in the leading medical evidence, built to democratize clinical intelligence and advance human health worldwide.",
@@ -328,7 +328,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/aaditya/Llama3-OpenBioLLM-8B",
    "status": 200,
    "licence": "llama3",
@@ -336,10 +336,10 @@
    "licence_link": "",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 2988,
+   "downloads_30d": 3109,
    "updated": "2025-01-18",
-   "quote": "Introducing OpenBioLLM-8B: A State-of-the-Art Open Source Biomedical Large Language Model",
-   "quote_src": "model card"
+   "quote": "",
+   "quote_src": ""
   },
   {
    "kind": "hf",
@@ -350,7 +350,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/m42-health/Llama3-Med42-8B",
    "status": 200,
    "licence": "llama3",
@@ -358,7 +358,7 @@
    "licence_link": "",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 2180,
+   "downloads_30d": 2056,
    "updated": "2024-08-20",
    "quote": "Finetuned from model: Llama3 - 8B & 70B Instruct",
    "quote_src": "model card"
@@ -372,7 +372,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/FreedomIntelligence/HuatuoGPT-o1-8B",
    "status": 200,
    "licence": "apache-2.0",
@@ -380,7 +380,7 @@
    "licence_link": "",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 545,
+   "downloads_30d": 524,
    "updated": "2024-12-30",
    "quote": "HuatuoGPT-o1 is a medical LLM designed for advanced medical reasoning.",
    "quote_src": "model card"
@@ -394,7 +394,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/Henrychur/MMed-Llama-3-8B",
    "status": 200,
    "licence": "llama3",
@@ -402,7 +402,7 @@
    "licence_link": "",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 341,
+   "downloads_30d": 299,
    "updated": "2024-05-24",
    "quote": "MMed-Llama 3 builds upon the foundation of Llama 3 and has been further pretrained on MMedC, a comprehensive multilingual medical corpus.",
    "quote_src": "model card"
@@ -438,7 +438,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/microsoft/biogpt",
    "status": 200,
    "licence": "mit",
@@ -446,7 +446,7 @@
    "licence_link": "",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 13684,
+   "downloads_30d": 12131,
    "updated": "2023-02-03",
    "quote": "In this paper, we propose BioGPT, a domain-specific generative Transformer language model pre-trained on large-scale biomedical literature.",
    "quote_src": "model card"
@@ -482,7 +482,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/dmis-lab/biobert-v1.1",
    "status": 200,
    "licence": "",
@@ -490,7 +490,7 @@
    "licence_link": "",
    "gated": false,
    "task": "feature-extraction",
-   "downloads_30d": 11392,
+   "downloads_30d": 9724,
    "updated": "2021-05-19",
    "quote": "",
    "quote_src": ""
@@ -504,7 +504,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
    "status": 200,
    "licence": "mit",
@@ -512,10 +512,10 @@
    "licence_link": "",
    "gated": false,
    "task": "fill-mask",
-   "downloads_30d": 2068535,
+   "downloads_30d": 1172781,
    "updated": "2023-11-06",
-   "quote": "BiomedBERT is pretrained from scratch using abstracts from PubMed and full-text articles from PubMedCentral.",
-   "quote_src": "model card"
+   "quote": "",
+   "quote_src": ""
   },
   {
    "kind": "gh",
@@ -526,11 +526,11 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/allenai/scispacy",
    "status": 200,
    "licence": "Apache-2.0",
-   "stars": 2007,
+   "stars": 2008,
    "updated": "2025-12-04",
    "archived": false,
    "quote": "A full spaCy pipeline and models for scientific/biomedical documents.",
@@ -545,11 +545,11 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/medspacy/medspacy",
    "status": 200,
    "licence": "MIT",
-   "stars": 691,
+   "stars": 693,
    "updated": "2026-12-13",
    "archived": false,
    "quote": "Library for clinical NLP with spaCy.",
@@ -564,7 +564,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/apache/ctakes",
    "status": 200,
    "licence": "Apache-2.0",
@@ -584,7 +584,7 @@
     "R",
     "C"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/openai/whisper-large-v3",
    "status": 200,
    "licence": "apache-2.0",
@@ -592,7 +592,7 @@
    "licence_link": "",
    "gated": false,
    "task": "automatic-speech-recognition",
-   "downloads_30d": 3070493,
+   "downloads_30d": 3095184,
    "updated": "2024-08-12",
    "quote": "Whisper is a state-of-the-art model for automatic speech recognition (ASR) and speech translation, proposed in the paper Robust Speech Recognition via Large-Scale Weak Supervision by Alec Radford et al. from OpenAI.",
    "quote_src": "model card"
@@ -606,11 +606,11 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/Project-MONAI/MONAI",
    "status": 200,
    "licence": "Apache-2.0",
-   "stars": 8914,
+   "stars": 8927,
    "updated": "2026-12-10",
    "archived": false,
    "quote": "AI Toolkit for Healthcare Imaging",
@@ -625,12 +625,12 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/MIC-DKFZ/nnUNet",
    "status": 200,
    "licence": "Apache-2.0",
-   "stars": 9126,
-   "updated": "2026-12-07",
+   "stars": 9154,
+   "updated": "2026-12-19",
    "archived": false,
    "quote": "",
    "quote_src": "repository description"
@@ -645,12 +645,12 @@
     "R",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/wasserth/TotalSegmentator",
    "status": 200,
    "licence": "Apache-2.0",
-   "stars": 3230,
-   "updated": "2026-12-02",
+   "stars": 3264,
+   "updated": "2026-12-16",
    "archived": false,
    "quote": "Tool for robust segmentation of >100 important anatomical structures in CT and MR images",
    "quote_src": "repository description"
@@ -664,14 +664,96 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/bowang-lab/MedSAM",
    "status": 200,
    "licence": "Apache-2.0",
-   "stars": 4466,
+   "stars": 4472,
    "updated": "2025-05-07",
    "archived": false,
    "quote": "Segment Anything in Medical Images",
+   "quote_src": "repository description"
+  },
+  {
+   "kind": "hf",
+   "ref": "wanglab/MedSAM2",
+   "name": "MedSAM2 (segment organs and lesions in 3D scans and videos)",
+   "maker": "Wang Lab, Univ. of Toronto",
+   "group": "img",
+   "audience": [
+    "R"
+   ],
+   "checked": "2026-12-20",
+   "url": "https://huggingface.co/wanglab/MedSAM2",
+   "status": 200,
+   "licence": "cc-by-sa-4.0",
+   "licence_name": "",
+   "licence_link": "",
+   "gated": false,
+   "task": "image-segmentation",
+   "downloads_30d": 215,
+   "updated": "2025-07-10",
+   "quote": "MedSAM2 is a promptable segmentation segmentation model tailored for medical imaging applications.",
+   "quote_src": "model card"
+  },
+  {
+   "kind": "hf",
+   "ref": "microsoft/BiomedParse",
+   "name": "BiomedParse (segment by typed text: organs, abnormalities, cells)",
+   "maker": "Microsoft Research",
+   "group": "img",
+   "audience": [
+    "R"
+   ],
+   "checked": "2026-12-20",
+   "url": "https://huggingface.co/microsoft/BiomedParse",
+   "status": 200,
+   "licence": "cc-by-nc-sa-4.0",
+   "licence_name": "",
+   "licence_link": "",
+   "gated": "auto",
+   "task": "",
+   "downloads_30d": 9578,
+   "updated": "2025-10-10",
+   "quote": "",
+   "quote_src": "model card is gated: sign in on Hugging Face to read it"
+  },
+  {
+   "kind": "gh",
+   "ref": "halleewong/ScribblePrompt",
+   "name": "ScribblePrompt (segment from scribbles, clicks or a box)",
+   "maker": "MIT CSAIL",
+   "group": "img",
+   "audience": [
+    "R"
+   ],
+   "checked": "2026-12-20",
+   "url": "https://github.com/halleewong/ScribblePrompt",
+   "status": 200,
+   "licence": "Apache-2.0",
+   "stars": 224,
+   "updated": "2025-07-13",
+   "archived": false,
+   "quote": "[ECCV 2024] ScribblePrompt: Fast and Flexible Interactive Segmentation for Any Medical Image",
+   "quote_src": "repository description"
+  },
+  {
+   "kind": "gh",
+   "ref": "Project-MONAI/model-zoo",
+   "name": "MONAI Model Zoo (ready-to-run medical imaging bundles)",
+   "maker": "Project MONAI",
+   "group": "img",
+   "audience": [
+    "R"
+   ],
+   "checked": "2026-12-20",
+   "url": "https://github.com/Project-MONAI/model-zoo",
+   "status": 200,
+   "licence": "Apache-2.0",
+   "stars": 354,
+   "updated": "2026-12-19",
+   "archived": false,
+   "quote": "MONAI Model Zoo that hosts models in the MONAI Bundle format.",
    "quote_src": "repository description"
   },
   {
@@ -683,7 +765,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
    "status": 200,
    "licence": "mit",
@@ -691,7 +773,7 @@
    "licence_link": "",
    "gated": false,
    "task": "zero-shot-image-classification",
-   "downloads_30d": 118512,
+   "downloads_30d": 114509,
    "updated": "2025-01-14",
    "quote": "BiomedCLIP is a biomedical vision-language foundation model that is pretrained on PMC-15M, a dataset of 15 million figure-caption pairs extracted from biomedical research articles in PubMed Central, using contrastive learning.",
    "quote_src": "model card"
@@ -705,7 +787,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/microsoft/rad-dino",
    "status": 200,
    "licence": "",
@@ -713,7 +795,7 @@
    "licence_link": "",
    "gated": false,
    "task": "image-feature-extraction",
-   "downloads_30d": 47599,
+   "downloads_30d": 65182,
    "updated": "2026-05-12",
    "quote": "RAD-DINO is a vision transformer model trained to encode chest X-rays using the self-supervised learning method DINOv2.",
    "quote_src": "model card"
@@ -727,7 +809,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/microsoft/llava-med-v1.5-mistral-7b",
    "status": 200,
    "licence": "apache-2.0",
@@ -735,7 +817,7 @@
    "licence_link": "",
    "gated": false,
    "task": "image-text-to-text",
-   "downloads_30d": 4337,
+   "downloads_30d": 4942,
    "updated": "2025-11-24",
    "quote": "Large Language and Vision Assistant for bioMedicine (i.e., “LLaVA-Med”) is a large language and vision model trained using a curriculum learning method for adapting LLaVA to the biomedical domain.",
    "quote_src": "model card"
@@ -749,7 +831,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/StanfordAIMI/CheXagent-8b",
    "status": 200,
    "licence": "",
@@ -757,7 +839,7 @@
    "licence_link": "",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 2028,
+   "downloads_30d": 1968,
    "updated": "2024-03-01",
    "quote": "",
    "quote_src": ""
@@ -771,7 +853,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/google/cxr-foundation",
    "status": 200,
    "licence": "other",
@@ -779,7 +861,7 @@
    "licence_link": "https://developers.google.com/health-ai-developer-foundations/terms",
    "gated": "auto",
    "task": "image-classification",
-   "downloads_30d": 46,
+   "downloads_30d": 52,
    "updated": "2025-02-20",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -859,7 +941,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/prov-gigapath/prov-gigapath",
    "status": 200,
    "licence": "apache-2.0",
@@ -867,7 +949,7 @@
    "licence_link": "",
    "gated": "auto",
    "task": "image-feature-extraction",
-   "downloads_30d": 39137,
+   "downloads_30d": 31480,
    "updated": "2026-08-07",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -881,7 +963,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/paige-ai/Virchow",
    "status": 200,
    "licence": "apache-2.0",
@@ -889,7 +971,7 @@
    "licence_link": "",
    "gated": "auto",
    "task": "image-feature-extraction",
-   "downloads_30d": 6180,
+   "downloads_30d": 3429,
    "updated": "2024-09-03",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -903,7 +985,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/google/derm-foundation",
    "status": 200,
    "licence": "other",
@@ -911,7 +993,7 @@
    "licence_link": "https://developers.google.com/health-ai-developer-foundations/terms",
    "gated": "auto",
    "task": "image-classification",
-   "downloads_30d": 198,
+   "downloads_30d": 202,
    "updated": "2025-04-01",
    "quote": "",
    "quote_src": "model card is gated: sign in on Hugging Face to read it"
@@ -925,11 +1007,11 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/rmaphoh/RETFound",
    "status": 200,
    "licence": "NOASSERTION",
-   "stars": 703,
+   "stars": 705,
    "updated": "2026-11-17",
    "archived": false,
    "quote": "Vision Foundation Models for Medical AI, including RETFound, DINOv2, DINOv3",
@@ -966,11 +1048,11 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/google-deepmind/alphafold3",
    "status": 200,
    "licence": "Apache-2.0",
-   "stars": 8868,
+   "stars": 8894,
    "updated": "2026-12-10",
    "archived": false,
    "quote": "AlphaFold 3 inference pipeline.",
@@ -986,7 +1068,7 @@
     "R",
     "S"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://alphafold.ebi.ac.uk/",
    "status": 200,
    "quote": "AlphaFold Protein Structure Database",
@@ -1001,11 +1083,11 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/jwohlwend/boltz",
    "status": 200,
    "licence": "MIT",
-   "stars": 4375,
+   "stars": 4391,
    "updated": "2026-05-29",
    "archived": false,
    "quote": "Official repository for the Boltz biomolecular interaction models",
@@ -1020,7 +1102,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-11-26",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/facebook/esm2_t33_650M_UR50D",
    "status": 200,
    "licence": "mit",
@@ -1028,7 +1110,7 @@
    "licence_link": "",
    "gated": false,
    "task": "fill-mask",
-   "downloads_30d": 2968578,
+   "downloads_30d": 447541,
    "updated": "2023-03-21",
    "quote": "",
    "quote_src": ""
@@ -1042,7 +1124,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/google/cellgemma-e4b",
    "status": 200,
    "licence": "apache-2.0",
@@ -1050,7 +1132,7 @@
    "licence_link": "https://ai.google.dev/gemma/apache_2",
    "gated": false,
    "task": "text-generation",
-   "downloads_30d": 25406,
+   "downloads_30d": 32112,
    "updated": "2026-12-01",
    "quote": "CellGemma is a lightweight, open model built by Google DeepMind on the Gemma 4 E4B architecture, fine-tuned for predicting cellular responses to perturbations.",
    "quote_src": "model card"
@@ -1064,7 +1146,7 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://huggingface.co/facebook/tribev2",
    "status": 200,
    "licence": "cc-by-nc-4.0",
@@ -1072,7 +1154,7 @@
    "licence_link": "",
    "gated": false,
    "task": "",
-   "downloads_30d": 19702,
+   "downloads_30d": 18127,
    "updated": "2026-03-27",
    "quote": "TRIBE v2 is a deep multimodal brain encoding model that predicts fMRI brain responses to naturalistic stimuli (video, audio, text).",
    "quote_src": "model card"
@@ -1086,11 +1168,11 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/RosettaCommons/RFdiffusion",
    "status": 200,
    "licence": "NOASSERTION",
-   "stars": 3166,
+   "stars": 3169,
    "updated": "2026-10-28",
    "archived": false,
    "quote": "Code for running RFdiffusion",
@@ -1105,12 +1187,12 @@
    "audience": [
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://github.com/chemprop/chemprop",
    "status": 200,
    "licence": "NOASSERTION",
-   "stars": 2547,
-   "updated": "2026-12-13",
+   "stars": 2552,
+   "updated": "2026-12-15",
    "archived": false,
    "quote": "Message Passing Neural Networks for Molecule Property Prediction",
    "quote_src": "repository description"
@@ -1124,7 +1206,7 @@
    "audience": [
     "P"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://www.bemyeyes.com/",
    "status": 200,
    "quote": "Experience the benefits of accessible technology with Be My Eyes. Connect with volunteers for real-time assistance via video.",
@@ -1139,7 +1221,7 @@
    "audience": [
     "P"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://www.seeingai.com/",
    "status": 200
   },
@@ -1152,7 +1234,7 @@
    "audience": [
     "P"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://ada.com/",
    "status": 200,
    "quote": "Hi. We're Ada. Our symptom assessment helps people manage their health, and our enterprise solutions help our partners improve health and care. See how we can help you too.",
@@ -1167,7 +1249,7 @@
    "audience": [
     "C"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://docagain.com/",
    "status": 200,
    "quote": "Free AI for doctors in India. Ask a clinical question, inspect cited sources, and see statements marked when no supporting source is found. A free alternative to UpToDate, OpenEvidence and ChatGPT.",
@@ -1183,7 +1265,7 @@
     "S",
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://claude.ai/",
    "status": 403
   },
@@ -1197,7 +1279,7 @@
     "S",
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://chatgpt.com/",
    "status": 200,
    "quote": "Use ChatGPT to answer questions, write, create images, complete work, and code—all in one place. Get started for free or download the app.",
@@ -1213,7 +1295,7 @@
     "S",
     "R"
    ],
-   "checked": "2026-12-13",
+   "checked": "2026-12-20",
    "url": "https://gemini.google.com/",
    "status": 200
   },

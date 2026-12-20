@@ -31,6 +31,9 @@ export async function startImaging() {
   document.getElementById('mri-open').onclick = () => import('./mri_studio.js').then((m) => m.openMriStudio());
   if (!document.getElementById('micro-open')) document.getElementById('mri-open').insertAdjacentHTML('afterend', ' <button id="micro-open" class="primary small">Open Microscopy lab: stained tissue &amp; blood cells, zoom, notes, identify quiz</button>');
   document.getElementById('micro-open').onclick = () => import('./micro_lab.js').then((m) => m.openMicroLab());
+  if (!document.getElementById('aiseg-open')) document.getElementById('micro-open').insertAdjacentHTML('afterend', ' <button id="aiseg-open" class="primary small">Open AI segmentation lab: MedSAM2 · ScribblePrompt · MONAI, scored against expert labels</button>');
+  document.getElementById('aiseg-open').onclick = () => import('./aiseg.js').then((m) => m.openAiSeg());
+  if (/^#imaging\/aiseg/.test(location.hash)) import('./aiseg.js').then((m) => m.openAiSeg());
   host.querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => openTask(b.dataset.task)));
   openTask(keys[0]);
 }
