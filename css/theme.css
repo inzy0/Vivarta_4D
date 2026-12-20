@@ -621,6 +621,7 @@ body:not(:has(#mode-atlas:not([hidden]), #mode-mirror:not([hidden]), #mode-lab:n
   html body header.hdr.is-floating { box-shadow: 0 -10px 0 4px color-mix(in srgb, var(--bg) 96%, transparent), 0 18px 40px -24px rgba(0, 0, 0, .8) !important; }
   html body .pn-bar { background: color-mix(in srgb, var(--bg) 95%, transparent); border-radius: 14px; padding: 6px 8px; }
   html body .pn-l { display: none; }
+  html body .mx-pop { background: color-mix(in srgb, var(--bg) 96%, transparent) !important; }
   html body .pn-jump select { max-width: 100%; min-width: 0; }
   html body :has(> .opt-fold) { position: relative; }
   html body .opt-fold { position: static; }

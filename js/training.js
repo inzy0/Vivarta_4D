@@ -67,6 +67,13 @@ export async function startTraining() {
     started = true;
     const actorBox = `<div class="rd-sec" style="margin:2px 4px 8px"><div class="mini">Acting as</div><select class="tr-sel" id="tr-actor" style="width:100%"><option value="">— choose who you are —</option></select></div>`;
     $('#tr-nav').innerHTML = actorBox + PAGES.map(([g, ps]) => `<h3>${g}</h3>` + ps.map(([id, label, ic]) => `<a href="${href(id)}" data-p="${id}"><svg viewBox="0 0 24 24"><path fill="currentColor" d="${ICON[ic]}"/></svg>${label}</a>`).join('')).join('');
+    // phones: the whole menu folds behind one button that names the current page
+    const nav = $('#tr-nav'); const nb = document.createElement('button');
+    nb.type = 'button'; nb.className = 'tr-navbtn'; nb.setAttribute('aria-expanded', 'false');
+    nb.innerHTML = '<span class="tr-nb-ic">☰</span><span class="tr-nb-l">Menu</span><span class="tr-nb-cur"></span><span class="tr-nb-car">▾</span>';
+    nb.onclick = () => { const o = nav.classList.toggle('open'); nb.setAttribute('aria-expanded', String(o)); };
+    nav.prepend(nb);
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('open'); nb.setAttribute('aria-expanded', 'false'); } });
     try {
       const [b, p] = await Promise.all([fetch('/meridian-4D/rt/training_system/bundle.json').then((r) => { if (!r.ok) throw new Error('bundle missing'); return r.json(); }), api('profile').catch(() => ({}))]);
       S.B = b; S.prof = p;
@@ -88,6 +95,7 @@ async function render({ page, args }) {
   if (!S.B) return;
   S.page = page; S.args = args;
   document.querySelectorAll('#tr-nav a').forEach((a) => a.classList.toggle('on', a.dataset.p === page));
+  { const cur = document.querySelector('#tr-nav a.on'); const c = document.querySelector('#tr-nav .tr-nb-cur'); if (c) c.textContent = cur ? cur.textContent.trim() : ''; }
   const main = $('#tr-main');
   window.__noteCtx = { hash: location.hash.slice(1), id: [page, ...args].join('/'), label: `Training 4D · ${page}${args[0] ? ` · ${args[0]}` : ''}` };
   try {

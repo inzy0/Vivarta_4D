@@ -259,13 +259,17 @@ function picker() {
       <div class="mx-seg" role="group" aria-label="Motion">${MOTIONS.map(([id, l]) => `<button type="button" data-k="motion" data-v="${id}" aria-pressed="${(reduce ? 'off' : S.motion) === id}"${reduce ? ' disabled' : ''}>${l}</button>`).join('')}</div>
       <div class="mx-foot"><span>${reduce ? 'Your system asks for reduced motion, so the background stays still.' : 'A theme brings its own background; change it after.'}</span><button type="button" data-reset>Reset</button></div>`;
   };
-  const place = () => { const r = b.getBoundingClientRect(); pop.style.top = `${Math.round(r.bottom + 8)}px`; pop.style.right = `${Math.max(12, Math.round(innerWidth - r.right))}px`; };
+  const place = () => { // under the button, kept fully on screen (on phones the button sits at the left of the tools panel)
+    const r = b.getBoundingClientRect(), w = Math.min(400, innerWidth - 24);
+    const left = Math.max(12, Math.min(innerWidth - w - 12, Math.round(r.right - w)));
+    pop.style.top = `${Math.round(Math.min(r.bottom + 8, innerHeight - 160))}px`; pop.style.left = `${left}px`; pop.style.right = 'auto';
+    pop.style.maxHeight = `${Math.max(240, Math.round(innerHeight - parseFloat(pop.style.top) - 12))}px`; };
   const open = (on) => { pop.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) { render(); place(); pop.querySelector('[aria-pressed="true"]')?.focus(); } };
   b.onclick = (e) => { e.stopPropagation(); open(pop.hidden); };
   pop.addEventListener('click', (e) => {
     e.stopPropagation();
     if (e.target.closest('input')) return;
-    const pf = e.target.closest('[data-perf]');
+    const pf = e.target.closest('button[data-perf]'); // the <html> element carries data-perf too: only the picker's own buttons count
     if (pf) { S.perf = pf.dataset.perf; put('mx-perf', S.perf === 'auto' ? '' : S.perf); document.documentElement.dataset.perfAuto = S.perf === 'auto' ? '1' : '0'; setTier(S.perf === 'auto' ? autoTier() : S.perf, 'chosen'); render(); return; }
     if (e.target.closest('[data-own]')) { S.own = !S.own; put('mx-own', S.own ? '1' : '0'); apply(); kick(); render(); return; }
     if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', motion: 'full', surface: 'glass', blur: 14, own: false }); ['mx-theme', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); }

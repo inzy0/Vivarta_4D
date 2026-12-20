@@ -312,3 +312,17 @@ table.tt td.bad { color: #ff9b9b; font-weight: 600; }
 .vm-pick td { padding: 4px 6px; vertical-align: top; }
 .vm-tip { max-width: 330px; font-size: 12px; line-height: 1.4; position: fixed; z-index: 80; pointer-events: none; }
 .vm-sv { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
+/* phones and narrow windows: the menu folds behind one button that names the current page */
+.tr-navbtn { display: none; }
+@media (max-width: 900px) {
+  .tr-nav { height: auto; min-height: 0; max-height: none; overflow: visible; padding: 6px !important; }
+  .tr-nav:not(.open) > :not(.tr-navbtn) { display: none !important; }
+  .tr-nav.open { max-height: 70vh; overflow: auto; }
+  .tr-navbtn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+  .tr-nav.open .tr-navbtn { margin-bottom: 6px; border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0; }
+  .tr-nb-ic { color: var(--accent); }
+  .tr-nb-l { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .tr-nb-cur { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-nb-car { transition: transform .2s; opacity: .7; } .tr-nav.open .tr-nb-car { transform: rotate(180deg); }
+  .tr-nav.open > h3 { width: 100%; }
+}
