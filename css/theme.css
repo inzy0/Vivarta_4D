@@ -83,6 +83,22 @@
 :root[data-theme="onedark"] {      /* One Dark - github.com/atom/one-dark-syntax, MIT */
   --bg: #282c34; --bg2: #3e4451; --text: #e6e9ef; --muted: #abb2bf;
   --accent: #61afef; --accent2: #c678dd; --accent3: #56b6c2; --hot: #d19a66; --ok: #98c379; --warn: #e5c07b; --on-accent: #282c34; }
+/* Light schemes (data-tone="light" is set with them). Official values; Solarized uses base02 for body text for readability. */
+:root[data-theme="latte"] {        /* Catppuccin Latte - catppuccin.com, MIT */
+  --bg: #e6e9ef; --bg2: #eff1f5; --text: #4c4f69; --muted: #5c5f77;
+  --accent: #8839ef; --accent2: #1e66f5; --accent3: #ea76cb; --hot: #fe640b; --ok: #40a02b; --warn: #df8e1d; --on-accent: #eff1f5; }
+:root[data-theme="solarlight"] {   /* Solarized light - ethanschoonover.com/solarized, MIT */
+  --bg: #eee8d5; --bg2: #fdf6e3; --text: #073642; --muted: #586e75;
+  --accent: #268bd2; --accent2: #2aa198; --accent3: #d33682; --hot: #cb4b16; --ok: #859900; --warn: #b58900; --on-accent: #fdf6e3; }
+:root[data-theme="dawn"] {         /* Rose Pine Dawn - rosepinetheme.com, MIT */
+  --bg: #f2e9e1; --bg2: #fffaf3; --text: #464261; --muted: #797593;
+  --accent: #907aa9; --accent2: #d7827e; --accent3: #286983; --hot: #ea9d34; --ok: #56949f; --warn: #b4637a; --on-accent: #fffaf3; }
+:root[data-theme="gruvlight"] {    /* Gruvbox light - github.com/morhetz/gruvbox, MIT */
+  --bg: #fbf1c7; --bg2: #f9f5d7; --text: #3c3836; --muted: #7c6f64;
+  --accent: #076678; --accent2: #af3a03; --accent3: #8f3f71; --hot: #b57614; --ok: #79740e; --warn: #9d0006; --on-accent: #fbf1c7; }
+:root[data-theme="ghlight"] {      /* GitHub Light (Primer primitives) - github.com/primer/primitives, MIT */
+  --bg: #f6f8fa; --bg2: #ffffff; --text: #1f2328; --muted: #59636e;
+  --accent: #0969da; --accent2: #8250df; --accent3: #bf3989; --hot: #bc4c00; --ok: #1a7f37; --warn: #9a6700; --on-accent: #ffffff; }
 :root:not([data-theme="aurora"]) {
   --panel: color-mix(in srgb, var(--bg2) 74%, transparent); --panel-2: color-mix(in srgb, var(--bg2) 60%, transparent);
   --line: color-mix(in srgb, var(--text) 13%, transparent); --line-strong: color-mix(in srgb, var(--text) 26%, transparent);
@@ -157,24 +173,24 @@ body {
 /* chip row: one height, one gap */
 .hdr > .chips { grid-area: chips; align-items: center; flex-wrap: nowrap; gap: 6px; }
 .hdr .chips .chip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 12px; font-weight: 550; line-height: 1; }
-.hdr .chips .chip kbd { font: 10px/1 "JetBrains Mono", ui-monospace, Consolas, monospace; padding: 3px 5px; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--muted); background: rgba(255, 255, 255, 0.04); }
+.hdr .chips .chip kbd { font: 10px/1 "JetBrains Mono", ui-monospace, Consolas, monospace; padding: 3px 5px; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--muted); background: color-mix(in srgb, var(--text) 4%, transparent); }
 .hdr .chips .tool-sep { width: 1px; height: 20px; background: var(--line-strong); margin: 0 4px; flex: none; }
-.chip { background: rgba(255, 255, 255, 0.035); border-color: var(--line); backdrop-filter: blur(6px); color: var(--text); }
+.chip { background: color-mix(in srgb, var(--text) 4%, transparent); border-color: var(--line); backdrop-filter: blur(6px); color: var(--text); }
 button.chip { color: var(--text); transition: background 0.2s, border-color 0.2s, color 0.2s; }
-button.chip:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.075); }
-#theme-btn .sw { width: 14px; height: 14px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 10px color-mix(in srgb, var(--accent2) 60%, transparent); }
+button.chip:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--text) 8%, transparent); }
+#theme-btn .sw { width: 14px; height: 14px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent), 0 0 10px color-mix(in srgb, var(--accent2) 60%, transparent); }
 
 /* tab bar: full width row, grouped, scrolls sideways with faded edges when it does not fit */
 .hdr > .tabs {
   grid-area: tabs; justify-self: stretch; justify-content: safe center; max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth;
-  background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); padding: 3px; gap: 1px;
+  background: color-mix(in srgb, var(--text) 2%, transparent); border: 1px solid var(--line); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent); padding: 3px; gap: 1px;
 }
 .hdr > .tabs.ov-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px); mask-image: linear-gradient(90deg, transparent, #000 48px); }
 .hdr > .tabs.ov-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
 .hdr > .tabs.ov-l.ov-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 .hdr > .tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: none; white-space: nowrap; color: var(--muted); padding: 7px 8px !important; font-size: 12px; letter-spacing: 0; transition: color 0.2s, background 0.25s, box-shadow 0.25s; }
-.tabs button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.tabs button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
 .tabs button[aria-selected="true"] {
   color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent2) 34%, transparent), color-mix(in srgb, var(--accent3) 22%, transparent));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 6px 22px -8px color-mix(in srgb, var(--accent2) 80%, transparent);
@@ -219,12 +235,12 @@ button.chip:hover { border-color: var(--line-strong); background: rgba(255, 255,
 .mx-pop .mx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .mx-pop .mx-grid.g3 { grid-template-columns: repeat(3, 1fr); }
 .mx-pop .mx-grid.g5 { grid-template-columns: repeat(5, 1fr); }
-.mx-pop .mx-opt { display: grid; gap: 6px; justify-items: center; padding: 8px 4px 7px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--text); font-size: 11px; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
-.mx-pop .mx-opt:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.06); transform: translateY(-1px); }
+.mx-pop .mx-opt { display: grid; gap: 6px; justify-items: center; padding: 8px 4px 7px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 3%, transparent); color: var(--text); font-size: 11px; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+.mx-pop .mx-opt:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--text) 6%, transparent); transform: translateY(-1px); }
 .mx-pop .mx-opt[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
-.mx-pop .mx-sw { width: 100%; height: 38px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08); position: relative; overflow: hidden; }
+.mx-pop .mx-sw { width: 100%; height: 38px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); position: relative; overflow: hidden; }
 .mx-pop .mx-ic { width: 100%; height: 30px; display: block; color: var(--accent); }
-.mx-pop .mx-seg { display: flex; padding: 3px; gap: 3px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+.mx-pop .mx-seg { display: flex; padding: 3px; gap: 3px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 3%, transparent); }
 .mx-pop .mx-seg button { flex: 1; border: 0; border-radius: 999px; padding: 6px 0; background: transparent; color: var(--muted); font-size: 12px; }
 .mx-pop .mx-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
 .mx-pop .mx-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); gap: 10px; }
@@ -233,21 +249,21 @@ button.chip:hover { border-color: var(--line-strong); background: rgba(255, 255,
 /* ---------------------------------------------------------------- surfaces */
 .card, .layers, .tr-grid .card, section.card {
   background: linear-gradient(165deg, var(--panel-2), var(--panel)) !important; border: 1px solid var(--line) !important; border-radius: var(--radius);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 18px 50px -28px rgba(0, 0, 0, 0.9); transition: border-color 0.25s, box-shadow 0.25s;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent), 0 18px 50px -28px rgba(0, 0, 0, 0.9); transition: border-color 0.25s, box-shadow 0.25s;
 }
 .card:hover { border-color: var(--line-strong) !important; }
 h2 { color: color-mix(in srgb, var(--text) 78%, var(--accent)); letter-spacing: 0.1em; font-family: var(--font-display); font-stretch: var(--display-stretch); }
 .card > h2::before, .card-h h2::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 2px; margin-right: 8px; vertical-align: 2px; background: var(--grad); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent); }
-.stage, .atlas-stage { border: 1px solid var(--line) !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 30px 90px -30px color-mix(in srgb, var(--accent2) 45%, transparent), 0 30px 80px rgba(0, 0, 0, 0.55) !important; }
+.stage, .atlas-stage { border: 1px solid var(--line) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 2%, transparent), 0 30px 90px -30px color-mix(in srgb, var(--accent2) 45%, transparent), 0 30px 80px rgba(0, 0, 0, 0.55) !important; }
 .atlas-stage { background: radial-gradient(900px 700px at 50% 35%, color-mix(in srgb, var(--accent2) 14%, var(--bg2)), var(--bg)) !important; }
 
 /* buttons and inputs */
 .primary { background: var(--grad) !important; color: var(--on-accent) !important; box-shadow: 0 8px 30px -8px color-mix(in srgb, var(--accent2) 80%, transparent) !important; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s, filter 0.2s; }
 .primary:hover { transform: translateY(-1px); filter: brightness(1.08) saturate(1.1); }
-.primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s; }
+.primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--text) 35%, transparent) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s; }
 .primary:hover::after { transform: translateX(120%); }
-.ghost-btn { border-color: var(--line-strong) !important; background: rgba(255, 255, 255, 0.03) !important; transition: background 0.2s, border-color 0.2s; }
-.ghost-btn:hover { background: rgba(255, 255, 255, 0.08) !important; border-color: color-mix(in srgb, var(--accent) 50%, transparent) !important; }
+.ghost-btn { border-color: var(--line-strong) !important; background: color-mix(in srgb, var(--text) 3%, transparent) !important; transition: background 0.2s, border-color 0.2s; }
+.ghost-btn:hover { background: color-mix(in srgb, var(--text) 8%, transparent) !important; border-color: color-mix(in srgb, var(--accent) 50%, transparent) !important; }
 input[type="search"], input[type="text"], input[type="number"], input[type="password"], select, textarea {
   background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--line-strong); color: var(--text); border-radius: 10px; transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -323,27 +339,27 @@ main.mode.home { display: block !important; padding: 14px 18px 40px; max-width: 
 main.mode.home[hidden] { display: none !important; }
 .hm-hero { position: relative; display: grid; grid-template-columns: 1fr minmax(240px, 28%); min-height: calc(100vh - 150px); border-radius: 28px; overflow: hidden; isolation: isolate; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7); }
 .hm-sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.hm-hero::after { content: ""; position: absolute; top: 0; bottom: 0; right: 28%; width: 1px; background: linear-gradient(transparent, rgba(255, 255, 255, .45) 15%, rgba(255, 255, 255, .45) 85%, transparent); pointer-events: none; }
+.hm-hero::after { content: ""; position: absolute; top: 0; bottom: 0; right: 28%; width: 1px; background: linear-gradient(transparent, color-mix(in srgb, var(--text) 45%, transparent) 15%, color-mix(in srgb, var(--text) 45%, transparent) 85%, transparent); pointer-events: none; }
 .hm-main { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6vh 4vw 200px; color: #fff; }
 .hm-kicker { margin: 0 0 18px; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; opacity: .9; text-shadow: 0 1px 10px rgba(0, 0, 0, .25); }
 .hm-h { margin: 0; color: #fff !important; text-transform: none !important; font-family: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 600; letter-spacing: -.045em; line-height: .98; font-size: clamp(40px, 6.2vw, 104px); background: none !important; -webkit-text-fill-color: #fff; text-shadow: 0 6px 40px rgba(0, 0, 0, .18); }
 .hm-h span { display: block; animation: hm-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
 .hm-h span:nth-child(2) { animation-delay: .12s; } .hm-h span:nth-child(3) { animation-delay: .24s; }
 @keyframes hm-rise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-.hm-search { margin-top: 44px; display: flex; align-items: center; width: min(520px, 90%); padding: 6px 6px 6px 22px; background: rgba(255, 255, 255, .96); border-radius: 999px; box-shadow: 0 14px 40px -12px rgba(0, 0, 0, .35); }
+.hm-search { margin-top: 44px; display: flex; align-items: center; width: min(520px, 90%); padding: 6px 6px 6px 22px; background: color-mix(in srgb, var(--text) 96%, transparent); border-radius: 999px; box-shadow: 0 14px 40px -12px rgba(0, 0, 0, .35); }
 .hm-search input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; color: #11203b; padding: 10px 0; }
 .hm-search input::placeholder { color: #6b7790; }
 .hm-search button { width: 50px; height: 50px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--accent2) 70%, var(--hm-ink)), var(--hm-ink)); transition: transform .2s; }
 .hm-search button:hover { transform: scale(1.06); } .hm-search svg { width: 22px; height: 22px; }
 .hm-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
-.hm-chips a { padding: 8px 18px; border-radius: 999px; color: #fff; text-decoration: none; font-size: 15px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .35); backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
-.hm-chips a:hover { background: rgba(255, 255, 255, .38); transform: translateY(-2px); }
+.hm-chips a { padding: 8px 18px; border-radius: 999px; color: #fff; text-decoration: none; font-size: 15px; background: color-mix(in srgb, var(--text) 22%, transparent); border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
+.hm-chips a:hover { background: color-mix(in srgb, var(--text) 38%, transparent); transform: translateY(-2px); }
 .hm-side { display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 16vh 24px 24px; color: #fff; }
 .hm-stat b { display: block; font-size: clamp(36px, 3.4vw, 56px); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .hm-stat b.in { animation: hm-rise .6s both; }
 .hm-stat span { display: block; max-width: 230px; margin: 10px auto 0; font-size: 15px; line-height: 1.45; opacity: .95; min-height: 3em; }
 .hm-dots { display: flex; justify-content: center; gap: 7px; margin-top: 16px; }
-.hm-dots button, .hm-fdots button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255, 255, 255, .45); transition: width .25s, background .25s; }
+.hm-dots button, .hm-fdots button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; background: color-mix(in srgb, var(--text) 45%, transparent); transition: width .25s, background .25s; }
 .hm-dots button.on, .hm-fdots button.on { width: 22px; border-radius: 6px; background: #fff; }
 .hm-built small { display: block; font-size: 13px; opacity: .9; }
 .hm-built p { margin: 8px 0 10px; font-size: 15px; font-weight: 600; line-height: 1.5; }
@@ -388,7 +404,7 @@ main.mode.home[hidden] { display: none !important; }
           color-mix(in srgb, var(--bg2) 45%, transparent);
 }
 :root[data-surface="glass"] :is(.card, section.card, .layers, .plan, .img-card, .ask-card, .hp-ch, .hp-tcard, .hm-tile, .gen-rule, .gx-guide-in, .bs-timeline, .scan-bar, .mx-pop, .sq-dlg, .gen-kv > div) {
-  background: var(--glass) !important; border: 1px solid rgba(255, 255, 255, 0.10) !important; border-radius: 22px;
+  background: var(--glass) !important; border: 1px solid color-mix(in srgb, var(--text) 10%, transparent) !important; border-radius: 22px;
   box-shadow: var(--glass-rim), var(--glass-shadow) !important;
   backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%);
 }
@@ -396,21 +412,21 @@ main.mode.home[hidden] { display: none !important; }
 :root[data-surface="glass"] :is(.card, .hp-ch, .hm-tile, .img-card, .hp-tcard):hover { border-color: color-mix(in srgb, var(--accent) 40%, transparent) !important;
   box-shadow: var(--glass-rim), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent), 0 26px 60px -26px color-mix(in srgb, var(--accent2) 55%, transparent) !important; }
 :root[data-surface="glass"] :is(.chip, .chip-btn, .ghost-btn, .btn, .tabs button, .mx-opt, .mx-seg button, .mp-ib, .hm-chips a) {
-  background: var(--pill) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px -10px rgba(0, 0, 0, 0.7);
+  background: var(--pill) !important; border: 1px solid color-mix(in srgb, var(--text) 12%, transparent) !important; border-radius: 999px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 14%, transparent), 0 6px 18px -10px rgba(0, 0, 0, 0.7);
   transition: background-position .7s ease, transform .2s, box-shadow .25s, border-color .25s;
 }
 :root[data-surface="glass"] .mx-opt { border-radius: 14px; }
 :root[data-surface="glass"] :is(.chip, .chip-btn, .ghost-btn, .btn, .tabs button, .mx-opt, .mx-seg button, .mp-ib, .hm-chips a):not(:disabled):hover {
   background-position: 150% 0, 0 0, 0 0 !important; transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 18px -4px color-mix(in srgb, var(--accent) 55%, transparent); }
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 20%, transparent), 0 0 18px -4px color-mix(in srgb, var(--accent) 55%, transparent); }
 :root[data-surface="glass"] :is(.chip-btn.on, .ghost-btn.on, .tabs button[aria-selected="true"], .mx-opt[aria-pressed="true"], .mx-seg button[aria-pressed="true"]) {
-  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.25) 50%, transparent 65%) no-repeat -150% 0 / 250% 100%,
+  background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--text) 25%, transparent) 50%, transparent 65%) no-repeat -150% 0 / 250% 100%,
               linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, transparent), color-mix(in srgb, var(--accent2) 30%, transparent)) !important;
   border-color: color-mix(in srgb, var(--accent) 60%, transparent) !important; color: #fff !important; }
-:root[data-surface="glass"] :is(.primary, .hm-open, .gen-act .btn) { border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 26px -12px color-mix(in srgb, var(--accent) 70%, transparent); }
+:root[data-surface="glass"] :is(.primary, .hm-open, .gen-act .btn) { border-radius: 999px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 30%, transparent), 0 10px 26px -12px color-mix(in srgb, var(--accent) 70%, transparent); }
 :root[data-surface="glass"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]), select, textarea) {
-  background: color-mix(in srgb, var(--bg2) 55%, transparent) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 12px;
+  background: color-mix(in srgb, var(--bg2) 55%, transparent) !important; border: 1px solid color-mix(in srgb, var(--text) 12%, transparent) !important; border-radius: 12px;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); backdrop-filter: blur(8px); }
 :root[data-surface="glass"] :is(input, select, textarea):focus { outline: none; border-color: color-mix(in srgb, var(--accent) 60%, transparent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 :root[data-surface="glass"] .hdr { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 40%, transparent)) !important; }
@@ -419,7 +435,7 @@ main.mode.home[hidden] { display: none !important; }
 .fx-in { animation: fx-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes fx-rise { from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .fx-rh { overflow: hidden; }
-.fx-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%); transform: scale(0); animation: fx-rip .65s ease-out forwards; }
+.fx-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--text) 35%, transparent) 0%, color-mix(in srgb, var(--text) 0%, transparent) 60%); transform: scale(0); animation: fx-rip .65s ease-out forwards; }
 @keyframes fx-rip { to { transform: scale(1); opacity: 0; } }
 /* theme picker: surfaces, blur, own palette */
 .mx-range { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 8px 0 2px; }
@@ -453,13 +469,13 @@ html body header.hdr {
   border: 1px solid color-mix(in srgb, var(--text) 13%, transparent) !important;
   background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 52%, transparent), color-mix(in srgb, var(--bg) 30%, transparent)) !important;
   backdrop-filter: blur(22px) saturate(170%) !important; -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
-  box-shadow: 0 22px 60px -28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.03) !important;
+  box-shadow: 0 22px 60px -28px rgba(0, 0, 0, 0.8), inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--text) 3%, transparent) !important;
   transition: padding 0.28s ease, top 0.28s ease, background 0.28s ease, box-shadow 0.28s ease, row-gap 0.28s ease;
   isolation: isolate;
 }
 /* light sheen across the glass, like the edge of a pane */
 html body header.hdr::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
-  background: linear-gradient(112deg, rgba(255, 255, 255, 0.09), transparent 28%, transparent 70%, color-mix(in srgb, var(--accent) 10%, transparent)); }
+  background: linear-gradient(112deg, color-mix(in srgb, var(--text) 9%, transparent), transparent 28%, transparent 70%, color-mix(in srgb, var(--accent) 10%, transparent)); }
 html body header.hdr::after { left: 22px !important; right: 22px !important; bottom: 0 !important; border-radius: 2px; }
 html body header.hdr > .tabs { background: color-mix(in srgb, var(--text) 3%, transparent) !important; border-color: color-mix(in srgb, var(--text) 8%, transparent) !important; border-radius: 14px; }
 /* scrolled: slimmer and a little more opaque so text under it does not fight the labels */
@@ -667,3 +683,33 @@ html body .hm-search input::placeholder { color: #5d6884 !important; opacity: 1;
 :root[data-theme="solarized"] :is(.primary, a.primary, button.primary) { color: #00141a !important; }
 /* small labels on coloured timeline/meal blocks read in full text colour (all-theme contrast check) */
 html body .nu-tl-m span { color: var(--text); opacity: .92; }
+
+/* ---------------------------------------------------------------- light tone (light colour schemes)
+   page chrome follows the light palette; 3D scenes, camera video and image viewers keep a dark local palette so models,
+   scans and their labels read as designed */
+:root[data-tone="light"] { color-scheme: light;
+  --panel: color-mix(in srgb, var(--bg2) 90%, transparent); --panel-2: color-mix(in srgb, var(--bg2) 78%, transparent);
+  --line: color-mix(in srgb, var(--text) 15%, transparent); --line-strong: color-mix(in srgb, var(--text) 30%, transparent);
+  --aur1: color-mix(in srgb, var(--accent) 14%, transparent); --aur2: color-mix(in srgb, var(--accent2) 14%, transparent); --aur3: color-mix(in srgb, var(--accent3) 10%, transparent); }
+:root[data-tone="light"] #bg-vignette { background: radial-gradient(120% 90% at 50% 40%, transparent 60%, color-mix(in srgb, var(--text) 10%, transparent) 100%); }
+:root[data-tone="light"] :is(:not(body):has(> canvas:not(.hm-sky):not(#bg-field):not(#an-cv)), :not(body):has(> video), .iv, .iv-stage, .ms-cell, .mp, .lab-stage, .stage, .atlas-stage) {
+  --bg: #0d1117; --bg2: #1b2230; --text: #e6edf3; --muted: #9aa7b4; --on-accent: #0d1117;
+  --panel: rgba(22, 27, 34, 0.82); --panel-2: rgba(30, 36, 46, 0.72); --line: rgba(230, 237, 243, 0.13); --line-strong: rgba(230, 237, 243, 0.26);
+  color: var(--text); color-scheme: dark;
+  --glass: radial-gradient(130% 90% at 50% 118%, color-mix(in srgb, var(--accent2) 30%, transparent) 0%, transparent 58%),
+           linear-gradient(165deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.025) 38%, rgba(0, 0, 0, 0.12) 100%),
+           color-mix(in srgb, var(--bg2) 52%, transparent);
+  --pill: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%) no-repeat -150% 0 / 250% 100%,
+          linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02)),
+          color-mix(in srgb, var(--bg2) 45%, transparent); }   /* root-level glass tokens resolve to the light palette; re-resolve them here */
+:root[data-tone="light"] ::selection { color: var(--on-accent); }
+.mx-pop .mx-sub { margin: 10px 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
+:root[data-tone="light"] .em-lvk { color: color-mix(in srgb, #d20f39 70%, var(--text)); }
+:root[data-tone="light"] .ext-acc.ok { color: color-mix(in srgb, var(--ok) 60%, var(--text)); border-color: var(--ok); }
+:root[data-tone="light"] :is(.rom-seg button.on, .fc-key.on) { color: var(--text); }
+/* light schemes: home hero keeps a white search pill and a dark glow behind its white type */
+:root[data-tone="light"] .hm-search { background: rgba(255, 255, 255, 0.96); }
+:root[data-tone="light"] :is(.hm-main, .hm-built, .hm-stat) { text-shadow: 0 1px 14px rgba(10, 14, 40, 0.5); }
+:root[data-tone="light"] .hm-built :is(small, .hm-note) { opacity: 1; }
+:root[data-tone="light"] .hm-built { background: rgba(12, 16, 44, 0.34); border-radius: 16px; padding: 10px 14px; }
+:root[data-theme="solarized"] #img-gallery figcaption .q { color: color-mix(in srgb, var(--ok) 72%, var(--text)); }

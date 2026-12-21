@@ -18,6 +18,12 @@ const THEMES = [ // famous open colour schemes, each under its own licence (cred
   { id: 'solarized', label: 'Solarized', scene: 'dots', grad: 'flat', sw: ['#002b36', '#2aa198', '#268bd2', '#d33682'] },
   { id: 'rosepine', label: 'Rosé Pine', scene: 'fluid', grad: 'horizon', sw: ['#191724', '#c4a7e7', '#ebbcba', '#9ccfd8'] },
   { id: 'onedark', label: 'One Dark', scene: 'prism', grad: 'flat', sw: ['#282c34', '#61afef', '#c678dd', '#98c379'] },
+  // light schemes (data-tone="light": 3D scenes, video and scan viewers keep a dark local palette)
+  { id: 'latte', label: 'Catppuccin Latte', tone: 'light', scene: 'fluid', grad: 'mesh', sw: ['#eff1f5', '#8839ef', '#1e66f5', '#ea76cb'] },
+  { id: 'solarlight', label: 'Solarized Light', tone: 'light', scene: 'dots', grad: 'flat', sw: ['#fdf6e3', '#268bd2', '#2aa198', '#d33682'] },
+  { id: 'dawn', label: 'Rosé Pine Dawn', tone: 'light', scene: 'fluid', grad: 'horizon', sw: ['#faf4ed', '#907aa9', '#d7827e', '#286983'] },
+  { id: 'gruvlight', label: 'Gruvbox Light', tone: 'light', scene: 'topo', grad: 'diagonal', sw: ['#fbf1c7', '#076678', '#af3a03', '#8f3f71'] },
+  { id: 'ghlight', label: 'GitHub Light', tone: 'light', scene: 'still', grad: 'flat', sw: ['#ffffff', '#0969da', '#8250df', '#bf3989'] },
 ];
 // open fonts (SIL OFL 1.1, bundled in /fonts); a font file downloads only when chosen
 const FONTS = [['inter', 'Inter', 'Inter'], ['system', 'System', '"Segoe UI", system-ui'], ['plex', 'IBM Plex Sans', '"IBM Plex Sans"'],
@@ -87,13 +93,16 @@ const root = document.documentElement;
 const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v * (1 - k) + y[i] * k).toString(16).padStart(2, '0')).join(''); };
 const OWN_VARS = ['--accent', '--accent2', '--accent3', '--bg', '--bg2', '--panel', '--panel-2', '--line', '--line-strong', '--aur1', '--aur2', '--aur3', '--on-accent'];
 function apply() {
-  root.dataset.theme = S.theme; root.dataset.font = S.font; root.dataset.scene = S.scene; root.dataset.grad = S.grad; root.dataset.motion = reduce ? 'off' : S.motion;
+  root.dataset.theme = S.theme; root.dataset.font = S.font;
+  const lum = (h) => { const n = parseInt(h.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
+  root.dataset.tone = S.own ? (lum(PAL.bg) > 0.55 ? 'light' : 'dark') : (TH[S.theme].tone || 'dark'); root.dataset.scene = S.scene; root.dataset.grad = S.grad; root.dataset.motion = reduce ? 'off' : S.motion;
   root.dataset.surface = S.surface; root.style.setProperty('--bg-blur', `${S.blur}px`);
   if (S.own) {
     const { accent: a, accent2: b, accent3: c, bg } = PAL, bg2 = mixHex(bg, b, 0.16), al = (h, x) => `color-mix(in srgb, ${h} ${x}%, transparent)`;
     const v = { '--accent': a, '--accent2': b, '--accent3': c, '--bg': bg, '--bg2': bg2, '--panel': al(bg2, 72), '--panel-2': al(bg2, 60), '--line': al(a, 16), '--line-strong': al(a, 32), '--aur1': al(a, 20), '--aur2': al(b, 22), '--aur3': al(c, 14), '--on-accent': bg };
     for (const [k, x] of Object.entries(v)) root.style.setProperty(k, x);
   } else OWN_VARS.forEach((k) => root.style.removeProperty(k));
+  if (typeof cgSchedule === 'function') cgSchedule(true);
 }
 apply();
 
@@ -247,7 +256,10 @@ function picker() {
   const render = () => {
     pop.innerHTML = `
       <h4>Colour theme</h4>
-      <div class="mx-grid g3">${THEMES.map((t) => `<button type="button" class="mx-opt" data-k="theme" data-v="${t.id}" aria-pressed="${S.theme === t.id}">${sw(t)}${t.label}</button>`).join('')}</div>
+      <div class="mx-sub">Dark</div>
+      <div class="mx-grid g3">${THEMES.filter((t) => !t.tone).map((t) => `<button type="button" class="mx-opt" data-k="theme" data-v="${t.id}" aria-pressed="${S.theme === t.id}">${sw(t)}${t.label}</button>`).join('')}</div>
+      <div class="mx-sub">Light</div>
+      <div class="mx-grid g3">${THEMES.filter((t) => t.tone === 'light').map((t) => `<button type="button" class="mx-opt" data-k="theme" data-v="${t.id}" aria-pressed="${S.theme === t.id}">${sw(t)}${t.label}</button>`).join('')}</div>
       <h4>Font</h4>
       <div class="mx-grid g3 mx-fonts">${FONTS.map(([id, l, fam]) => `<button type="button" class="mx-opt mx-font" data-k="font" data-v="${id}" aria-pressed="${S.font === id}"><b style="font-family:${fam.replace(/"/g, '&quot;')}">Aa</b><span>${l}</span></button>`).join('')}</div>
       <h4>Moving background</h4>
@@ -347,5 +359,95 @@ function floatHeader() {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
   }
 }
-function init() { const c = layers(); picker(); tabbar(); field(c); effects(); frameWatch(); floatHeader(); }
+/* ---- Light-tone contrast guard. Many panels and JS-built lists set bright text colours chosen for a dark page. With a light
+   scheme, after each change this measures visible text against the background actually behind it (background colours and
+   gradients composited down to the page) and darkens only text under 3.6:1, toward the scheme's own text colour. Inline colours
+   it sets are marked data-cg and removed again when a dark scheme is picked. Text over images, video or 3D is left alone. */
+const CG_MIN = 3, CG_SKIP = 'svg, canvas, video, .hm-hero, .hm-main, .mx-pop, .author-txt';
+var cgT, cgFull, cgMO, cgSeen = new WeakSet();   // var: apply() runs at load, before this line
+function cgRGB(c) { const m = c && c.match(/[\d.]+/g); if (!m) return null; let v = m.map(Number); if (c.startsWith('color(')) v = [v[0] * 255, v[1] * 255, v[2] * 255, v[3] ?? 1]; return [v[0], v[1], v[2], v[3] ?? 1]; }
+function cgLum([r, g, b]) { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }
+function cgRatio(a, b) { const x = cgLum(a), y = cgLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+function cgHex(h) { h = h.trim(); if (/^#[0-9a-f]{6}$/i.test(h)) return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 1]; return cgRGB(h); }
+function cgBack(e, memo) {           // composited background colours behind e (several = gradient stops, judged worst case); null over an image
+  if (memo.has(e)) return memo.get(e);
+  let res;
+  if (!e || e === document.documentElement) res = [cgHex(getComputedStyle(root).getPropertyValue('--bg')) || [255, 255, 255]];
+  else {
+    const cs = getComputedStyle(e), body = e === document.body || e.tagName === 'MAIN';
+    if (/url\(/.test(cs.backgroundImage) && !body) res = null;
+    else {
+      const c = cgRGB(cs.backgroundColor);
+      const ownBg = cs.getPropertyValue('--bg').trim(), parBg = e.parentElement ? getComputedStyle(e.parentElement).getPropertyValue('--bg').trim() : ownBg;
+      if (c && c[3] >= 0.99 && cs.backgroundImage === 'none') res = [c.slice(0, 3)];
+      else {
+        const up = ownBg !== parBg ? [cgHex(ownBg) || [13, 17, 23]] : cgBack(e.parentElement, memo);   // a dark 3D/video area starts here
+        if (!up) res = null;
+        else {
+          const over = (arr, [r, g, b, a]) => arr.map((u) => [r * a + u[0] * (1 - a), g * a + u[1] * (1 - a), b * a + u[2] * (1 - a)]);
+          let next = up;
+          if (c && c[3] > 0) next = over(next, c);
+          if (!body && /gradient/.test(cs.backgroundImage) && !/border-box/.test(cs.backgroundImage)) {
+            const stops = (cs.backgroundImage.match(/(rgba?\([^)]*\)|color\([^)]*\))/g) || []).map(cgRGB).filter(Boolean);
+            if (stops.length) next = stops.flatMap((st) => over(next, st));
+          }
+          res = next.length > 6 ? next.slice(0, 6) : next;
+        }
+      }
+    }
+  }
+  memo.set(e, res); return res;
+}
+function cgClear() { document.querySelectorAll('[data-cg]').forEach((e) => { e.style.removeProperty('color'); delete e.dataset.cg; }); }
+function cgRun() {
+  cgT = 0;
+  if (root.dataset.tone !== 'light') { cgClear(); return; }
+  if (cgFull) { cgFull = false; cgClear(); cgSeen = new WeakSet(); }
+  const memo = new Map(), ink = cgHex(getComputedStyle(root).getPropertyValue('--text')) || [30, 30, 40], H = innerHeight;
+  const tops = [...document.querySelectorAll('header, main.mode:not([hidden]), body > :not(main):not(header):not(script):not(style):not(canvas)')];
+  for (const top of tops) {
+    if (!top.getClientRects().length) continue;
+    const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 3) });
+    for (let n = walker.nextNode(), last = null; n; n = walker.nextNode()) {
+      const e = n.parentElement; if (!e || e === last) continue; last = e;
+      if (cgSeen.has(e) || e.dataset.cg) continue;
+      const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      if (r.bottom < -H || r.top > 4 * H) continue;            // checked later, when scrolled near
+      cgSeen.add(e);
+      if (e.closest(CG_SKIP)) continue;
+      const cs = getComputedStyle(e), fg = cgRGB(cs.color); if (!fg || fg[3] < 0.3 || cs.visibility === 'hidden') continue;
+      const bg = cgBack(e, memo); if (!bg) continue;
+      if (Math.min(...bg.map((b) => cgRatio(fg, b))) >= CG_MIN) continue;
+      const dark = bg.reduce((s, b) => s + cgLum(b), 0) / bg.length < 0.18, target = dark ? [245, 247, 250] : ink;
+      let col = target;
+      for (const t of [0.35, 0.55, 0.75, 0.9]) {
+        const m = fg.slice(0, 3).map((v, i) => Math.round(v + (target[i] - v) * t));
+        if (Math.min(...bg.map((b) => cgRatio(m, b))) >= CG_MIN + 0.4) { col = m; break; }
+      }
+      e.style.setProperty('color', `rgb(${col.join(',')})`, 'important'); e.dataset.cg = '1';
+    }
+  }
+}
+window.__mxcg = { run: () => { cgFull = true; cgRun(); }, back: (e) => cgBack(e, new Map()), rgb: cgRGB };   // for the site's own contrast tests
+function cgSchedule(full) {
+  if (full) cgFull = true;
+  if (root.dataset.tone !== 'light' && !document.querySelector('[data-cg]')) return;
+  if (!cgMO && root.dataset.tone === 'light') {
+    const forget = (el) => { if (el.dataset.cg) { el.style.removeProperty('color'); delete el.dataset.cg; } cgSeen.delete(el); };
+    cgMO = new MutationObserver((list) => {
+      let any = false;
+      for (const m of list) {
+        if (m.type === 'childList') { any = true; continue; }
+        const t = m.target; if (t === document.body || t === root) { cgFull = true; any = true; continue; }
+        forget(t); t.querySelectorAll('*').forEach(forget); any = true;
+      }
+      if (any) cgSchedule();
+    });
+    cgMO.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open', 'class'] });
+    addEventListener('hashchange', () => cgSchedule());
+    addEventListener('scroll', () => cgSchedule(), { passive: true, capture: true });
+  }
+  if (cgT) return; cgT = setTimeout(() => (window.requestIdleCallback || setTimeout)(cgRun, { timeout: 600 }), 260);   // throttled, never starved by constant changes
+}
+function init() { const c = layers(); picker(); tabbar(); field(c); effects(); frameWatch(); floatHeader(); cgSchedule(true); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
