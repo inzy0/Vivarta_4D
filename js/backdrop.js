@@ -5,7 +5,7 @@
 //   mx-theme  colour set     aurora(=Meridian) · prism · chroma · forest · ocean · ember · mono
 //   mx-scene  moving scene   tesseract · prism · fluid · topo · dots · still
 //   mx-grad   base gradient  glow · horizon · diagonal · mesh · flat
-//   mx-motion                full · calm · off   (prefers-reduced-motion = one still frame, always)
+//   mx-motion                full · calm · off   (prefers-reduced-motion = still by default, until the visitor picks Calm or Full)
 // The canvas runs at ~30 fps, pauses while the tab is hidden, and is pointer-events:none.
 
 const THEMES = [
@@ -76,7 +76,8 @@ function toast(msg) {
 const DEF_PAL = { accent: '#8de0c8', accent2: '#4fb3a5', accent3: '#ff8fc8', bg: '#05090c' };
 let PAL = DEF_PAL; try { PAL = { ...DEF_PAL, ...JSON.parse(get('mx-pal') || '{}') }; } catch { /* bad value */ }
 S.own = get('mx-own') === '1';
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sysReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduce = sysReduce && !get('mx-motion'); // system "reduce motion" is the default; a Motion choice in the picker overrides it
 const root = document.documentElement;
 const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v * (1 - k) + y[i] * k).toString(16).padStart(2, '0')).join(''); };
 const OWN_VARS = ['--accent', '--accent2', '--accent3', '--bg', '--bg2', '--panel', '--panel-2', '--line', '--line-strong', '--aur1', '--aur2', '--aur3', '--on-accent'];
@@ -256,8 +257,8 @@ function picker() {
       <div class="mx-seg" role="group" aria-label="Performance">${[['auto', 'Auto'], ['lite', 'Lite'], ['full', 'Full']].map(([id, l]) => `<button type="button" data-perf="${id}" aria-pressed="${S.perf === id}">${l}</button>`).join('')}</div>
       <p class="fine mx-note">${S.perf === 'auto' ? `Auto picked <b>${isLite() ? 'Lite' : 'Full'}</b> for this device.` : ''} Lite: still background, solid panels, no blur, lighter 3D (1× pixels, no vessels, nerves or organs until you ask), lighter camera models. Reload to apply fully.</p>
       <h4>Motion</h4>
-      <div class="mx-seg" role="group" aria-label="Motion">${MOTIONS.map(([id, l]) => `<button type="button" data-k="motion" data-v="${id}" aria-pressed="${(reduce ? 'off' : S.motion) === id}"${reduce ? ' disabled' : ''}>${l}</button>`).join('')}</div>
-      <div class="mx-foot"><span>${reduce ? 'Your system asks for reduced motion, so the background stays still.' : 'A theme brings its own background; change it after.'}</span><button type="button" data-reset>Reset</button></div>`;
+      <div class="mx-seg" role="group" aria-label="Motion">${MOTIONS.map(([id, l]) => `<button type="button" data-k="motion" data-v="${id}" aria-pressed="${(reduce ? 'off' : S.motion) === id}">${l}</button>`).join('')}</div>
+      <div class="mx-foot"><span>${reduce ? 'Your system asks for reduced motion, so the background starts still. Pick Calm or Full above to let it move.' : S.motion === 'off' && S.scene !== 'still' ? 'Motion is Off, so the background is a still frame. Pick Calm or Full to let it move.' : 'A theme brings its own background; change it after.'}</span><button type="button" data-reset>Reset</button></div>`;
   };
   const place = () => { // under the button, kept fully on screen (on phones the button sits at the left of the tools panel)
     const r = b.getBoundingClientRect(), w = Math.min(400, innerWidth - 24);
@@ -272,10 +273,12 @@ function picker() {
     const pf = e.target.closest('button[data-perf]'); // the <html> element carries data-perf too: only the picker's own buttons count
     if (pf) { S.perf = pf.dataset.perf; put('mx-perf', S.perf === 'auto' ? '' : S.perf); document.documentElement.dataset.perfAuto = S.perf === 'auto' ? '1' : '0'; setTier(S.perf === 'auto' ? autoTier() : S.perf, 'chosen'); render(); return; }
     if (e.target.closest('[data-own]')) { S.own = !S.own; put('mx-own', S.own ? '1' : '0'); apply(); kick(); render(); return; }
-    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', motion: 'full', surface: 'glass', blur: 14, own: false }); ['mx-theme', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); }
+    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', own: false }); ['mx-theme', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); tierDefaults(); reduce = sysReduce; }
     else {
       const o = e.target.closest('[data-k]'); if (!o) return;
       const k = o.dataset.k, v = o.dataset.v; S[k] = v; put(`mx-${k}`, v);
+      if (k === 'motion') reduce = false;
+      if (k === 'scene' && v !== 'still' && (reduce || S.motion === 'off') && !get('mx-motion')) { reduce = false; S.motion = isLite() ? 'calm' : 'full'; put('mx-motion', S.motion); }
       if (k === 'theme') { S.scene = TH[v].scene; S.grad = TH[v].grad; put('mx-scene', S.scene); put('mx-grad', S.grad); }
     }
     apply(); kick(); render();
