@@ -418,3 +418,8 @@ table.tt td.bad { color: #ff9b9b; font-weight: 600; }
   #rtp-body [data-end] { min-height: 36px; font-size: 16px; width: 4.5em; }
   .rtp-cbtn { min-height: 44px; }
 }
+/* Light themes: phase/series colours are pastel, made for dark glass. Mix them 40/60 with the theme's own text colour so they keep their hue and reach 3:1. */
+:root[data-tone="light"] :is(.kpi b, .rtp-step b, .rtp-ph h4) { color: color-mix(in srgb, var(--c, var(--accent)) 40%, var(--text)); }
+:root[data-tone="light"] .rtp-trend polyline.s { stroke: color-mix(in srgb, var(--c) 40%, var(--text)); }
+:root[data-tone="light"] .rtp-trend :is(circle.s, text.s) { fill: color-mix(in srgb, var(--c) 40%, var(--text)); }
+:root[data-tone="light"] .rtp-gantt rect.gb { stroke: color-mix(in srgb, var(--c) 40%, var(--text)); stroke-width: 1.5; }
