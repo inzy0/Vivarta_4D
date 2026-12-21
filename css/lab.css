@@ -1047,7 +1047,7 @@ blockquote.q footer { font-size: 11px; color: var(--muted); margin-top: 4px; }
 .cr-card { border-color: rgba(255, 210, 63, .35); }
 .cr-filters { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 6px 0 10px; } .cr-filters .sep { width: 10px; }
 .cr-lv h3 { margin: 12px 0 6px; } .cr-lv h3 small { color: var(--muted); font-weight: 400; }
-.cr-v { display: inline-block; padding: 0 7px; border-radius: 999px; font-weight: 700; font-size: 11px; background: rgba(255,255,255,.08); }
+.cr-v { display: inline-block; padding: 0 7px; border-radius: 999px; font-weight: 700; font-size: 11px; background: rgba(255,255,255,.08); color: var(--text); }
 .cr-c.v1 .cr-v { background: color-mix(in srgb, var(--accent) 20%, transparent); } .cr-c.v2 .cr-v { background: rgba(100, 230, 168, .22); } .cr-c.v3 .cr-v { background: rgba(180, 155, 255, .25); } .cr-c.v4 .cr-v { background: rgba(255, 192, 103, .28); }
 
 /* AI directory (Extensions) */
@@ -1070,7 +1070,7 @@ blockquote.q footer { font-size: 11px; color: var(--muted); margin-top: 4px; }
 .life-rung { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--ink, #e6edf6); cursor: pointer; }
 .life-rung.on { background: color-mix(in srgb, var(--c) 32%, transparent); box-shadow: 0 0 0 2px var(--c) inset; }
 .life-rung .life-ic { font-size: 18px; } .life-up { color: var(--muted); font-size: 14px; }
-.life-k { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--c) 28%, transparent); border: 1px solid var(--c); margin: 0 2px; }
+.life-k { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--c) 28%, transparent); border: 1px solid var(--c); margin: 0 2px; color: var(--text); }
 .life-q { margin: 5px 0; padding: 5px 10px; border-left: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); font-size: 13px; }
 .life-q cite { display: block; font-size: 11px; color: var(--muted); font-style: normal; margin-top: 3px; }
 .life-detail { margin-top: 10px; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.04); }
@@ -1578,7 +1578,7 @@ blockquote.q footer { font-size: 11px; color: var(--muted); margin-top: 4px; }
 .ga-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
 .ga-row { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 70px; gap: 8px; align-items: center; margin: 3px 0; font-size: 12.5px; }
 .ga-row b { text-align: right; font-variant-numeric: tabular-nums; }
-.ga-k { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); white-space: nowrap; }
+.ga-k { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--c); color: color-mix(in srgb, var(--c) 65%, var(--text)); white-space: nowrap; }
 .ga-bar { display: block; height: 9px; background: rgba(120, 190, 255, .08); border-radius: 5px; overflow: hidden; min-width: 60px; }
 .ga-bar i { display: block; height: 100%; border-radius: 5px; }
 .ga-chroms { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 3px; align-items: end; height: 200px; padding-top: 6px; }

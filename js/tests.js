@@ -105,7 +105,7 @@ function overview() {
   $('#ts-reader').innerHTML = `<h2 class="cl-h">Tests &amp; labs: how they connect</h2>
     <p class="fine"><b>${D.tests.length}</b> tests in ${cats.length} groups; <b>${withQ}</b> have quoted text (${nQ.toLocaleString()} quotes in all). Each cell counts the tests of a group that involve a body system; click a cell to list them.</p>
     <div class="ts-matrix"><table><thead><tr><th></th>${syss.map((s) => `<th><span style="color:${SYS_COL[s] || '#ccc'}">${esc(s)}</span></th>`).join('')}</tr></thead><tbody>
-    ${cats.map((c) => `<tr><th>${esc(D.categories[c])}</th>${syss.map((s) => { const n = cell(c, s); return `<td>${n ? `<a href="#" data-cs="${c}|${s}" style="background:rgba(76,201,240,${(0.12 + (0.75 * n) / mx).toFixed(2)})">${n}</a>` : ''}</td>`; }).join('')}</tr>`).join('')}
+    ${cats.map((c) => `<tr><th>${esc(D.categories[c])}</th>${syss.map((s) => { const n = cell(c, s); return `<td>${n ? `<a href="#" data-cs="${c}|${s}" style="background:rgba(76,201,240,${(0.12 + (0.75 * n) / mx).toFixed(2)})${(0.12 + (0.75 * n) / mx) > 0.45 ? ';color:#04121f' : ''}">${n}</a>` : ''}</td>`; }).join('')}</tr>`).join('')}
     </tbody></table></div>
     <p class="fine">${esc(D.rule)}</p>`;
   $('#ts-reader').querySelectorAll('[data-cs]').forEach((a) => (a.onclick = (e) => {

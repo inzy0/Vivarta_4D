@@ -8,16 +8,21 @@
 //   mx-motion                full · calm · off   (prefers-reduced-motion = still by default, until the visitor picks Calm or Full)
 // The canvas runs at ~30 fps, pauses while the tab is hidden, and is pointer-events:none.
 
-const THEMES = [
+const THEMES = [ // famous open colour schemes, each under its own licence (credited in About -> Credits)
   { id: 'aurora', label: 'Meridian', scene: 'tesseract', grad: 'glow', sw: ['#03050d', '#5ee7ff', '#8b7bff', '#ff5ecf'] },
-  { id: 'prism', label: 'Prism', scene: 'prism', grad: 'flat', sw: ['#000000', '#3ef0d0', '#8fc4ff', '#f2f7ff'] },
-  { id: 'chroma', label: 'Chroma', scene: 'fluid', grad: 'mesh', sw: ['#06030d', '#ff8a3d', '#ff3fa4', '#4f7bff'] },
-  { id: 'forest', label: 'Forest', scene: 'topo', grad: 'diagonal', sw: ['#0b2219', '#1c4a35', '#a9d79b', '#efe3bf'] },
-  { id: 'ocean', label: 'Ocean', scene: 'dots', grad: 'horizon', sw: ['#020a12', '#38e1d4', '#3b8bff', '#7cf3ff'] },
-  { id: 'ember', label: 'Ember', scene: 'fluid', grad: 'horizon', sw: ['#0b0507', '#ffb547', '#ff5e7a', '#ff9de2'] },
-  { id: 'glass', label: 'Glass', scene: 'fluid', grad: 'mesh', sw: ['#040a09', '#8de0c8', '#4fb3a5', '#e8f6f0'] },
-  { id: 'mono', label: 'Mono', scene: 'dots', grad: 'flat', sw: ['#050506', '#2a2b31', '#a6a9b6', '#f2f3f7'] },
+  { id: 'dracula', label: 'Dracula', scene: 'tesseract', grad: 'glow', sw: ['#282a36', '#bd93f9', '#ff79c6', '#8be9fd'] },
+  { id: 'nord', label: 'Nord', scene: 'topo', grad: 'horizon', sw: ['#2e3440', '#88c0d0', '#81a1c1', '#b48ead'] },
+  { id: 'catppuccin', label: 'Catppuccin', scene: 'fluid', grad: 'mesh', sw: ['#1e1e2e', '#cba6f7', '#89b4fa', '#f5c2e7'] },
+  { id: 'tokyonight', label: 'Tokyo Night', scene: 'dots', grad: 'glow', sw: ['#1a1b26', '#7aa2f7', '#bb9af7', '#7dcfff'] },
+  { id: 'gruvbox', label: 'Gruvbox', scene: 'topo', grad: 'diagonal', sw: ['#282828', '#fabd2f', '#fe8019', '#8ec07c'] },
+  { id: 'solarized', label: 'Solarized', scene: 'dots', grad: 'flat', sw: ['#002b36', '#2aa198', '#268bd2', '#d33682'] },
+  { id: 'rosepine', label: 'Rosé Pine', scene: 'fluid', grad: 'horizon', sw: ['#191724', '#c4a7e7', '#ebbcba', '#9ccfd8'] },
+  { id: 'onedark', label: 'One Dark', scene: 'prism', grad: 'flat', sw: ['#282c34', '#61afef', '#c678dd', '#98c379'] },
 ];
+// open fonts (SIL OFL 1.1, bundled in /fonts); a font file downloads only when chosen
+const FONTS = [['inter', 'Inter', 'Inter'], ['system', 'System', '"Segoe UI", system-ui'], ['plex', 'IBM Plex Sans', '"IBM Plex Sans"'],
+  ['atkinson', 'Atkinson Hyperlegible', '"Atkinson Hyperlegible"'], ['lexend', 'Lexend', 'Lexend'], ['grotesk', 'Space Grotesk', '"Space Grotesk"'],
+  ['outfit', 'Outfit', 'Outfit'], ['serif', 'Source Serif 4', '"Source Serif 4", serif'], ['mono', 'JetBrains Mono', '"JetBrains Mono", monospace']];
 const SCENES = [
   ['tesseract', '4D cube', '<path d="M10 9h14v14H10zM16 5h14v14H16zM10 9l6-4M24 9l6-4M10 23l6-4M24 23l6-4" fill="none" stroke="currentColor" stroke-width="1.3"/>'],
   ['prism', 'Prism', '<path d="M4 26L30 4M8 28L34 10M2 18L26 2" stroke="currentColor" stroke-width="1.6" opacity=".9"/><circle cx="31" cy="25" r="1" fill="currentColor"/><circle cx="8" cy="6" r=".8" fill="currentColor"/>'],
@@ -32,7 +37,7 @@ const TH = Object.fromEntries(THEMES.map((t) => [t.id, t]));
 
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
-const S = { theme: get('mx-theme') };
+const S = { theme: get('mx-theme'), font: FONTS.some((f) => f[0] === get('mx-font')) ? get('mx-font') : 'inter' };
 if (!TH[S.theme]) S.theme = 'aurora';
 S.scene = SCENES.some((s) => s[0] === get('mx-scene')) ? get('mx-scene') : TH[S.theme].scene;
 S.grad = GRADS.some((g) => g[0] === get('mx-grad')) ? get('mx-grad') : TH[S.theme].grad;
@@ -82,7 +87,7 @@ const root = document.documentElement;
 const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v * (1 - k) + y[i] * k).toString(16).padStart(2, '0')).join(''); };
 const OWN_VARS = ['--accent', '--accent2', '--accent3', '--bg', '--bg2', '--panel', '--panel-2', '--line', '--line-strong', '--aur1', '--aur2', '--aur3', '--on-accent'];
 function apply() {
-  root.dataset.theme = S.theme; root.dataset.scene = S.scene; root.dataset.grad = S.grad; root.dataset.motion = reduce ? 'off' : S.motion;
+  root.dataset.theme = S.theme; root.dataset.font = S.font; root.dataset.scene = S.scene; root.dataset.grad = S.grad; root.dataset.motion = reduce ? 'off' : S.motion;
   root.dataset.surface = S.surface; root.style.setProperty('--bg-blur', `${S.blur}px`);
   if (S.own) {
     const { accent: a, accent2: b, accent3: c, bg } = PAL, bg2 = mixHex(bg, b, 0.16), al = (h, x) => `color-mix(in srgb, ${h} ${x}%, transparent)`;
@@ -242,7 +247,9 @@ function picker() {
   const render = () => {
     pop.innerHTML = `
       <h4>Colour theme</h4>
-      <div class="mx-grid">${THEMES.map((t) => `<button type="button" class="mx-opt" data-k="theme" data-v="${t.id}" aria-pressed="${S.theme === t.id}">${sw(t)}${t.label}</button>`).join('')}</div>
+      <div class="mx-grid g3">${THEMES.map((t) => `<button type="button" class="mx-opt" data-k="theme" data-v="${t.id}" aria-pressed="${S.theme === t.id}">${sw(t)}${t.label}</button>`).join('')}</div>
+      <h4>Font</h4>
+      <div class="mx-grid g3 mx-fonts">${FONTS.map(([id, l, fam]) => `<button type="button" class="mx-opt mx-font" data-k="font" data-v="${id}" aria-pressed="${S.font === id}"><b style="font-family:${fam.replace(/"/g, '&quot;')}">Aa</b><span>${l}</span></button>`).join('')}</div>
       <h4>Moving background</h4>
       <div class="mx-grid g3">${SCENES.map(([id, l, svg]) => `<button type="button" class="mx-opt" data-k="scene" data-v="${id}" aria-pressed="${S.scene === id}"><svg class="mx-ic" viewBox="0 0 36 32" aria-hidden="true">${svg}</svg>${l}</button>`).join('')}</div>
       <h4>Gradient</h4>
@@ -273,7 +280,7 @@ function picker() {
     const pf = e.target.closest('button[data-perf]'); // the <html> element carries data-perf too: only the picker's own buttons count
     if (pf) { S.perf = pf.dataset.perf; put('mx-perf', S.perf === 'auto' ? '' : S.perf); document.documentElement.dataset.perfAuto = S.perf === 'auto' ? '1' : '0'; setTier(S.perf === 'auto' ? autoTier() : S.perf, 'chosen'); render(); return; }
     if (e.target.closest('[data-own]')) { S.own = !S.own; put('mx-own', S.own ? '1' : '0'); apply(); kick(); render(); return; }
-    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', own: false }); ['mx-theme', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); tierDefaults(); reduce = sysReduce; }
+    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', font: 'inter', own: false }); ['mx-theme', 'mx-font', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); tierDefaults(); reduce = sysReduce; }
     else {
       const o = e.target.closest('[data-k]'); if (!o) return;
       const k = o.dataset.k, v = o.dataset.v; S[k] = v; put(`mx-${k}`, v);

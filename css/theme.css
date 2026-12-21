@@ -1,6 +1,7 @@
 /* Meridian theme layer: loaded after lab.css / training.css. Re-skins the whole app through tokens and a few component
    rules. Three independent choices, all made in the Theme picker (js/backdrop.js) and saved per browser:
-     data-theme  colour set      meridian (id "aurora", default) · prism · chroma · forest · ocean · ember · mono
+     data-theme  colour set      meridian (id "aurora", default) · dracula · nord · catppuccin · tokyonight · gruvbox · solarized · rosepine · onedark
+     data-font   typeface      inter (default) · system · plex · atkinson · lexend · grotesk · outfit · serif · mono  (OFL fonts in /fonts)
      data-scene  moving pattern  tesseract · prism · fluid · topo · dots · still   (drawn on canvas #bg-field)
      data-grad   base gradient   glow · horizon · diagonal · mesh · flat
      data-motion                 full · calm · off   (prefers-reduced-motion always wins) */
@@ -19,60 +20,73 @@
   --glow: 0 0 0 1px color-mix(in srgb, var(--accent2) 35%, transparent), 0 10px 40px -10px color-mix(in srgb, var(--accent) 45%, transparent);
   --radius: 16px; --spd: 1;
 }
-/* Prism: pure black, cool white light, teal edge (reference: light shards over a star field) */
-:root[data-theme="prism"] {
-  --bg: #000000; --bg2: #061014;
-  --panel: rgba(10, 13, 16, 0.80); --panel-2: rgba(16, 21, 26, 0.70);
-  --line: rgba(210, 235, 255, 0.10); --line-strong: rgba(210, 235, 255, 0.22);
-  --text: #eef4fa; --muted: #8796a4;
-  --accent: #3ef0d0; --accent2: #8fc4ff; --accent3: #f2f7ff; --on-accent: #001310;
-  --aur1: rgba(62, 240, 208, 0.10); --aur2: rgba(143, 196, 255, 0.10); --aur3: rgba(255, 255, 255, 0.05);
-}
-/* Chroma: vivid fluid colour on near-black (reference: liquid art on a device) */
-:root[data-theme="chroma"] {
-  --bg: #06030d; --bg2: #160a2e;
-  --panel: rgba(16, 10, 30, 0.74); --panel-2: rgba(28, 16, 52, 0.62);
-  --line: rgba(255, 170, 230, 0.14); --line-strong: rgba(255, 170, 230, 0.28);
-  --text: #fbefff; --muted: #b19cc4;
-  --accent: #ff8a3d; --accent2: #ff3fa4; --accent3: #4f7bff; --on-accent: #12040c;
-  --aur1: rgba(255, 138, 61, 0.24); --aur2: rgba(255, 63, 164, 0.26); --aur3: rgba(79, 123, 255, 0.26);
-}
-/* Forest: editorial deep green, cream type, condensed capitals (reference: green poster, giant cream lettering) */
-:root[data-theme="forest"] {
-  --bg: #0b2219; --bg2: #1c4a35;
-  --panel: rgba(10, 34, 25, 0.76); --panel-2: rgba(20, 52, 38, 0.64);
-  --line: rgba(239, 232, 214, 0.13); --line-strong: rgba(239, 232, 214, 0.26);
-  --text: #f1ead8; --muted: #a8b59c;
-  --accent: #efe3bf; --accent2: #a9d79b; --accent3: #f2b880; --ok: #a9e6a0; --on-accent: #0b2219;
-  --aur1: rgba(169, 215, 155, 0.12); --aur2: rgba(242, 184, 128, 0.10); --aur3: rgba(239, 227, 191, 0.08);
-  --font-display: "Bahnschrift Condensed", "Bahnschrift", "Arial Narrow", "Roboto Condensed", "Segoe UI", sans-serif; --display-stretch: condensed;
-}
-:root[data-theme="ocean"] {
-  --bg: #020a12; --bg2: #06223a;
-  --accent: #38e1d4; --accent2: #3b8bff; --accent3: #7cf3ff; --on-accent: #01141a;
-  --line: rgba(120, 210, 255, 0.14); --line-strong: rgba(120, 210, 255, 0.28); --muted: #86a3bb;
-  --aur1: rgba(56, 225, 212, 0.20); --aur2: rgba(59, 139, 255, 0.22); --aur3: rgba(124, 243, 255, 0.12);
-}
-:root[data-theme="ember"] {
-  --bg: #0b0507; --bg2: #2a0d16;
-  --panel: rgba(30, 14, 20, 0.74); --panel-2: rgba(46, 20, 30, 0.62);
-  --accent: #ffb547; --accent2: #ff5e7a; --accent3: #ff9de2; --muted: #b8989f;
-  --aur1: rgba(255, 181, 71, 0.16); --aur2: rgba(255, 94, 122, 0.20); --aur3: rgba(255, 157, 226, 0.12);
-  --line: rgba(255, 190, 160, 0.14); --line-strong: rgba(255, 190, 160, 0.28);
-}
-:root[data-theme="glass"] {
-  --bg: #040a09; --bg2: #0b1a18;
-  --panel: rgba(16, 34, 31, 0.58); --panel-2: rgba(22, 44, 40, 0.50);
-  --line: rgba(190, 240, 225, 0.12); --line-strong: rgba(190, 240, 225, 0.26); --text: #eaf6f2; --muted: #8fa9a2;
-  --accent: #8de0c8; --accent2: #4fb3a5; --accent3: #e8f6f0; --on-accent: #031210;
-  --aur1: rgba(141, 224, 200, 0.16); --aur2: rgba(79, 179, 165, 0.18); --aur3: rgba(232, 246, 240, 0.06);
-}
-:root[data-theme="mono"] {
-  --bg: #050506; --bg2: #16171c;
-  --panel: rgba(18, 18, 22, 0.78); --panel-2: rgba(28, 28, 34, 0.66);
-  --line: rgba(255, 255, 255, 0.10); --line-strong: rgba(255, 255, 255, 0.22); --muted: #9a9ca6;
-  --accent: #f2f3f7; --accent2: #a6a9b6; --accent3: #d4d6de; --on-accent: #08080a;
-  --aur1: rgba(220, 225, 240, 0.08); --aur2: rgba(160, 165, 185, 0.10); --aur3: rgba(255, 255, 255, 0.05);
+/* Open fonts (SIL Open Font License 1.1, files from Fontsource, licence text beside each in /fonts/<name>/LICENSE).
+   A file is only downloaded when a page actually uses that font. Picked in Theme -> Font (data-font on <html>). */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/inter/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/inter/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/inter/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/ibm-plex-sans/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/ibm-plex-sans/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/ibm-plex-sans/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/atkinson-hyperlegible/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lexend"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/lexend/lexend-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lexend"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/lexend/lexend-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Lexend"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/lexend/lexend-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/space-grotesk/space-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/space-grotesk/space-grotesk-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/space-grotesk/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/outfit/outfit-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/outfit/outfit-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/outfit/outfit-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/source-serif-4/source-serif-4-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/source-serif-4/source-serif-4-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/source-serif-4/source-serif-4-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/jetbrains-mono/jetbrains-mono-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/jetbrains-mono/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
+:root[data-font="system"] { --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --font-display: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --display-stretch: normal; }
+:root[data-font="plex"] { --font-body: "IBM Plex Sans", system-ui, sans-serif; --font-display: "IBM Plex Sans", system-ui, sans-serif; --display-stretch: normal; }
+:root[data-font="atkinson"] { --font-body: "Atkinson Hyperlegible", system-ui, sans-serif; --font-display: "Atkinson Hyperlegible", system-ui, sans-serif; --display-stretch: normal; }
+:root[data-font="lexend"] { --font-body: "Lexend", system-ui, sans-serif; --font-display: "Lexend", system-ui, sans-serif; --display-stretch: normal; }
+:root[data-font="grotesk"] { --font-body: "Space Grotesk", system-ui, sans-serif; --font-display: "Space Grotesk", system-ui, sans-serif; --display-stretch: normal; }
+:root[data-font="outfit"] { --font-body: "Outfit", system-ui, sans-serif; --font-display: "Outfit", system-ui, sans-serif; --display-stretch: normal; }
+:root[data-font="serif"] { --font-body: "Source Serif 4", Georgia, "Times New Roman", serif; --font-display: "Source Serif 4", Georgia, "Times New Roman", serif; --display-stretch: normal; }
+:root[data-font="mono"] { --font-body: "JetBrains Mono", ui-monospace, Consolas, monospace; --font-display: "JetBrains Mono", ui-monospace, Consolas, monospace; --display-stretch: normal; }
+:root[data-font]:not([data-font="inter"]) body, :root[data-font]:not([data-font="inter"]) :is(button, input, select, textarea) { font-family: var(--font-body) !important; }
+:root[data-font]:not([data-font="inter"]) :is(h1, h2, h3, h4, .hm-h) { font-family: var(--font-display) !important; }
+:root[data-font="mono"] body { letter-spacing: 0; font-size: 0.97em; }
+/* Famous open colour schemes (each under its own licence, credited in About -> Credits). Values are the schemes' own
+   published hex codes; only the small-print grey ("--muted") is mixed toward the text colour where the original is too faint
+   for body text on this site. Shared derived tokens (panels, lines, glows) are below the list. */
+:root[data-theme="dracula"] {      /* Dracula - draculatheme.com, MIT */
+  --bg: #282a36; --bg2: #44475a; --text: #f8f8f2; --muted: color-mix(in srgb, #f8f8f2 55%, #6272a4);
+  --accent: #bd93f9; --accent2: #ff79c6; --accent3: #8be9fd; --hot: #ffb86c; --ok: #50fa7b; --warn: #f1fa8c; --on-accent: #282a36; }
+:root[data-theme="nord"] {         /* Nord - nordtheme.com, MIT */
+  --bg: #2e3440; --bg2: #3b4252; --text: #eceff4; --muted: color-mix(in srgb, #d8dee9 72%, #4c566a);
+  --accent: #88c0d0; --accent2: #81a1c1; --accent3: #b48ead; --hot: #ebcb8b; --ok: #a3be8c; --warn: #d08770; --on-accent: #2e3440; }
+:root[data-theme="catppuccin"] {   /* Catppuccin Mocha - catppuccin.com, MIT */
+  --bg: #1e1e2e; --bg2: #313244; --text: #cdd6f4; --muted: #a6adc8;
+  --accent: #cba6f7; --accent2: #89b4fa; --accent3: #f5c2e7; --hot: #fab387; --ok: #a6e3a1; --warn: #f9e2af; --on-accent: #11111b; }
+:root[data-theme="tokyonight"] {   /* Tokyo Night (night) - github.com/folke/tokyonight.nvim, Apache-2.0 */
+  --bg: #1a1b26; --bg2: #292e42; --text: #c0caf5; --muted: #a9b1d6;
+  --accent: #7aa2f7; --accent2: #bb9af7; --accent3: #7dcfff; --hot: #ff9e64; --ok: #9ece6a; --warn: #e0af68; --on-accent: #16161e; }
+:root[data-theme="gruvbox"] {      /* Gruvbox dark - github.com/morhetz/gruvbox, MIT */
+  --bg: #282828; --bg2: #3c3836; --text: #ebdbb2; --muted: #a89984;
+  --accent: #fabd2f; --accent2: #fe8019; --accent3: #8ec07c; --hot: #d3869b; --ok: #b8bb26; --warn: #fb4934; --on-accent: #282828; }
+:root[data-theme="solarized"] {    /* Solarized dark - ethanschoonover.com/solarized, MIT */
+  --bg: #002b36; --bg2: #073642; --text: #eee8d5; --muted: #93a1a1;
+  --accent: #2aa198; --accent2: #268bd2; --accent3: #d33682; --hot: #b58900; --ok: #859900; --warn: #cb4b16; --on-accent: #002b36; }
+:root[data-theme="rosepine"] {     /* Rose Pine - rosepinetheme.com, MIT */
+  --bg: #191724; --bg2: #26233a; --text: #e0def4; --muted: #908caa;
+  --accent: #c4a7e7; --accent2: #ebbcba; --accent3: #9ccfd8; --hot: #f6c177; --ok: #9ccfd8; --warn: #eb6f92; --on-accent: #191724; }
+:root[data-theme="onedark"] {      /* One Dark - github.com/atom/one-dark-syntax, MIT */
+  --bg: #282c34; --bg2: #3e4451; --text: #e6e9ef; --muted: #abb2bf;
+  --accent: #61afef; --accent2: #c678dd; --accent3: #56b6c2; --hot: #d19a66; --ok: #98c379; --warn: #e5c07b; --on-accent: #282c34; }
+:root:not([data-theme="aurora"]) {
+  --panel: color-mix(in srgb, var(--bg2) 74%, transparent); --panel-2: color-mix(in srgb, var(--bg2) 60%, transparent);
+  --line: color-mix(in srgb, var(--text) 13%, transparent); --line-strong: color-mix(in srgb, var(--text) 26%, transparent);
+  --aur1: color-mix(in srgb, var(--accent) 18%, transparent); --aur2: color-mix(in srgb, var(--accent2) 18%, transparent); --aur3: color-mix(in srgb, var(--accent3) 12%, transparent);
 }
 :root[data-motion="calm"] { --spd: 2.6; }
 
@@ -118,9 +132,6 @@ body {
 @keyframes gridrun { to { background-position: 0 64px, 0 64px; } }
 #bg-field { width: 100%; height: 100%; }
 #bg-vignette { background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%); }
-/* fine film grain for the editorial theme */
-:root[data-theme="forest"] #bg-vignette::after { content: ""; position: absolute; inset: 0; opacity: 0.07; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 :root[data-motion="off"] #bg-aurora i, :root[data-motion="off"] #bg-grid::before, :root[data-motion="off"] .author-ring::before, :root[data-motion="off"] .hdr::after { animation-play-state: paused !important; }
 /* system reduced motion: backdrop.js sets data-motion="off" by default (rule above); the visitor can still pick Calm or Full */
 
@@ -135,7 +146,6 @@ body {
 .brand { gap: 12px; }
 .brand .mark { width: 38px; height: 38px; flex: none; color: var(--accent); filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 60%, transparent)); }
 .brand h1 { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; letter-spacing: 0.18em; font-size: 17px; line-height: 1.15; white-space: nowrap; }
-:root[data-theme="forest"] .brand h1 { font-size: 21px; letter-spacing: 0.08em; font-weight: 600; }
 .brand h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* status line under the name: on-device · fps · education notice (moved here from the chip row) */
 .brand p.hdr-status { display: flex; align-items: center; gap: 0; margin: 3px 0 0; font-size: 11px; letter-spacing: 0.02em; color: var(--muted); white-space: nowrap; }
@@ -169,8 +179,6 @@ button.chip:hover { border-color: var(--line-strong); background: rgba(255, 255,
   color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent2) 34%, transparent), color-mix(in srgb, var(--accent3) 22%, transparent));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 6px 22px -8px color-mix(in srgb, var(--accent2) 80%, transparent);
 }
-:root[data-theme="forest"] .tabs button[aria-selected="true"], :root[data-theme="mono"] .tabs button[aria-selected="true"] { color: var(--on-accent); background: var(--accent); box-shadow: none; }
-:root[data-theme="prism"] .tabs button[aria-selected="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 24px -6px color-mix(in srgb, var(--accent) 70%, transparent); }
 /* groups: movement | body & science | imaging | performance & life | site */
 .tabs button[data-mode="atlas"], .tabs button[data-mode="imaging"], .tabs button[data-mode="train"], .tabs button[data-mode="ext"] { position: relative; margin-left: 11px; }
 .tabs button[data-mode="atlas"]::before, .tabs button[data-mode="imaging"]::before, .tabs button[data-mode="train"]::before, .tabs button[data-mode="ext"]::before {
@@ -229,15 +237,12 @@ button.chip:hover { border-color: var(--line-strong); background: rgba(255, 255,
 }
 .card:hover { border-color: var(--line-strong) !important; }
 h2 { color: color-mix(in srgb, var(--text) 78%, var(--accent)); letter-spacing: 0.1em; font-family: var(--font-display); font-stretch: var(--display-stretch); }
-:root[data-theme="forest"] h2 { letter-spacing: 0.07em; font-size: 14.5px; font-weight: 600; color: var(--accent); }
-:root[data-theme="forest"] h3 { font-family: var(--font-display); font-stretch: var(--display-stretch); letter-spacing: 0.02em; }
 .card > h2::before, .card-h h2::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 2px; margin-right: 8px; vertical-align: 2px; background: var(--grad); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent); }
 .stage, .atlas-stage { border: 1px solid var(--line) !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 30px 90px -30px color-mix(in srgb, var(--accent2) 45%, transparent), 0 30px 80px rgba(0, 0, 0, 0.55) !important; }
 .atlas-stage { background: radial-gradient(900px 700px at 50% 35%, color-mix(in srgb, var(--accent2) 14%, var(--bg2)), var(--bg)) !important; }
 
 /* buttons and inputs */
 .primary { background: var(--grad) !important; color: var(--on-accent) !important; box-shadow: 0 8px 30px -8px color-mix(in srgb, var(--accent2) 80%, transparent) !important; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s, filter 0.2s; }
-:root[data-theme="forest"] .primary, :root[data-theme="mono"] .primary { background: var(--accent) !important; box-shadow: none !important; }
 .primary:hover { transform: translateY(-1px); filter: brightness(1.08) saturate(1.1); }
 .primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s; }
 .primary:hover::after { transform: translateX(120%); }
@@ -328,7 +333,7 @@ main.mode.home[hidden] { display: none !important; }
 .hm-search { margin-top: 44px; display: flex; align-items: center; width: min(520px, 90%); padding: 6px 6px 6px 22px; background: rgba(255, 255, 255, .96); border-radius: 999px; box-shadow: 0 14px 40px -12px rgba(0, 0, 0, .35); }
 .hm-search input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; color: #11203b; padding: 10px 0; }
 .hm-search input::placeholder { color: #6b7790; }
-.hm-search button { width: 50px; height: 50px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--accent2) 70%, #0b2350), #0b2350); transition: transform .2s; }
+.hm-search button { width: 50px; height: 50px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--accent2) 70%, var(--hm-ink)), var(--hm-ink)); transition: transform .2s; }
 .hm-search button:hover { transform: scale(1.06); } .hm-search svg { width: 22px; height: 22px; }
 .hm-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
 .hm-chips a { padding: 8px 18px; border-radius: 999px; color: #fff; text-decoration: none; font-size: 15px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .35); backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
@@ -608,9 +613,9 @@ html body .pn-bar > button[hidden] { display: none; }
 /* Document-style tabs grow with their content, so the sticky header and "On this page" bar stay pinned while you
    scroll (before, body was one screen tall and long pages overflowed it). Full-screen app tabs (mirror, lab, diag,
    atlas) keep the one-screen layout. */
-html:has(body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas)),
-html:has(body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas)) > body { height: auto; min-height: 100%; }
-html body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas) { flex: 1 0 auto; }
+html:has(body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas):not(:has(> .atlas-stage))),
+html:has(body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas):not(:has(> .atlas-stage))) > body { height: auto; min-height: 100%; }
+html body > main.mode:not([hidden]):not(#mode-mirror):not(#mode-lab):not(#mode-diag):not(#mode-atlas):not(:has(> .atlas-stage)) { flex: 1 0 auto; }
 /* ---------------------------------------------------------------- phones (mobile pass, 2026-12-21)
    solid header and section bar so text never shows through, option panels span the row instead of running off the edge,
    wide tables scroll inside their card, stacked status rows, badges keep their own width */
@@ -644,3 +649,21 @@ html body #nt-panel { background: color-mix(in srgb, var(--bg) 97%, transparent)
 html body #nt-head { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 html body #nt-list li.on, html body #nt-list li:hover { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 html body #nt-panel input, html body #nt-panel textarea { background: var(--bg); color: var(--text); }
+
+/* Home hero in every theme (2026-12-21 all-theme check): pale skies get a soft scrim so white type stays readable,
+   the search field stays a clean white pill (a general input style was painting a grey bar inside it) */
+html body .hm-main { text-shadow: 0 2px 22px color-mix(in srgb, var(--bg) 55%, transparent); }
+:root:not([data-theme="aurora"]) .hm-sky { filter: brightness(.74) saturate(1.08); }
+html body .hm-search input, html body .hm-search input:focus, html body .hm-search #hm-q { -webkit-appearance: none; appearance: none; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: transparent !important; border: 0 !important; box-shadow: none !important; color: #11203b !important; padding: 10px 0 !important; }
+html body .hm-search input::placeholder { color: #5d6884 !important; opacity: 1; }
+/* Theme picker: font tiles show each typeface in its own letters */
+.mx-pop .mx-fonts .mx-font { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; text-align: left; }
+.mx-pop .mx-fonts .mx-font b { font-size: 22px; line-height: 1.1; font-weight: 600; }
+.mx-pop .mx-fonts .mx-font span { font-size: 11px; opacity: .8; line-height: 1.2; }
+/* main buttons in the open colour schemes: text in the scheme's own dark tone, gradient kept close to the main accent so the
+   label stays readable at both ends (Solarized and Nord blues are mid-tones) */
+:root:not([data-theme="aurora"]) :is(.primary, a.primary, button.primary) { color: var(--on-accent) !important;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent2) 45%, var(--accent))) !important; }
+:root[data-theme="solarized"] :is(.primary, a.primary, button.primary) { color: #00141a !important; }
+/* small labels on coloured timeline/meal blocks read in full text colour (all-theme contrast check) */
+html body .nu-tl-m span { color: var(--text); opacity: .92; }
