@@ -84,6 +84,52 @@
       "year": 2023,
       "doi": "10.1136/bjsports-2023-106898",
       "oa": true
+    },
+    "vanderwindt2010": {
+      "title": "Physical examination for lumbar radiculopathy due to disc herniation in patients with low-back pain",
+      "authors": "van der Windt DA, Simons E, Riphagen II, et al.",
+      "journal": "Cochrane Database of Systematic Reviews",
+      "year": 2010,
+      "pmid": "20166095",
+      "pmc": "PMC13760027",
+      "doi": "10.1002/14651858.CD007431.pub2",
+      "oa": true
+    },
+    "thoomes2018": {
+      "title": "Value of physical tests in diagnosing cervical radiculopathy: a systematic review",
+      "authors": "Thoomes EJ, van Geest S, van der Windt DA, et al.",
+      "journal": "The Spine Journal",
+      "year": 2018,
+      "pmid": "28838857",
+      "doi": "10.1016/j.spinee.2017.08.241",
+      "oa": false
+    },
+    "smith2015": {
+      "title": "Special tests for assessing meniscal tears within the knee: a systematic review and meta-analysis",
+      "authors": "Smith BE, Thacker D, Crewesmith A, Hall M",
+      "journal": "Evidence-Based Medicine",
+      "year": 2015,
+      "pmid": "25724195",
+      "doi": "10.1136/ebmed-2014-110160",
+      "oa": false
+    },
+    "reiman2015": {
+      "title": "Diagnostic accuracy of clinical tests for the diagnosis of hip femoroacetabular impingement/labral tear: a systematic review with meta-analysis",
+      "authors": "Reiman MP, Goode AP, Cook CE, Holmich P, Thorborg K",
+      "journal": "British Journal of Sports Medicine",
+      "year": 2015,
+      "pmid": "25515771",
+      "doi": "10.1136/bjsports-2014-094302",
+      "oa": false
+    },
+    "seaberg1998": {
+      "title": "Multicenter comparison of two clinical decision rules for the use of radiography in acute, high-risk knee injuries",
+      "authors": "Seaberg DC, Yealy DM, Lukens T, Auble T, Mathias S",
+      "journal": "Annals of Emergency Medicine",
+      "year": 1998,
+      "pmid": "9656942",
+      "doi": "10.1016/s0196-0644(98)70092-7",
+      "oa": false
     }
   },
   "regions": [
@@ -651,14 +697,281 @@
       "bottomLine": "A negative result accurately excludes knee fracture after acute injury; calibrated toward 100% sensitivity.",
       "source": "bachmann2004",
       "pmcq": "Ottawa knee rule AND (validation OR accuracy OR fracture)"
+    },
+    {
+      "id": "pittsburgh-knee",
+      "kind": "rule",
+      "name": "Pittsburgh Knee Rules",
+      "aka": [
+        "PKR"
+      ],
+      "region": "knee",
+      "setting": [
+        "emergency",
+        "sports",
+        "primary-care"
+      ],
+      "purpose": "Decide which acute knee injuries need an X-ray to exclude a fracture (an alternative to the Ottawa Knee Rule).",
+      "criteria": [
+        "X-ray if there is blunt trauma or a fall as the mechanism of injury, AND either age <12 or >50 years, OR inability to walk 4 weight-bearing steps in the emergency department"
+      ],
+      "metrics": [
+        {
+          "label": "Sensitivity (multicentre validation)",
+          "value": "99%",
+          "ci": "94-100",
+          "outcome": "knee fracture"
+        },
+        {
+          "label": "Specificity",
+          "value": "60%",
+          "ci": "56-64",
+          "outcome": "knee fracture"
+        }
+      ],
+      "bottomLine": "In this head-to-head multicentre study the Pittsburgh rule was more specific than the Ottawa knee rule without losing sensitivity; applies to the study's mechanism-based inclusion criteria.",
+      "source": "seaberg1998",
+      "pmcq": "Pittsburgh knee rule radiography AND (validation OR accuracy OR fracture)"
+    },
+    {
+      "id": "mcmurray",
+      "kind": "test",
+      "name": "McMurray's test",
+      "aka": [],
+      "region": "knee",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for a meniscal tear of the knee.",
+      "criteria": [
+        "Knee fully flexed, then extended with tibial rotation (external for medial, internal for lateral meniscus); a painful click/thud = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity",
+          "value": "61%",
+          "ci": "45-74",
+          "outcome": "meniscal tear"
+        },
+        {
+          "label": "Pooled specificity",
+          "value": "84%",
+          "ci": "69-92",
+          "outcome": "meniscal tear"
+        }
+      ],
+      "bottomLine": "More specific than sensitive, but accuracy is modest; the authors caution the included studies were of poor quality and heterogeneous.",
+      "source": "smith2015",
+      "pmcq": "McMurray test meniscal tear diagnostic accuracy"
+    },
+    {
+      "id": "joint-line-tenderness",
+      "kind": "test",
+      "name": "Joint line tenderness",
+      "aka": [],
+      "region": "knee",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for a meniscal tear of the knee.",
+      "criteria": [
+        "Palpation along the medial and lateral joint line with the knee flexed ~90 degrees; localised tenderness = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity",
+          "value": "83%",
+          "ci": "73-90",
+          "outcome": "meniscal tear"
+        },
+        {
+          "label": "Pooled specificity",
+          "value": "83%",
+          "ci": "61-94",
+          "outcome": "meniscal tear"
+        }
+      ],
+      "bottomLine": "Balanced sensitivity and specificity in this meta-analysis, but interpret cautiously given poor study quality and heterogeneity.",
+      "source": "smith2015",
+      "pmcq": "joint line tenderness meniscal tear diagnostic accuracy"
+    },
+    {
+      "id": "thessaly",
+      "kind": "test",
+      "name": "Thessaly test (20 degrees)",
+      "aka": [
+        "Thessaly 20"
+      ],
+      "region": "knee",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for a meniscal tear of the knee.",
+      "criteria": [
+        "Patient stands on the affected leg at 20 degrees of knee flexion and rotates the body internally and externally three times; joint-line discomfort or locking/catching = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity",
+          "value": "75%",
+          "ci": "53-89",
+          "outcome": "meniscal tear"
+        },
+        {
+          "label": "Pooled specificity",
+          "value": "87%",
+          "ci": "65-96",
+          "outcome": "meniscal tear"
+        }
+      ],
+      "bottomLine": "Highest specificity of the three pooled meniscal tests here; the authors stress results are limited by poor study quality and heterogeneity.",
+      "source": "smith2015",
+      "pmcq": "Thessaly test meniscal tear diagnostic accuracy"
+    },
+    {
+      "id": "spurling",
+      "kind": "test",
+      "name": "Spurling's test",
+      "aka": [
+        "Spurling manoeuvre"
+      ],
+      "region": "cervical-spine",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for cervical radiculopathy (nerve-root compression).",
+      "criteria": [
+        "Neck extended and laterally flexed toward the symptomatic side with axial compression; reproduction of radicular arm symptoms = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Specificity (range across studies)",
+          "value": "0.89-1.00",
+          "ci": "0.59-1.00",
+          "outcome": "cervical radiculopathy"
+        },
+        {
+          "label": "Sensitivity (range across studies)",
+          "value": "0.38-0.97",
+          "ci": "0.21-0.99",
+          "outcome": "cervical radiculopathy"
+        }
+      ],
+      "bottomLine": "Only Spurling's was studied more than once; it is highly specific (good for ruling in) but sensitivity varies widely. Evidence is limited - combine with history and other tests.",
+      "source": "thoomes2018",
+      "pmcq": "Spurling test cervical radiculopathy diagnostic accuracy"
+    },
+    {
+      "id": "straight-leg-raise",
+      "kind": "test",
+      "name": "Straight Leg Raise (SLR)",
+      "aka": [
+        "Lasegue test",
+        "SLR"
+      ],
+      "region": "lumbar-spine",
+      "setting": [
+        "clinic",
+        "primary-care"
+      ],
+      "purpose": "Physical-examination test for lumbar radiculopathy due to disc herniation in patients with low-back pain and sciatica.",
+      "criteria": [
+        "Supine; the examiner passively raises the straight leg; reproduction of radicular leg pain (typically 30-70 degrees) = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (surgical populations)",
+          "value": "0.92",
+          "ci": "0.87-0.95",
+          "outcome": "lumbar disc herniation"
+        },
+        {
+          "label": "Pooled specificity (surgical populations)",
+          "value": "0.28",
+          "ci": "0.18-0.40",
+          "outcome": "lumbar disc herniation",
+          "note": "specificity varied widely across studies (0.10 to 1.00)"
+        }
+      ],
+      "bottomLine": "Sensitive but not specific in surgical populations; most evidence comes from high-prevalence surgical cohorts and may not apply to primary care.",
+      "source": "vanderwindt2010",
+      "pmcq": "straight leg raise test lumbar disc herniation diagnostic accuracy"
+    },
+    {
+      "id": "crossed-slr",
+      "kind": "test",
+      "name": "Crossed Straight Leg Raise",
+      "aka": [
+        "Crossed Lasegue",
+        "Well-leg raise"
+      ],
+      "region": "lumbar-spine",
+      "setting": [
+        "clinic",
+        "primary-care"
+      ],
+      "purpose": "Physical-examination test for lumbar radiculopathy due to disc herniation (raising the unaffected leg reproduces pain in the affected leg).",
+      "criteria": [
+        "Supine; raising the asymptomatic leg reproduces radicular pain in the symptomatic (opposite) leg = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled specificity",
+          "value": "0.90",
+          "ci": "0.85-0.94",
+          "outcome": "lumbar disc herniation"
+        },
+        {
+          "label": "Pooled sensitivity",
+          "value": "0.28",
+          "ci": "0.22-0.35",
+          "outcome": "lumbar disc herniation"
+        }
+      ],
+      "bottomLine": "Highly specific but consistently insensitive - a positive crossed SLR raises suspicion of disc herniation, a negative one does not exclude it.",
+      "source": "vanderwindt2010",
+      "pmcq": "crossed straight leg raise test lumbar disc herniation diagnostic accuracy"
+    },
+    {
+      "id": "fadir",
+      "kind": "test",
+      "name": "FADIR test (flexion-adduction-internal rotation)",
+      "aka": [
+        "FADIR",
+        "anterior impingement test"
+      ],
+      "region": "hip-groin",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for hip femoroacetabular impingement (FAI) / acetabular labral tear.",
+      "criteria": [
+        "Hip passively moved into flexion, adduction and internal rotation; reproduction of the patient's groin pain = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (screening accuracy only)",
+          "value": "0.94 to 0.99",
+          "outcome": "FAI / labral tear",
+          "note": "per-study pooled estimates ranged 0.94 (95% CI 0.90-0.97) to 0.99 (95% CI 0.98-1.00); the authors judge FADIR to have screening accuracy only (diagnostic odds ratios 5.71 to 7.82, with wide CIs crossing 1)"
+        }
+      ],
+      "bottomLine": "Sensitive (useful to screen/help rule out FAI when negative) but not confirmatory; the authors note few hip tests have enough high-quality studies to guide decisions.",
+      "source": "reiman2015",
+      "pmcq": "FADIR anterior impingement test femoroacetabular impingement diagnostic accuracy"
     }
   ],
   "counts": {
-    "items": 14,
-    "rules": 6,
-    "tests": 7,
+    "items": 22,
+    "rules": 7,
+    "tests": 14,
     "guidelines": 1,
-    "sources": 9,
+    "sources": 14,
     "regions": 10
   }
 }

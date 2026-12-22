@@ -713,3 +713,15 @@ html body .nu-tl-m span { color: var(--text); opacity: .92; }
 :root[data-tone="light"] .hm-built :is(small, .hm-note) { opacity: 1; }
 :root[data-tone="light"] .hm-built { background: rgba(12, 16, 44, 0.34); border-radius: 16px; padding: 10px 14px; }
 :root[data-theme="solarized"] #img-gallery figcaption .q { color: color-mix(in srgb, var(--ok) 72%, var(--text)); }
+/* Light schemes: the glass "selected" wash (accent 42% / accent2 30%, see-through) comes out pale over light cards, so the forced white text vanished.
+   Selected states get a solid accent fill (deepened toward --text) with the scheme's own --on-accent text; dark 3D/video areas keep the original look. */
+:root[data-tone="light"][data-surface="glass"] :is(.chip-btn.on, .ghost-btn.on, .tabs button[aria-selected="true"], .mx-opt[aria-pressed="true"], .mx-seg button[aria-pressed="true"]) {
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%) no-repeat -150% 0 / 250% 100%,
+              linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, var(--text))) !important;
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--text)) !important; color: var(--on-accent) !important; }
+:root[data-tone="light"][data-surface="glass"] :is(:not(body):has(> canvas:not(.hm-sky):not(#bg-field):not(#an-cv)), :not(body):has(> video), .iv, .iv-stage, .ms-cell, .mp, .lab-stage, .stage, .atlas-stage) :is(.chip-btn.on, .ghost-btn.on, .tabs button[aria-selected="true"], .mx-opt[aria-pressed="true"], .mx-seg button[aria-pressed="true"]) {
+  background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--text) 25%, transparent) 50%, transparent 65%) no-repeat -150% 0 / 250% 100%,
+              linear-gradient(135deg, color-mix(in srgb, var(--accent) 42%, transparent), color-mix(in srgb, var(--accent2) 30%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent) !important; color: #fff !important; }
+:root[data-tone="light"] .ts-matrix td a { color: var(--text); }
+:root[data-tone="light"] .sp-ridge { background: linear-gradient(135deg, color-mix(in srgb, #ff3df2 55%, var(--text)), color-mix(in srgb, var(--accent) 80%, var(--text))); color: var(--on-accent); }
