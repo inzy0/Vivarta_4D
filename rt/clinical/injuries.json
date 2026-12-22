@@ -1,0 +1,664 @@
+{
+  "generated": "2026-12-22",
+  "version": 1,
+  "note": "Education and research only - not a diagnosis, not medical advice, and not a decision tool for any patient. Accuracy figures are quoted exactly as reported in the cited primary source (sensitivity, specificity and likelihood ratios, with 95% confidence intervals where the source gives them). They describe the studied populations, not any individual, and are not validated here. Clinical decision rules apply only within the population and criteria their study defined. Latest evidence and guidelines are fetched live from Europe PMC when you open an item; every figure there sits in a paper you can open.",
+  "sources": {
+    "bachmann2003": {
+      "title": "Accuracy of Ottawa ankle rules to exclude fractures of the ankle and mid-foot: systematic review",
+      "authors": "Bachmann LM, Kolb E, Koller MT, Steurer J, ter Riet G",
+      "journal": "BMJ",
+      "year": 2003,
+      "pmid": "12595378",
+      "pmc": "PMC140275",
+      "doi": "10.1136/bmj.326.7386.417",
+      "oa": true
+    },
+    "bachmann2004": {
+      "title": "The accuracy of the Ottawa knee rule to rule out knee fractures: a systematic review",
+      "authors": "Bachmann LM, Haberzeth S, Steurer J, ter Riet G",
+      "journal": "Annals of Internal Medicine",
+      "year": 2004,
+      "pmid": "14734335",
+      "doi": "10.7326/0003-4819-140-5-200403020-00013",
+      "oa": false
+    },
+    "stiell2001jama": {
+      "title": "The Canadian C-spine rule for radiography in alert and stable trauma patients",
+      "authors": "Stiell IG, Wells GA, Vandemheen KL, et al.",
+      "journal": "JAMA",
+      "year": 2001,
+      "pmid": "11597285",
+      "doi": "10.1001/jama.286.15.1841",
+      "oa": false
+    },
+    "hoffman2000": {
+      "title": "Validity of a set of clinical criteria to rule out injury to the cervical spine in patients with blunt trauma (NEXUS)",
+      "authors": "Hoffman JR, Mower WR, Wolfson AB, Todd KH, Zucker MI",
+      "journal": "New England Journal of Medicine",
+      "year": 2000,
+      "pmid": "10891516",
+      "doi": "10.1056/NEJM200007133430203",
+      "oa": false
+    },
+    "stiell2001lancet": {
+      "title": "The Canadian CT Head Rule for patients with minor head injury",
+      "authors": "Stiell IG, Wells GA, Vandemheen K, et al.",
+      "journal": "The Lancet",
+      "year": 2001,
+      "pmid": "11356436",
+      "doi": "10.1016/S0140-6736(00)04561-X",
+      "oa": false
+    },
+    "kuppermann2009": {
+      "title": "Identification of children at very low risk of clinically-important brain injuries after head trauma: a prospective cohort study (PECARN)",
+      "authors": "Kuppermann N, Holmes JF, Dayan PS, et al.; PECARN",
+      "journal": "The Lancet",
+      "year": 2009,
+      "pmid": "19758692",
+      "doi": "10.1016/S0140-6736(09)61558-0",
+      "oa": false
+    },
+    "sokal2022": {
+      "title": "The diagnostic accuracy of clinical tests for anterior cruciate ligament tears are comparable but the Lachman test has been previously overestimated: a systematic review and meta-analysis",
+      "authors": "Sokal PA, Norris R, Maddox TW, Oldershaw RA",
+      "journal": "Knee Surg Sports Traumatol Arthrosc",
+      "year": 2022,
+      "pmid": "35150292",
+      "pmc": "PMC9464183",
+      "doi": "10.1007/s00167-022-06898-4",
+      "oa": true
+    },
+    "hegedus2012": {
+      "title": "Which physical examination tests provide clinicians with the most value when examining the shoulder? Update of a systematic review with meta-analysis of individual tests",
+      "authors": "Hegedus EJ, Goode AP, Cook CE, et al.",
+      "journal": "British Journal of Sports Medicine",
+      "year": 2012,
+      "pmid": "22773322",
+      "doi": "10.1136/bjsports-2012-091066",
+      "oa": false
+    },
+    "patricios2023": {
+      "title": "Consensus statement on concussion in sport: the 6th International Conference on Concussion in Sport, Amsterdam, October 2022",
+      "authors": "Patricios JS, Schneider KJ, Dvorak J, et al.",
+      "journal": "British Journal of Sports Medicine",
+      "year": 2023,
+      "doi": "10.1136/bjsports-2023-106898",
+      "oa": true
+    }
+  },
+  "regions": [
+    {
+      "id": "head",
+      "name": "Head & concussion",
+      "pmcq": "(head injury OR concussion) AND (clinical decision rule OR guideline OR diagnostic accuracy)"
+    },
+    {
+      "id": "cervical-spine",
+      "name": "Neck & cervical spine",
+      "pmcq": "cervical spine injury AND (clinical decision rule OR diagnostic accuracy OR imaging)"
+    },
+    {
+      "id": "shoulder",
+      "name": "Shoulder",
+      "pmcq": "shoulder (rotator cuff OR impingement OR instability OR labral) AND (physical examination OR diagnostic accuracy OR guideline)"
+    },
+    {
+      "id": "elbow-wrist",
+      "name": "Elbow, wrist & hand",
+      "pmcq": "(elbow OR wrist OR scaphoid OR hand) injury AND (diagnostic accuracy OR clinical decision rule OR guideline)"
+    },
+    {
+      "id": "lumbar-spine",
+      "name": "Low back & lumbar spine",
+      "pmcq": "(low back pain OR lumbar radiculopathy OR sciatica) AND (physical examination OR red flags OR diagnostic accuracy OR guideline)"
+    },
+    {
+      "id": "hip-groin",
+      "name": "Hip & groin",
+      "pmcq": "(hip OR groin OR femoroacetabular) injury AND (physical examination OR diagnostic accuracy OR guideline)"
+    },
+    {
+      "id": "knee",
+      "name": "Knee",
+      "pmcq": "knee injury (anterior cruciate ligament OR meniscus OR collateral ligament) AND (diagnostic accuracy OR clinical decision rule OR guideline)"
+    },
+    {
+      "id": "ankle-foot",
+      "name": "Ankle & foot",
+      "pmcq": "(ankle OR foot) injury AND (clinical decision rule OR diagnostic accuracy OR guideline)"
+    },
+    {
+      "id": "muscle-tendon",
+      "name": "Muscle & tendon",
+      "pmcq": "(hamstring OR calf OR Achilles OR muscle strain OR tendinopathy) injury AND (diagnostic accuracy OR return to sport OR guideline)"
+    },
+    {
+      "id": "general",
+      "name": "General & whole-body",
+      "pmcq": "sports injury (prevention OR load management OR return to play OR surveillance) AND (consensus OR guideline)"
+    }
+  ],
+  "items": [
+    {
+      "id": "canadian-ct-head",
+      "kind": "rule",
+      "name": "Canadian CT Head Rule",
+      "aka": [
+        "CCHR"
+      ],
+      "region": "head",
+      "setting": [
+        "emergency",
+        "sports"
+      ],
+      "purpose": "Decide which adults with minor head injury (GCS 13-15) need a CT head, keeping sensitivity for serious injury near-total.",
+      "criteria": [
+        "High-risk (for neurological intervention): GCS <15 at 2 h, suspected open/depressed skull fracture, any sign of basal skull fracture, vomiting >=2 episodes, age >=65 years",
+        "Medium-risk (for clinically important brain injury): amnesia before impact >30 min, dangerous mechanism"
+      ],
+      "metrics": [
+        {
+          "label": "Sensitivity, high-risk factors, for need for neurological intervention",
+          "value": "100%",
+          "ci": "92-100",
+          "outcome": "neurosurgical intervention"
+        },
+        {
+          "label": "Sensitivity, medium-risk factors, for clinically important brain injury",
+          "value": "98.4%",
+          "ci": "96-99",
+          "outcome": "clinically important brain injury"
+        },
+        {
+          "label": "Specificity, medium-risk factors",
+          "value": "49.6%",
+          "outcome": "clinically important brain injury"
+        }
+      ],
+      "bottomLine": "Highly sensitive for injuries needing intervention; applies to GCS 13-15 minor head injury within the study's exclusions.",
+      "source": "stiell2001lancet",
+      "pmcq": "Canadian CT Head Rule AND (validation OR accuracy OR minor head injury)"
+    },
+    {
+      "id": "pecarn-head",
+      "kind": "rule",
+      "name": "PECARN Pediatric Head Injury rule",
+      "aka": [
+        "PECARN"
+      ],
+      "region": "head",
+      "setting": [
+        "emergency",
+        "paediatric",
+        "sports"
+      ],
+      "purpose": "Identify children (GCS 14-15) at very low risk of clinically important traumatic brain injury (ciTBI), for whom CT can be avoided.",
+      "criteria": [
+        "Age <2 y low-risk: normal mental status, no scalp haematoma except frontal, no/ <5 s loss of consciousness, non-severe mechanism, no palpable skull fracture, acting normally per parents",
+        "Age >=2 y low-risk: normal mental status, no loss of consciousness, no vomiting, non-severe mechanism, no signs of basilar skull fracture, no severe headache"
+      ],
+      "metrics": [
+        {
+          "label": "Sensitivity for ciTBI, age <2 y",
+          "value": "100%",
+          "ci": "86.3-100",
+          "outcome": "clinically important TBI"
+        },
+        {
+          "label": "Negative predictive value, age <2 y",
+          "value": "100.0%",
+          "ci": "99.7-100",
+          "outcome": "clinically important TBI"
+        },
+        {
+          "label": "Sensitivity for ciTBI, age >=2 y",
+          "value": "96.8%",
+          "ci": "89.0-99.6",
+          "outcome": "clinically important TBI"
+        },
+        {
+          "label": "Negative predictive value, age >=2 y",
+          "value": "99.95%",
+          "ci": "99.81-99.99",
+          "outcome": "clinically important TBI"
+        }
+      ],
+      "bottomLine": "Very high NPV in the validation cohort; neither age rule missed neurosurgery. Applies to children with GCS 14-15.",
+      "source": "kuppermann2009",
+      "pmcq": "PECARN head injury children AND (validation OR accuracy OR CT)"
+    },
+    {
+      "id": "concussion-amsterdam-2022",
+      "kind": "guideline",
+      "name": "Concussion in Sport - Amsterdam 2022 consensus",
+      "aka": [
+        "SCAT6",
+        "6th CISG"
+      ],
+      "region": "head",
+      "setting": [
+        "sports"
+      ],
+      "purpose": "International consensus on recognising, assessing and managing sport-related concussion, including graded return-to-sport and return-to-learn strategies.",
+      "criteria": [
+        "Sideline recognition and removal-from-play ('if in doubt, sit them out')",
+        "Graduated, symptom-limited return-to-sport and return-to-learn pathways"
+      ],
+      "metrics": [],
+      "bottomLine": "A consensus management guideline (not a diagnostic-accuracy study). Use alongside local protocols and clinician judgement.",
+      "source": "patricios2023",
+      "pmcq": "sport-related concussion AND (consensus OR return to sport OR management OR SCAT)"
+    },
+    {
+      "id": "canadian-c-spine",
+      "kind": "rule",
+      "name": "Canadian C-Spine Rule",
+      "aka": [
+        "CCR"
+      ],
+      "region": "cervical-spine",
+      "setting": [
+        "emergency",
+        "sports"
+      ],
+      "purpose": "Decide which alert (GCS 15), stable blunt-trauma patients need cervical-spine imaging.",
+      "criteria": [
+        "Any high-risk factor mandating imaging: age >=65, dangerous mechanism, or paraesthesia in extremities",
+        "Any low-risk factor allowing safe range-of-motion assessment (e.g. simple rear-end collision, sitting, ambulatory, delayed neck pain, no midline tenderness)",
+        "Able to actively rotate the neck 45 degrees left and right"
+      ],
+      "metrics": [
+        {
+          "label": "Sensitivity for clinically important C-spine injury (cross-validation)",
+          "value": "100%",
+          "ci": "98-100",
+          "outcome": "clinically important C-spine injury"
+        },
+        {
+          "label": "Specificity",
+          "value": "42.5%",
+          "ci": "40-44",
+          "outcome": "clinically important C-spine injury"
+        }
+      ],
+      "bottomLine": "Highly sensitive in derivation; applies to alert, stable patients (GCS 15) with the study's inclusion criteria.",
+      "source": "stiell2001jama",
+      "pmcq": "Canadian C-Spine Rule AND (validation OR accuracy OR imaging)"
+    },
+    {
+      "id": "nexus",
+      "kind": "rule",
+      "name": "NEXUS low-risk criteria",
+      "aka": [
+        "NEXUS",
+        "NLC"
+      ],
+      "region": "cervical-spine",
+      "setting": [
+        "emergency",
+        "sports"
+      ],
+      "purpose": "Identify blunt-trauma patients at very low probability of cervical-spine injury who may not need imaging.",
+      "criteria": [
+        "No posterior midline cervical tenderness",
+        "No focal neurological deficit",
+        "Normal alertness",
+        "No intoxication",
+        "No painful, distracting injury"
+      ],
+      "metrics": [
+        {
+          "label": "Sensitivity, any cervical-spine injury",
+          "value": "99.0%",
+          "ci": "98.0-99.6",
+          "outcome": "any cervical-spine injury"
+        },
+        {
+          "label": "Sensitivity, clinically significant injury",
+          "value": "99.6%",
+          "ci": "98.6-100",
+          "outcome": "clinically significant injury"
+        },
+        {
+          "label": "Specificity",
+          "value": "12.9%",
+          "outcome": "cervical-spine injury"
+        },
+        {
+          "label": "Negative predictive value",
+          "value": "99.8%",
+          "ci": "99.6-100",
+          "outcome": "cervical-spine injury"
+        }
+      ],
+      "bottomLine": "Very high sensitivity and NPV but low specificity; all five criteria must be met to be 'low risk'.",
+      "source": "hoffman2000",
+      "pmcq": "NEXUS low-risk criteria cervical spine AND (validation OR accuracy)"
+    },
+    {
+      "id": "neer-test",
+      "kind": "test",
+      "name": "Neer test",
+      "aka": [
+        "Neer impingement sign"
+      ],
+      "region": "shoulder",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for subacromial (rotator-cuff) impingement.",
+      "criteria": [
+        "Passive forced forward flexion of the internally-rotated arm; pain = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (subacromial impingement)",
+          "value": "72%",
+          "outcome": "subacromial impingement"
+        },
+        {
+          "label": "Pooled specificity",
+          "value": "60%",
+          "outcome": "subacromial impingement"
+        }
+      ],
+      "bottomLine": "Moderate accuracy alone; no single shoulder test is diagnostic - combine tests with history.",
+      "source": "hegedus2012",
+      "pmcq": "Neer test shoulder impingement diagnostic accuracy"
+    },
+    {
+      "id": "hawkins-kennedy",
+      "kind": "test",
+      "name": "Hawkins-Kennedy test",
+      "aka": [],
+      "region": "shoulder",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for subacromial (rotator-cuff) impingement.",
+      "criteria": [
+        "Shoulder and elbow flexed to 90 degrees, then forced internal rotation; pain = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (subacromial impingement)",
+          "value": "79%",
+          "outcome": "subacromial impingement"
+        },
+        {
+          "label": "Pooled specificity",
+          "value": "59%",
+          "outcome": "subacromial impingement"
+        }
+      ],
+      "bottomLine": "Reasonably sensitive but not specific; use with other tests and the clinical picture.",
+      "source": "hegedus2012",
+      "pmcq": "Hawkins-Kennedy test shoulder impingement diagnostic accuracy"
+    },
+    {
+      "id": "painful-arc",
+      "kind": "test",
+      "name": "Painful arc test",
+      "aka": [],
+      "region": "shoulder",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for subacromial pathology.",
+      "criteria": [
+        "Active abduction; pain between ~60 and 120 degrees = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (subacromial impingement)",
+          "value": "53%",
+          "outcome": "subacromial impingement"
+        },
+        {
+          "label": "Pooled specificity",
+          "value": "76%",
+          "outcome": "subacromial impingement"
+        }
+      ],
+      "bottomLine": "More specific than sensitive; a positive painful arc modestly raises suspicion.",
+      "source": "hegedus2012",
+      "pmcq": "painful arc test shoulder diagnostic accuracy"
+    },
+    {
+      "id": "lachman",
+      "kind": "test",
+      "name": "Lachman test",
+      "aka": [],
+      "region": "knee",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for anterior cruciate ligament (ACL) tear.",
+      "criteria": [
+        "Knee at ~20-30 degrees flexion; anterior tibial translation with a soft/absent endpoint = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (overall, bivariate)",
+          "value": "81%",
+          "ci": "73-87",
+          "outcome": "ACL tear"
+        },
+        {
+          "label": "Pooled specificity (overall, bivariate)",
+          "value": "85%",
+          "ci": "73-92",
+          "outcome": "ACL tear"
+        },
+        {
+          "label": "Sensitivity, complete tears",
+          "value": "68%",
+          "ci": "54-79",
+          "outcome": "complete ACL tear"
+        }
+      ],
+      "bottomLine": "Accuracy lower than historically reported, especially post-acute and for complete tears (per this bivariate meta-analysis).",
+      "source": "sokal2022",
+      "pmcq": "Lachman test anterior cruciate ligament diagnostic accuracy"
+    },
+    {
+      "id": "anterior-drawer-knee",
+      "kind": "test",
+      "name": "Anterior drawer test (knee)",
+      "aka": [],
+      "region": "knee",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for anterior cruciate ligament (ACL) tear.",
+      "criteria": [
+        "Knee at 90 degrees flexion; anterior tibial translation = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (overall, bivariate)",
+          "value": "83%",
+          "ci": "77-88",
+          "outcome": "ACL tear"
+        },
+        {
+          "label": "Pooled specificity (overall, bivariate)",
+          "value": "85%",
+          "ci": "64-95",
+          "outcome": "ACL tear"
+        }
+      ],
+      "bottomLine": "Comparable to the Lachman in this meta-analysis; interpret with the whole examination.",
+      "source": "sokal2022",
+      "pmcq": "anterior drawer test knee anterior cruciate ligament diagnostic accuracy"
+    },
+    {
+      "id": "pivot-shift",
+      "kind": "test",
+      "name": "Pivot shift test",
+      "aka": [],
+      "region": "knee",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for anterior cruciate ligament (ACL) tear / rotatory instability.",
+      "criteria": [
+        "Valgus + internal rotation through flexion reproduces the subluxation-reduction 'shift' = positive"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (overall, bivariate)",
+          "value": "55%",
+          "ci": "47-62",
+          "outcome": "ACL tear"
+        },
+        {
+          "label": "Pooled specificity (overall, bivariate)",
+          "value": "94%",
+          "ci": "88-97",
+          "outcome": "ACL tear"
+        }
+      ],
+      "bottomLine": "Low sensitivity but high specificity - the best test for ruling an ACL tear in when positive.",
+      "source": "sokal2022",
+      "pmcq": "pivot shift test anterior cruciate ligament diagnostic accuracy"
+    },
+    {
+      "id": "lever-sign",
+      "kind": "test",
+      "name": "Lever sign (Lelli test)",
+      "aka": [
+        "Lelli"
+      ],
+      "region": "knee",
+      "setting": [
+        "sports",
+        "clinic"
+      ],
+      "purpose": "Physical-examination test for anterior cruciate ligament (ACL) tear.",
+      "criteria": [
+        "Fist under the proximal calf; downward pressure on the distal thigh should lift the heel if the ACL is intact (heel stays down = positive)"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity (overall, bivariate)",
+          "value": "83%",
+          "ci": "68-92",
+          "outcome": "ACL tear"
+        },
+        {
+          "label": "Pooled specificity (overall, bivariate)",
+          "value": "91%",
+          "ci": "83-95",
+          "outcome": "ACL tear"
+        }
+      ],
+      "bottomLine": "Best test overall for ruling an ACL tear out in this meta-analysis; still confirm with imaging where it matters.",
+      "source": "sokal2022",
+      "pmcq": "lever sign Lelli test anterior cruciate ligament diagnostic accuracy"
+    },
+    {
+      "id": "ottawa-ankle",
+      "kind": "rule",
+      "name": "Ottawa Ankle Rules",
+      "aka": [
+        "OAR"
+      ],
+      "region": "ankle-foot",
+      "setting": [
+        "emergency",
+        "sports",
+        "primary-care"
+      ],
+      "purpose": "Decide which acute ankle/mid-foot injuries need an X-ray to exclude a fracture.",
+      "criteria": [
+        "Ankle X-ray if pain near the malleoli AND bone tenderness at the posterior edge/tip of the lateral or medial malleolus, OR inability to bear weight for 4 steps both immediately and in the ED",
+        "Foot X-ray if pain in the mid-foot AND bone tenderness at the base of the 5th metatarsal or the navicular, OR inability to bear weight for 4 steps"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled negative likelihood ratio, ankle",
+          "value": "0.08",
+          "ci": "0.03-0.18",
+          "outcome": "ankle fracture"
+        },
+        {
+          "label": "Pooled negative likelihood ratio, mid-foot",
+          "value": "0.08",
+          "ci": "0.03-0.20",
+          "outcome": "mid-foot fracture"
+        },
+        {
+          "label": "Pooled negative likelihood ratio, children",
+          "value": "0.07",
+          "ci": "0.03-0.18",
+          "outcome": "fracture (children)"
+        },
+        {
+          "label": "Sensitivity",
+          "value": "almost 100% (calibrated)",
+          "outcome": "fracture",
+          "note": "with modest specificity; reduces unnecessary radiographs by 30-40%"
+        }
+      ],
+      "bottomLine": "A negative result makes a fracture very unlikely; the rule is calibrated toward ~100% sensitivity.",
+      "source": "bachmann2003",
+      "pmcq": "Ottawa ankle rules AND (validation OR accuracy OR fracture)"
+    },
+    {
+      "id": "ottawa-knee",
+      "kind": "rule",
+      "name": "Ottawa Knee Rule",
+      "aka": [
+        "OKR"
+      ],
+      "region": "knee",
+      "setting": [
+        "emergency",
+        "sports",
+        "primary-care"
+      ],
+      "purpose": "Decide which acute knee injuries need an X-ray to exclude a fracture.",
+      "criteria": [
+        "Knee X-ray if any of: age >=55, isolated patellar tenderness, tenderness at the fibular head, unable to flex to 90 degrees, unable to bear weight for 4 steps both immediately and in the ED"
+      ],
+      "metrics": [
+        {
+          "label": "Pooled sensitivity",
+          "value": "98.5%",
+          "ci": "93.2-100",
+          "outcome": "knee fracture"
+        },
+        {
+          "label": "Pooled specificity",
+          "value": "48.6%",
+          "ci": "43.4-51.0",
+          "outcome": "knee fracture"
+        },
+        {
+          "label": "Pooled negative likelihood ratio",
+          "value": "0.05",
+          "ci": "0.02-0.23",
+          "outcome": "knee fracture"
+        }
+      ],
+      "bottomLine": "A negative result accurately excludes knee fracture after acute injury; calibrated toward 100% sensitivity.",
+      "source": "bachmann2004",
+      "pmcq": "Ottawa knee rule AND (validation OR accuracy OR fracture)"
+    }
+  ],
+  "counts": {
+    "items": 14,
+    "rules": 6,
+    "tests": 7,
+    "guidelines": 1,
+    "sources": 9,
+    "regions": 10
+  }
+}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meridian Anatomy Lab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='14' fill='none' stroke='%236fd3ff' stroke-width='4'/%3E%3Cpath d='M24 3v8M24 37v8M3 24h8M37 24h8' stroke='%236fd3ff' stroke-width='4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/meridian-4D/css/lab.css?v=21873e192d">
+<link rel="stylesheet" href="/meridian-4D/css/lab.css?v=60b90833d0">
 <link rel="stylesheet" href="/meridian-4D/css/training.css?v=82a25e4109">
 <link rel="stylesheet" href="/meridian-4D/css/theme.css?v=a18afcc8fd">
 <script>/* performance tier before first paint: "lite" on low-memory, few-core or small touch devices and on data saver; Theme > Performance overrides (mx-perf) */
@@ -54,6 +54,7 @@ var fixed=o==='lite'||o==='full',t=fixed?o:(low?'lite':'full'),r=document.docume
     <button role="tab" data-mode="molecular" aria-selected="false">Body systems</button>
     <button role="tab" data-mode="clinical" aria-selected="false">Clinical</button>
     <button role="tab" data-mode="tests" aria-selected="false">Tests &amp; labs</button>
+    <button role="tab" data-mode="injuries" aria-selected="false">Injuries</button>
     <button role="tab" data-mode="genome" aria-selected="false">DNA → Protein</button>
     <button role="tab" data-mode="life" aria-selected="false">Life: cell → body</button>
     <button role="tab" data-mode="imaging" aria-selected="false">Imaging</button>
@@ -411,6 +412,9 @@ var fixed=o==='lite'||o==='full',t=fixed?o:(low?'lite':'full'),r=document.docume
   </section>
 </main>
 
+<!-- ============================================================ INJURIES -->
+<main id="mode-injuries" class="mode" hidden><div id="injuries-body" class="injuries"></div></main>
+
 <!-- ============================================================ DNA -> PROTEIN -->
 <main id="mode-genome" class="mode" hidden><div id="gn-body"></div></main>
 
@@ -528,7 +532,7 @@ var fixed=o==='lite'||o==='full',t=fixed?o:(low?'lite':'full'),r=document.docume
   </section>
 </main>
 
-<script type="module" src="/meridian-4D/js/app.js?v=5d7a1d9533"></script>
+<script type="module" src="/meridian-4D/js/app.js?v=f5ec083cdf"></script>
 <noscript><p><a href="/meridian-4D/pages/">Topic lists (all sections)</a></p></noscript>
 <a href="/meridian-4D/pages/" style="position:absolute;left:-9999px">Topic lists</a>
 </body>

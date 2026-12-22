@@ -1946,3 +1946,52 @@ html[data-perf="lite"] .jl-hud, html[data-perf="lite"] .jl-glide { backdrop-filt
 .about .cr-sec summary { cursor: pointer; font-weight: 700; margin: 10px 0; }
 .about .cr-sec summary:hover { color: var(--accent); }
 .about #about-terms, .about #about-credits { scroll-margin-top: 140px; }
+
+/* ============================================================ INJURIES (js/injuries.js) */
+#mode-injuries .injuries { max-width: 1100px; margin: 0 auto; padding: 14px 16px 60px; }
+.inj-head { padding: 18px 20px; }
+.inj-head h2 { margin: 0 0 4px; font-size: 22px; background: linear-gradient(90deg, #6fd3ff, #b49bff 55%, #ff8fa3); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.inj-head .sub { margin: 0 0 10px; color: var(--muted); font-size: 13px; max-width: 72ch; }
+.inj-note { background: color-mix(in srgb, var(--accent) 7%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; margin: 0 0 12px; }
+.inj-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.inj-bar input { flex: 1; max-width: 520px; }
+.inj-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.inj-chips .ghost-btn { width: auto; }
+.inj-reg { border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 999px; padding: 3px 11px; font-size: 12px; cursor: pointer; }
+.inj-reg.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.inj-reg small { opacity: .6; }
+.inj-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
+.inj-card { padding: 15px 17px; display: flex; flex-direction: column; }
+.inj-card h3 { margin: 6px 0 4px; font-size: 16px; }
+.inj-aka { font-weight: 400; color: var(--muted); font-size: 12px; }
+.inj-top { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.inj-badge { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 5px; color: #06121f; background: var(--c, #6fd3ff); }
+.inj-reg-badge { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
+.inj-tag { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+.inj-purpose { font-size: 13px; margin: 2px 0 8px; }
+.inj-crit { margin: 0 0 9px; }
+.inj-crit summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.inj-crit ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; }
+.inj-crit li { margin: 3px 0; }
+.inj-metrics { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 2px 0 8px; }
+.inj-metrics th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); border-bottom: 1px solid var(--line); padding: 3px 6px; }
+.inj-metrics td { padding: 4px 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); vertical-align: top; }
+.inj-val { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.inj-mnote { color: var(--muted); }
+.inj-bottom { font-size: 12.5px; margin: 4px 0 8px; }
+.inj-src { margin: 4px 0 8px; line-height: 1.5; }
+.inj-src a { color: var(--accent); }
+.inj-ids { color: var(--muted); }
+.inj-oa { color: #64e6a8; font-weight: 700; }
+.inj-sub { color: var(--muted); }
+.inj-live { border-top: 1px solid var(--line); margin-top: auto; padding-top: 8px; }
+.inj-live > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.inj-livebar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.inj-livebar a.ghost-btn { text-decoration: none; }
+.inj-liveresults { font-size: 12.5px; }
+.inj-litlist { list-style: none; margin: 4px 0 6px; padding: 0; }
+.inj-litlist li { padding: 5px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.inj-litlist a { color: var(--text); }
+.inj-litlist a:hover { color: var(--accent); }
+.inj-lit-meta { color: var(--muted); display: block; margin-top: 2px; }
+#inj-regionlive .inj-live { border: 1px solid var(--line); border-radius: 12px; padding: 12px 15px; margin: 14px 0 0; background: color-mix(in srgb, var(--text) 2%, transparent); }

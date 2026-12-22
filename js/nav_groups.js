@@ -21,6 +21,7 @@ const GROUPS = [
   { key: 'clin', label: 'Clinical', modes: [
     ['clinical', 'Conditions, quoted from open sources'],
     ['tests', 'Tests, labs and normal ranges'],
+    ['injuries', 'Injury decision rules, special tests, guidelines and live evidence'],
     ['imaging', 'Scans, microscopy and AI segmentation'],
     ['academy', 'Learn to read X-ray, CT and MRI'],
     ['emergency', 'Emergency recognition and first steps'],

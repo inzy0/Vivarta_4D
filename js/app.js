@@ -30,6 +30,7 @@ function setMode(mode, push = false) {
   if (mode === 'molecular') import('./molecular.js').then((m) => m.startMolecular()).catch((e) => { document.querySelector('#mol-status').textContent = `Body systems failed to load: ${e.message}`; console.error(e); });
   if (mode === 'clinical') import('./clinical.js').then((m) => m.startClinical()).catch((e) => console.error(e));
   if (mode === 'tests') import('./tests.js').then((m) => m.startTests()).catch((e) => console.error(e));
+  if (mode === 'injuries') import('./injuries.js').then((m) => m.startInjuries()).catch((e) => console.error(e));
   if (mode === 'genome') import('./genome.js').then((m) => m.startGenome()).catch((e) => console.error(e));
   if (mode === 'train') import('./training.js').then((m) => m.startTraining()).catch((e) => { const el = document.querySelector('#tr-main'); if (el) el.innerHTML = `<p class="muted">Training System failed to load: ${e.message}</p>`; console.error(e); });
   if (mode === 'tissue') import('./tissue.js').then((m) => m.startTissue()).catch((e) => { const el = document.querySelector('#tis-status'); if (el) el.textContent = `Tissue Lab failed to load: ${e.message}`; console.error(e); });
@@ -77,7 +78,7 @@ import('./cards.js').then((m) => m.initCards()).catch((e) => console.error('card
 import('./pagenav.js').then((m) => m.initPageNav()).catch((e) => console.error('pagenav', e));
 import('./nav_groups.js').then((m) => m.initNavGroups()).catch((e) => console.error('nav', e));
 import('./gesture.js').then((m) => m.initGestures()).catch((e) => console.error('gesture', e));
-const MODES = ['home', 'mirror', 'lab', 'diag', 'atlas', 'tissue', 'brain', 'molecular', 'clinical', 'tests', 'genome', 'imaging', 'academy', 'train', 'nutrition', 'emergency', 'space', 'life', 'ext', 'about'];
+const MODES = ['home', 'mirror', 'lab', 'diag', 'atlas', 'tissue', 'brain', 'molecular', 'clinical', 'tests', 'injuries', 'genome', 'imaging', 'academy', 'train', 'nutrition', 'emergency', 'space', 'life', 'ext', 'about'];
 let saved = 'mirror';
 try { saved = localStorage.getItem('anatomy-lab-mode') || 'mirror'; } catch { /* ignore */ }
 const fromHash = () => MODES.find((m) => m === location.hash.slice(1).split('/')[0]);
