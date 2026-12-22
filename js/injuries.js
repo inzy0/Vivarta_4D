@@ -15,7 +15,7 @@ const KIND_COL = { rule: '#6fd3ff', test: '#64e6a8', guideline: '#ffc067' };
 let D = null, started = false;
 let fKind = 'all', fRegion = 'all', fQ = '';
 
-export async function startInjuries() {
+export async function startInjuries(openId) {
   if (!started) {
     started = true;
     const body = $('#injuries-body');
@@ -28,6 +28,24 @@ export async function startInjuries() {
     }
     buildUI();
   }
+  if (openId) focusItem(openId);
+}
+
+// Deep-link target (#injuries/<id> or site search): clear filters so the card is visible, then scroll to and flash it.
+function focusItem(id) {
+  if (!D || !D.items.some((i) => i.id === id)) return;
+  fKind = 'all'; fRegion = 'all'; fQ = '';
+  const qEl = $('#inj-q'); if (qEl) qEl.value = '';
+  $('#inj-kinds')?.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === 'all'));
+  $('#inj-regions')?.querySelectorAll('[data-r]').forEach((b) => b.classList.toggle('on', b.dataset.r === 'all'));
+  list();
+  requestAnimationFrame(() => {
+    const el = document.querySelector(`.inj-card[data-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('inj-flash');
+    setTimeout(() => el.classList.remove('inj-flash'), 2200);
+  });
 }
 
 function buildUI() {
@@ -114,6 +132,7 @@ function card(it) {
   const region = (D.regions.find((r) => r.id === it.region) || {}).name || it.region;
   const el = document.createElement('article');
   el.className = 'inj-card card';
+  el.dataset.id = it.id;
   el.innerHTML = `
     <div class="inj-top">
       <span class="inj-badge" style="--c:${KIND_COL[it.kind]}">${KIND[it.kind]}</span>

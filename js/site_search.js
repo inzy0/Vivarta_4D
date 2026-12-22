@@ -126,6 +126,7 @@ async function go(h) {
   const [type, ...rest] = h.go.split(':'); const arg = rest.join(':');
   if (h.go.startsWith('#')) { location.hash = h.go; return; }
   if (type === 'tests') { location.hash = '#tests'; (await import('./tests.js')).startTests(arg); return; }
+  if (type === 'injuries') { location.hash = '#injuries/' + encodeURIComponent(arg); return; }
   if (type === 'clinical') { location.hash = '#clinical'; (await import('./clinical.js')).startClinical(arg); return; }
   if (type === 'atlas') { location.hash = '#atlas'; const a = await wait(() => window.__atlas?.select && window.__atlas); a?.select(arg); return; }
   if (type === 'bf') {

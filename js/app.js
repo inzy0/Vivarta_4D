@@ -30,7 +30,7 @@ function setMode(mode, push = false) {
   if (mode === 'molecular') import('./molecular.js').then((m) => m.startMolecular()).catch((e) => { document.querySelector('#mol-status').textContent = `Body systems failed to load: ${e.message}`; console.error(e); });
   if (mode === 'clinical') import('./clinical.js').then((m) => m.startClinical()).catch((e) => console.error(e));
   if (mode === 'tests') import('./tests.js').then((m) => m.startTests()).catch((e) => console.error(e));
-  if (mode === 'injuries') import('./injuries.js').then((m) => m.startInjuries()).catch((e) => console.error(e));
+  if (mode === 'injuries') { const iid = decodeURIComponent((location.hash.split('/')[1] || '')); import('./injuries.js').then((m) => m.startInjuries(iid)).catch((e) => console.error(e)); }
   if (mode === 'genome') import('./genome.js').then((m) => m.startGenome()).catch((e) => console.error(e));
   if (mode === 'train') import('./training.js').then((m) => m.startTraining()).catch((e) => { const el = document.querySelector('#tr-main'); if (el) el.innerHTML = `<p class="muted">Training System failed to load: ${e.message}</p>`; console.error(e); });
   if (mode === 'tissue') import('./tissue.js').then((m) => m.startTissue()).catch((e) => { const el = document.querySelector('#tis-status'); if (el) el.textContent = `Tissue Lab failed to load: ${e.message}`; console.error(e); });

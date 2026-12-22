@@ -1995,3 +1995,7 @@ html[data-perf="lite"] .jl-hud, html[data-perf="lite"] .jl-glide { backdrop-filt
 .inj-litlist a:hover { color: var(--accent); }
 .inj-lit-meta { color: var(--muted); display: block; margin-top: 2px; }
 #inj-regionlive .inj-live { border: 1px solid var(--line); border-radius: 12px; padding: 12px 15px; margin: 14px 0 0; background: color-mix(in srgb, var(--text) 2%, transparent); }
+
+/* Injuries: deep-link flash when opened from search / #injuries/<id> */
+@keyframes inj-flash-kf { 0% { box-shadow: 0 0 0 2px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.inj-card.inj-flash { animation: inj-flash-kf 2.2s ease-out; border-color: var(--accent); }
