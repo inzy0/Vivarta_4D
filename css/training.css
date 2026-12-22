@@ -423,3 +423,16 @@ table.tt td.bad { color: #ff9b9b; font-weight: 600; }
 :root[data-tone="light"] .rtp-trend polyline.s { stroke: color-mix(in srgb, var(--c) 40%, var(--text)); }
 :root[data-tone="light"] .rtp-trend :is(circle.s, text.s) { fill: color-mix(in srgb, var(--c) 40%, var(--text)); }
 :root[data-tone="light"] .rtp-gantt rect.gb { stroke: color-mix(in srgb, var(--c) 40%, var(--text)); stroke-width: 1.5; }
+
+/* Diagnosis & evidence (Injuries reference links, Program + Conditions views) */
+.rtp-inj { border-left: 3px solid var(--accent); }
+.rtp-injgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.rtp-injcard { display: grid; gap: 6px; align-content: start; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); border-top: 3px solid var(--c, var(--accent)); background: color-mix(in srgb, var(--text) 3%, transparent); color: var(--text); text-decoration: none; }
+.rtp-injcard:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.rtp-injtop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.rtp-injtop b { font-size: 13.5px; }
+.rtp-injtop .pill { font-style: normal; background: color-mix(in srgb, var(--c, var(--accent)) 22%, transparent); border-color: color-mix(in srgb, var(--c, var(--accent)) 40%, transparent); white-space: nowrap; }
+.rtp-injfig { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.rtp-injfig b { color: var(--text); }
+.rtp-injcard small { color: var(--muted); }
+:root[data-tone="light"] .rtp-injtop .pill { color: color-mix(in srgb, var(--c, var(--accent)) 50%, var(--text)); }

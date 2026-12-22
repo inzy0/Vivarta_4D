@@ -388,7 +388,8 @@ function cgBack(e, memo) {           // composited background colours behind e (
           let next = up;
           if (c && c[3] > 0) next = over(next, c);
           if (!body && /gradient/.test(cs.backgroundImage) && !/border-box/.test(cs.backgroundImage)) {
-            const stops = (cs.backgroundImage.match(/(rgba?\([^)]*\)|color\([^)]*\))/g) || []).map(cgRGB).filter(Boolean);
+            let stops = (cs.backgroundImage.match(/(rgba?\([^)]*\)|color\([^)]*\))/g) || []).map(cgRGB).filter(Boolean);
+            if (stops.some((st) => st[3] >= 0.9)) stops = stops.filter((st) => st[3] >= 0.9);   // a solid fill is there: see-through shine/sheen stops sit on top of it, not on the page
             if (stops.length) next = stops.flatMap((st) => over(next, st));
           }
           res = next.length > 6 ? next.slice(0, 6) : next;

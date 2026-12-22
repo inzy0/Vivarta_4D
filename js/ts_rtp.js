@@ -24,7 +24,7 @@ const CONCUSSION = { doi: 'https://doi.org/10.1136/bjsports-2023-106898', t: 'Co
 const SGROUP = { Basketball: 'Basketball', Volleyball: 'Volleyball or netball', Netball: 'Volleyball or netball', Handball: 'Handball or football', 'Football (soccer)': 'Handball or football', 'Field Hockey': 'Handball or football', 'Rugby (union/league)': 'Handball or football', 'American Football': 'Handball or football', Kabaddi: 'Handball or football' };
 const EXTRA_SPORTS = ['Netball', 'Handball'];   // in the playbook's sport list, not in the workbook
 
-let PB = null, R = null, A = null, WB = new Map();
+let PB = null, R = null, A = null, WB = new Map(), INJ = null;
 const $ = (s, r = document) => r.querySelector(s);
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -137,6 +137,66 @@ async function protocol(n) {
   if (!n) return null;
   if (n.startsWith('WB·')) return workbookProtocol(n.slice(3));
   return PB.byName[n] ? playbookProtocol(n) : null;
+}
+
+// ------------------------------------------------------------------ Injuries reference (Anatomy Lab #injuries)
+// Links each return-to-performance condition to the cited diagnostic decision rules / special tests for that
+// injury. Data is the single source of truth: /rt/clinical/injuries.json (tools/injuries_build.py) - every figure
+// is quoted exactly as its source reports it, nothing duplicated or re-typed here. The static export rewrites the
+// '/meridian-4D/rt/' path to '/<base>/rt/', so this works on the local server and the public site alike.
+async function loadInjuries() {
+  if (INJ !== null) return INJ;
+  try { INJ = await (await fetch('/meridian-4D/rt/clinical/injuries.json')).json(); }
+  catch (e) { console.warn('injuries.json', e); INJ = { items: [], sources: {}, regions: [] }; }
+  return INJ;
+}
+// condition name -> injury item ids (diagnosis tests/rules that apply to that injury). No match -> no block.
+const INJ_MATCH = [
+  [/ACL|anterior cruciate/i, ['lachman', 'anterior-drawer-knee', 'pivot-shift', 'lever-sign']],
+  [/meniscus|meniscal/i, ['mcmurray', 'joint-line-tenderness', 'thessaly']],
+  [/concussion|head injur/i, ['concussion-amsterdam-2022', 'canadian-ct-head', 'pecarn-head']],
+  [/cervical|(^|[^a-z])neck([^a-z]|$)/i, ['canadian-c-spine', 'nexus', 'spurling']],
+  [/radiculopath|sciatica|disc herniation|low back|lumbar/i, ['straight-leg-raise', 'crossed-slr']],
+  [/shoulder|rotator cuff|impingement|subacromial|\bcuff\b/i, ['neer-test', 'hawkins-kennedy', 'painful-arc']],
+  [/hip|femoroacetabular|\bFAI\b|labral|groin/i, ['fadir']],
+  [/ankle|syndesmosis|lateral ligament/i, ['ottawa-ankle']],
+  [/patell\w*\s*fractur|tibial plateau|knee\w*\s*fractur|fractur\w*\s*knee/i, ['ottawa-knee', 'pittsburgh-knee']],
+];
+function injIdsFor(name) {
+  const ids = [];
+  INJ_MATCH.forEach(([rx, xs]) => { if (rx.test(name || '')) xs.forEach((x) => { if (!ids.includes(x)) ids.push(x); }); });
+  return ids;
+}
+const INJ_KINDL = { rule: 'Decision rule', test: 'Special test', guideline: 'Guideline' };
+const injCol = (k) => (k === 'rule' ? '#6fd3ff' : k === 'test' ? '#64e6a8' : '#ffc067');
+function injCite(s) {
+  if (!s) return '';
+  const au = (s.authors || '').split(',')[0].trim();
+  return `${au}${/,/.test(s.authors || '') ? ' et al.' : ''}, ${esc(s.journal || '')} ${s.year || ''}`.replace(/,\s*$/, '').trim();
+}
+function injFigures(it) {
+  if (it.metrics && it.metrics.length) return it.metrics.slice(0, 2).map((m) => `${esc(m.label)}: <b>${esc(m.value)}</b>${m.ci ? ` <span class="mini">(95% CI ${esc(m.ci)})</span>` : ''}`).join('<br>');
+  return esc(it.bottomLine || '');
+}
+function injCard(it) {
+  const s = (INJ.sources || {})[it.source];
+  return `<a class="rtp-injcard" href="#injuries/${esc(it.id)}" style="--c:${injCol(it.kind)}"><span class="rtp-injtop"><b>${esc(it.name)}</b><em class="pill">${esc(INJ_KINDL[it.kind] || it.kind)}</em></span><span class="rtp-injfig">${injFigures(it)}</span><small class="mini">${injCite(s)}${s && s.oa ? ' · open access' : ''} · tap for the full citation &amp; live evidence</small></a>`;
+}
+function injBlock(name) {   // per-condition evidence panel for the Program view
+  if (!INJ || !INJ.items || !INJ.items.length) return '';
+  const items = injIdsFor(name).map((id) => INJ.items.find((i) => i.id === id)).filter(Boolean);
+  if (!items.length) return '';
+  return `<section class="card rtp-inj"><div class="card-h"><h2>Diagnosis &amp; evidence for this condition</h2><a class="ghost-btn" href="#injuries/${esc(items[0].id)}">Open in Injuries reference →</a></div>
+    <p class="muted">Validated clinical decision rules and special tests for this injury, each figure quoted exactly as its cited primary source reports it (sensitivity, specificity and likelihood ratios with the source's 95% CIs). From the Anatomy Lab <b>Injuries</b> reference. Education and research only — a diagnostic test is not a return-to-play criterion; the phases below are the return-to-performance criteria.</p>
+    <div class="rtp-injgrid">${items.map(injCard).join('')}</div></section>`;
+}
+function injLibrarySection() {   // whole reference, grouped by region, for the Conditions & evidence view
+  if (!INJ || !INJ.items || !INJ.items.length) return '';
+  const rname = Object.fromEntries((INJ.regions || []).map((r) => [r.id, r.name]));
+  const by = {}; INJ.items.forEach((it) => { (by[it.region] ||= []).push(it); });
+  return `<section class="card"><div class="card-h"><h2>Injury diagnosis evidence (${INJ.items.length})</h2><a class="ghost-btn" href="#injuries">Open Injuries tab →</a></div>
+    <p class="muted">Clinical decision rules and special tests with validated diagnostic accuracy — quoted exactly from the cited source, with 95% CIs and PMID/DOI, plus live Europe PMC updates on each item. This is diagnosis evidence that sits alongside the return-to-performance criteria; it is not itself a return-to-play rule.</p>
+    ${Object.entries(by).map(([rid, xs]) => `<h3>${esc(rname[rid] || rid)}</h3><div class="rtp-injgrid">${xs.map(injCard).join('')}</div>`).join('')}</section>`;
 }
 
 // ------------------------------------------------------------------ status helpers
@@ -279,6 +339,7 @@ function phaseCard(P, i, open, pr) {
   </details>`;
 }
 async function planView(body, P) {
+  await loadInjuries();
   const C = cfg(P.n), pr = progress(P), open = +(sessionStorage.getItem('rtp-open') ?? Math.min(pr.cur, 4));
   const sports = [...new Set(rows('Sport_Drills').map((r) => r.Sport))].concat(EXTRA_SPORTS);
   const dem = rows('Sports_Demands').find((r) => r.Sport === C.sport);
@@ -303,6 +364,7 @@ async function planView(body, P) {
     ${dem ? `<details class="rtp-sport"><summary><b>${esc(C.sport)} demands</b> <span class="mini">(workbook Sports_Demands)</span></summary><dl class="rtp-dl">${['Type', 'Energy Systems (approx.)', 'Key Movements', 'Key Physical Qualities', 'Common Injuries', 'Elite KPI / Test Targets', 'Prehab Priorities', 'Season Structure'].map((k) => `<dt>${esc(k)}</dt><dd>${esc(dem[k] || '—')}</dd>`).join('')}</dl></details>` : ''}
     ${P.links.length ? `<p class="mini">Workbook pathway for this condition: ${P.links.map((l) => `<a href="#" data-openwb="${esc(l)}">${esc(l)}</a>`).join(' · ')} · <a href="${href('pathway')}">Pathway 4D</a></p>` : ''}
   </section>
+  ${injBlock(P.name)}
   ${P.phases.map((_, i) => phaseCard(P, i, i === open, pr)).join('')}
   ${P.sixCD && P.sixCD.length ? `<section class="card"><div class="card-h"><h2>After return: maintenance (workbook ${P.sixCD.map((x) => esc(x.code)).join(', ')})</h2></div>${P.sixCD.map((x) => `<p><b>${esc(x.code)} ${esc(x.name)}:</b> ${x.rows.map((r) => `${esc(r.Component)}: ${esc(r['PRIMARY exercise'])}`).join(' · ')}</p>`).join('')}</section>` : ''}
   ${P.prog || P.caution ? `<section class="card">${P.prog ? `<p><b>Progression and options:</b> ${esc(P.prog)}</p>` : ''}${P.caution ? `<p><b>Stop or reassess:</b> ${esc(P.caution)}</p>` : ''}</section>` : ''}`;
@@ -498,7 +560,8 @@ function reportView(body, P) {
 }
 
 // ------------------------------------------------------------------ LIBRARY (all conditions, sources)
-function library(body) {
+async function library(body) {
+  await loadInjuries();
   const wb = wbConditions(), linked = new Set(Object.values(PB.link).flat()), reg = {};
   PB.conditions.forEach((c) => { (reg[c.region] ||= []).push({ n: c.name, s: 'Playbook', r: c.range, l: PB.link[c.name] || [] }); });
   wb.filter((c) => !linked.has(c.name)).forEach((c) => { (reg['Workbook · ' + c.region] ||= []).push({ n: 'WB·' + c.name, s: 'Workbook', r: `${c.tissue}${c.total ? ` · ${c.total} days to 6D` : ''}`, l: [] }); });
@@ -506,6 +569,7 @@ function library(body) {
     <p class="muted">${PB.conditions.length} playbook protocols (${Object.keys(PB.link).length} of them also open their workbook pathway) and ${wb.filter((c) => !linked.has(c.name)).length} workbook-only pathways, ${wb.length} workbook pathways in all. Open one to start a case for the current athlete.</p>
     ${Object.entries(reg).map(([g, xs]) => `<h3>${esc(g)}</h3><div class="rtp-grid">${xs.map((x) => `<button class="rtp-cbtn" data-c="${esc(x.n)}"><b>${esc(x.n.replace('WB·', ''))}</b><span>${esc(x.r)}</span><em class="pill ${x.s === 'Playbook' ? 'acc' : ''}">${x.s}${x.l.length ? ' + workbook' : ''}</em></button>`).join('')}</div>`).join('')}
     <p class="rtp-warn"><b>Sport-related concussion</b> is a workbook pathway here. Its return-to-sport steps must follow the current consensus under medical supervision: <a href="${CONCUSSION.doi}" target="_blank" rel="noopener">${esc(CONCUSSION.t)}</a>.</p></section>
+  ${injLibrarySection()}
   <section class="card"><div class="card-h"><h2>Reading and evidence map (playbook)</h2></div><p class="muted">${esc(PB.static.intro)}</p><div class="tbl-wrap"><table class="tt"><thead><tr><th>Source</th><th>Checked</th><th>Used for</th></tr></thead><tbody>
     ${PB.static.evidence.map((r) => `<tr><td>${r.sources.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join('<br>')}</td><td>${esc(r.checked)}</td><td>${esc(r.used)}</td></tr>`).join('')}</tbody></table></div>
     <p class="mini">Tags in square brackets on each criterion name its source as recorded in the playbook. Items without a tag, and the numbers in them, are the playbook's clinical working drafts. Workbook items are tagged with their gate or sub-phase code.</p></section>
