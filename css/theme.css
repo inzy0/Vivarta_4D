@@ -94,7 +94,7 @@
   --bg: #f2e9e1; --bg2: #fffaf3; --text: #464261; --muted: #797593;
   --accent: #907aa9; --accent2: #d7827e; --accent3: #286983; --hot: #ea9d34; --ok: #56949f; --warn: #b4637a; --on-accent: #fffaf3; }
 :root[data-theme="gruvlight"] {    /* Gruvbox light - github.com/morhetz/gruvbox, MIT */
-  --bg: #fbf1c7; --bg2: #f9f5d7; --text: #3c3836; --muted: #7c6f64;
+  --bg: #fbf1c7; --bg2: #f9f5d7; --text: #3c3836; --muted: #665c54;   /* Gruvbox fg3: fg4 #7c6f64 fell to ~2.6:1 over the burnt-orange card glow */
   --accent: #076678; --accent2: #af3a03; --accent3: #8f3f71; --hot: #b57614; --ok: #79740e; --warn: #9d0006; --on-accent: #fbf1c7; }
 :root[data-theme="ghlight"] {      /* GitHub Light (Primer primitives) - github.com/primer/primitives, MIT */
   --bg: #f6f8fa; --bg2: #ffffff; --text: #1f2328; --muted: #59636e;
