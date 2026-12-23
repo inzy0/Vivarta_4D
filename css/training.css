@@ -436,3 +436,56 @@ table.tt td.bad { color: #ff9b9b; font-weight: 600; }
 .rtp-injfig b { color: var(--text); }
 .rtp-injcard small { color: var(--muted); }
 :root[data-tone="light"] .rtp-injtop .pill { color: color-mix(in srgb, var(--c, var(--accent)) 50%, var(--text)); }
+/* RTP dossier + evidence score (ts_rtp.js dossierView / evidenceTable) */
+.rtp-score { display: inline-grid; place-items: center; min-width: 34px; padding: 1px 7px; border-radius: 999px; font: 700 12px/1.5 inherit; font-style: normal; color: var(--c); border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); vertical-align: middle; }
+.rtp-cbtn .rtp-score { justify-self: end; grid-row: 1; grid-column: 1; }
+.rtp-cbtn:has(.rtp-score) > b { grid-row: 1; grid-column: 1; padding-right: 44px; }
+.rtp-ev { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; }
+.rtp-ev-dial { position: relative; width: 140px; height: 140px; display: grid; place-items: center; }
+.rtp-ev-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rtp-ev-dial .arc { stroke: var(--c); }
+.rtp-ev-dial b { font-size: 32px; line-height: 1; margin-top: -10px; color: var(--c); }
+.rtp-ev-dial span { position: absolute; bottom: 38px; font-size: 11px; color: var(--muted); }
+.rtp-ev-parts { display: grid; gap: 8px; }
+.rtp-ev-part { display: grid; grid-template-columns: minmax(150px, 1.3fr) 2fr 62px; gap: 10px; align-items: center; font-size: 13px; }
+.rtp-ev-part i { height: 9px; border-radius: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.rtp-ev-part s { display: block; height: 100%; background: var(--c); border-radius: 6px; }
+.rtp-ev-part b { text-align: right; } .rtp-ev-part small { color: var(--muted); font-weight: 400; }
+.rtp-ev-part em { display: block; font-style: normal; }
+.rtp-ev-how { margin-top: 10px; } .rtp-ev-how code { white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+.rtp-toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rtp-toc a { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 12.5px; }
+.rtp-toc a:hover { border-color: var(--accent); }
+.rtp-dsec, #ds-dx, .rtp-dph { scroll-margin-top: 70px; }
+.rtp-cites { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
+.rtp-cite { display: grid; gap: 3px; }
+.rtp-cite .t { color: var(--text); font-weight: 600; text-decoration: none; } .rtp-cite .t:hover { color: var(--accent); text-decoration: underline; }
+.rtp-cite-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; }
+.rtp-cite-tags a { color: var(--accent); }
+.rtp-quote { margin: 4px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 0 8px 8px 0; font-size: 13px; }
+.rtp-quote cite { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); font-style: normal; }
+.rtp-risk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.rtp-risk > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.rtp-risk h4 { margin: 0 0 6px; } .rtp-risk ul, .rtp-risk ol { padding-left: 18px; margin: 4px 0; } .rtp-risk li { margin: 3px 0; }
+.rtp-rec-q { padding: 6px 9px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); font-size: 13px; }
+.rtp-dph { border-left: 4px solid var(--c); }
+.rtp-dph h3 { margin: 0; color: var(--c); }
+.rtp-dl2 { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; }
+.rtp-dl2 li { font-size: 13px; } .rtp-dl2 li.struck { opacity: .6; text-decoration: line-through; }
+.rtp-dl2 .st { display: inline-block; min-width: 16px; font-style: normal; color: var(--muted); } .rtp-dl2 .st.ok { color: var(--ok); } .rtp-dl2 .st.s { font-size: 10px; }
+.rtp-stack { display: flex; width: 120px; height: 9px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.rtp-stack i { display: block; height: 100%; background: var(--c); }
+.rtp-legend { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; } .rtp-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 3px; }
+.rtp-evt td { vertical-align: middle; } .rtp-evt td a { color: var(--text); }
+:root[data-tone="light"] .rtp-dph h3 { color: color-mix(in srgb, var(--c) 40%, var(--text)); }
+:root[data-tone="light"] .rtp-ev-dial b { color: color-mix(in srgb, var(--c) 15%, var(--text)); }
+:root[data-tone="light"] .rtp-cite-tags .pill.ok { color: color-mix(in srgb, var(--ok) 35%, var(--text)); border-color: color-mix(in srgb, var(--ok) 50%, var(--text)); }
+:root[data-tone="light"] .rtp-score { color: color-mix(in srgb, var(--c) 28%, var(--text)); background: color-mix(in srgb, var(--c) 10%, var(--panel, #fff)); }
+:root[data-tone="light"] .rtp-score { border-color: color-mix(in srgb, var(--c) 55%, var(--text)); }
+@media (max-width: 760px) {
+  .rtp-ev { grid-template-columns: 1fr; justify-items: center; } .rtp-ev-parts { width: 100%; }
+  .rtp-ev-part { grid-template-columns: 1fr 52px; } .rtp-ev-part i { grid-column: 1 / -1; grid-row: 2; }
+  .rtp-risk { grid-template-columns: 1fr; }
+  .rtp-toc { flex-wrap: nowrap; overflow-x: auto; } .rtp-toc a { white-space: nowrap; min-height: 36px; display: inline-flex; align-items: center; }
+  .rtp-cite-tags a { padding: 4px 2px; }
+}

@@ -13,7 +13,7 @@
 import { esc, href, header, T, api } from './training.js';
 
 const KEY = 'ts-rtp';
-const VIEWS = [['plan', 'Program'], ['tests', 'Test lab'], ['load', 'Load & minutes'], ['weeks', 'Week plan'], ['decision', 'Decision & sign-off'], ['report', 'Report & backup'], ['library', 'Conditions & evidence']];
+const VIEWS = [['plan', 'Program'], ['dossier', 'Dossier'], ['tests', 'Test lab'], ['load', 'Load & minutes'], ['weeks', 'Week plan'], ['decision', 'Decision & sign-off'], ['report', 'Report & backup'], ['library', 'Conditions & evidence']];
 const BF = ['Test', 'Range', 'Strength', 'Control', 'Conditioning', 'Court'];
 const GROUPS = [['1', '1A', '1B', '1C'], ['2A', '2B', '2C'], ['3A', '3B', '3C'], ['4A', '4B', '4C', '5A', '5B'], ['5C', '5D', '5E', '6A', '6B']];
 const SUBORDER = GROUPS.flat().concat(['6C', '6D']);
@@ -24,7 +24,7 @@ const CONCUSSION = { doi: 'https://doi.org/10.1136/bjsports-2023-106898', t: 'Co
 const SGROUP = { Basketball: 'Basketball', Volleyball: 'Volleyball or netball', Netball: 'Volleyball or netball', Handball: 'Handball or football', 'Football (soccer)': 'Handball or football', 'Field Hockey': 'Handball or football', 'Rugby (union/league)': 'Handball or football', 'American Football': 'Handball or football', Kabaddi: 'Handball or football' };
 const EXTRA_SPORTS = ['Netball', 'Handball'];   // in the playbook's sport list, not in the workbook
 
-let PB = null, R = null, A = null, WB = new Map(), INJ = null;
+let PB = null, R = null, A = null, WB = new Map(), INJ = null, EV = null;
 const $ = (s, r = document) => r.querySelector(s);
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -55,6 +55,18 @@ async function loadPB() {
   PB.desc = PB.DESC.map(([r, x]) => [new RegExp(r.re, r.flags), x]);
   return PB;
 }
+// evidence.json (tools/rtp_evidence_build.py): per condition PubMed counts, the newest guidelines / consensus statements
+// and systematic reviews with citation + licence, verbatim abstract conclusions only from openly licensed papers, and
+// an availability score. Fetched once per page load, never per view.
+async function loadEvidence() {
+  if (EV) return EV;
+  try { EV = await (await fetch(new URL('../data/rtp/evidence.json', import.meta.url))).json(); }
+  catch (e) { console.warn('evidence.json', e); EV = { conditions: {}, score_rule: null }; }
+  return EV;
+}
+const evOf = (n) => (EV && EV.conditions ? EV.conditions[String(n || '').replace(/^WB·/, '')] : null) || null;
+const bandCol = (s) => (s >= 75 ? '#64e6a8' : s >= 50 ? '#6fd3ff' : s >= 25 ? '#ffc067' : '#ff8fa3');
+const scoreBadge = (n) => { const e = evOf(n); return e ? `<em class="rtp-score" style="--c:${bandCol(e.score)}" title="Evidence base ${e.score}/100 (${esc(e.band)}): availability of guidance, reviews and trials, not a quality grade">${e.score}</em>` : ''; };
 const rows = (name) => T(name) || [];
 function wbConditions() { return rows('Conditions_Meta').map((r) => ({ name: r.Condition, region: r.Region, tissue: r.Tissue, total: +r['Total days 1 → 6D'] || null, healing: r['Healing factor'] })); }
 async function wbRows(name) {
@@ -222,7 +234,7 @@ function hookStatus(n, h) {
 
 // ------------------------------------------------------------------ page
 export async function page(p, main, args) {
-  await loadPB(); loadR();
+  await Promise.all([loadPB(), loadEvidence()]); loadR();
   const view = VIEWS.some((v) => v[0] === args[0]) ? args[0] : 'plan';
   const n = curCond(), P = await protocol(n);
   main.innerHTML = `${header('Return to performance', 'Criteria-based return to play for every condition: five phases with exit criteria, execution, sport-specific drills, a test lab that turns raw values into the gates, load and minutes, a week plan, the phase-5 decision with sign-offs, and a full report. Time frames are guides; a phase is passed only when every criterion is met.', '<a href="' + href('pathway') + '">Pathway</a> › Return to performance')}
@@ -236,6 +248,7 @@ export async function page(p, main, args) {
   if (view === 'report') return reportView(body, P);
   if (!P) { body.innerHTML = pickCondition(); bindPick(body); return; }
   if (view === 'plan') return planView(body, P);
+  if (view === 'dossier') return dossierView(body, P);
   if (view === 'tests') return testsView(body, P);
   if (view === 'load') return loadView(body, P);
   if (view === 'weeks') return weeksView(body, P);
@@ -283,8 +296,8 @@ function bindAthlete(main) {
 function pickCondition() {
   const wb = wbConditions(), linked = new Set(Object.values(PB.link).flat());
   return `<section class="card"><div class="card-h"><h2>Choose a condition</h2></div><p class="muted">Pick from the bar above, or from the list: ${PB.conditions.length} playbook protocols (exit criteria with sources, execution, grades, complications) and ${wb.filter((c) => !linked.has(c.name)).length} more workbook pathways (gates and per-component exercises). ${Object.keys(PB.link).length} playbook protocols also open their workbook pathway.</p>
-    <div class="rtp-grid">${PB.conditions.map((c) => `<button class="rtp-cbtn" data-c="${esc(c.name)}"><b>${esc(c.name)}</b><span>${esc(c.region)} · ${esc(c.range)}</span><em class="pill acc">Playbook</em></button>`).join('')}
-    ${wb.filter((c) => !linked.has(c.name)).map((c) => `<button class="rtp-cbtn" data-c="WB·${esc(c.name)}"><b>${esc(c.name)}</b><span>${esc(c.region)} · ${esc(c.tissue)}</span><em class="pill">Workbook</em></button>`).join('')}</div></section>`;
+    <div class="rtp-grid">${PB.conditions.map((c) => `<button class="rtp-cbtn" data-c="${esc(c.name)}">${scoreBadge(c.name)}<b>${esc(c.name)}</b><span>${esc(c.region)} · ${esc(c.range)}</span><em class="pill acc">Playbook</em></button>`).join('')}
+    ${wb.filter((c) => !linked.has(c.name)).map((c) => `<button class="rtp-cbtn" data-c="WB·${esc(c.name)}">${scoreBadge(c.name)}<b>${esc(c.name)}</b><span>${esc(c.region)} · ${esc(c.tissue)}</span><em class="pill">Workbook</em></button>`).join('')}</div></section>`;
 }
 function bindPick(body) { body.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.c, cs = t()['#cases'] ||= []; if (!cs.includes(v)) cs.push(v); t()['#cur'] = v; save(); refresh(); })); }
 
@@ -319,11 +332,14 @@ function itemRow(P, it, i, isBItem) {
     ${d || notes.length ? `<div class="mini rtp-meta">${d ? 'Passed: ' + esc(d) : ''}${notes.length ? ` · ${notes.length} note${notes.length > 1 ? 's' : ''}, latest ${esc(notes[notes.length - 1].d)}: ${esc(notes[notes.length - 1].c)}` : ''}${struck ? ` · ${esc(struck)}` : ''}</div>` : struck ? `<div class="mini rtp-meta">${esc(struck)}</div>` : ''}
     ${help ? `<p class="mini rtp-help" hidden>${esc(help[1])}</p>` : ''}</div>`;
 }
+function wbTableOf(ph) {   // workbook execution table: components x sub-phases of one phase
+  return ph.sub ? `<div class="rtp-wb"><p><b>B · Execution by component</b> <span class="mini">(workbook Condition_Progression; each sub-phase of this phase)</span></p><div class="tbl-wrap"><table class="tt"><thead><tr><th>Component</th>${ph.sub.map((s2) => `<th>${esc(s2.code)} ${esc(s2.name)}<br><span class="mini">${s2.days} d</span></th>`).join('')}</tr></thead><tbody>${[...new Set(ph.sub.flatMap((s2) => s2.rows.map((r) => r.Component)))].map((cp) => `<tr><td><b>${esc(cp)}</b></td>${ph.sub.map((s2) => { const r = s2.rows.find((x) => x.Component === cp); return `<td>${r ? `${esc(r['PRIMARY exercise'])}<br><span class="mini">${esc(r['Dose (phase template)'] || '')}${r['Alt A — easier, same goal'] ? ' · easier: ' + esc(r['Alt A — easier, same goal']) : ''}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
+}
 function phaseCard(P, i, open, pr) {
   const ph = P.phases[i], n = P.n, u = t()[n + '#u'] || [], s = pr.per[i];
   const Aitems = s.all, Bitems = s.Bside;
   const rec = (t()[n + '#ph' + i] ||= { tests: [] });
-  const wbTable = ph.sub ? `<div class="rtp-wb"><p><b>B · Execution by component</b> <span class="mini">(workbook Condition_Progression; each sub-phase of this phase)</span></p><div class="tbl-wrap"><table class="tt"><thead><tr><th>Component</th>${ph.sub.map((s2) => `<th>${esc(s2.code)} ${esc(s2.name)}<br><span class="mini">${s2.days} d</span></th>`).join('')}</tr></thead><tbody>${[...new Set(ph.sub.flatMap((s2) => s2.rows.map((r) => r.Component)))].map((cp) => `<tr><td><b>${esc(cp)}</b></td>${ph.sub.map((s2) => { const r = s2.rows.find((x) => x.Component === cp); return `<td>${r ? `${esc(r['PRIMARY exercise'])}<br><span class="mini">${esc(r['Dose (phase template)'] || '')}${r['Alt A — easier, same goal'] ? ' · easier: ' + esc(r['Alt A — easier, same goal']) : ''}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
+  const wbTable = wbTableOf(ph);
   return `<details class="card rtp-ph" data-ph="${i}" ${open ? 'open' : ''} style="--c:${PCOL[i]}">
     <summary><b>${esc(ph.title)}</b> <span class="pill ${s.met.length === s.active.length && s.active.length ? 'ok' : ''}">${s.met.length}/${s.active.length}</span> ${rec.cleared ? `<span class="pill ok">cleared ${esc(rec.cleared)}</span>` : ''}</summary>
     <p class="muted">${esc(ph.goal)}</p><p class="rtp-mp"><b>Management principles:</b> ${esc(ph.mp)}</p>
@@ -346,7 +362,7 @@ async function planView(body, P) {
   const pos = dem ? dem['Positions / Roles'].split(/\s*\/\s*|,\s*/).filter(Boolean) : [];
   const comps = PB.C.map((c, i) => [c, i]).filter(([c]) => c[1] === P.region || c[1] === 'Any' || (P.wb && regionMatch(c[1], P.region)));
   body.innerHTML = `
-  <section class="card rtp-setup"><div class="card-h"><h2>${esc(P.name)} <span class="pill ${P.source === 'Playbook' ? 'acc' : ''}">${esc(P.source)}</span></h2><button class="ghost-btn" id="rtp-close">Close this case</button></div>
+  <section class="card rtp-setup"><div class="card-h"><h2>${esc(P.name)} <span class="pill ${P.source === 'Playbook' ? 'acc' : ''}">${esc(P.source)}</span> ${scoreBadge(P.name)}</h2><span class="bar"><a class="ghost-btn" href="${href('rtp', 'dossier')}">Full dossier →</a><button class="ghost-btn" id="rtp-close">Close this case</button></span></div>
     <p class="muted">${P.range ? 'Usual range: ' + esc(P.range) + ' · ' : ''}<b>Evidence:</b> ${esc(P.evidence)}</p>
     ${P.name === 'Sport-related concussion' ? `<p class="rtp-warn"><b>Concussion:</b> follow the graduated return-to-sport strategy of the current international consensus under medical supervision: <a href="${CONCUSSION.doi}" target="_blank" rel="noopener">${esc(CONCUSSION.t)}</a>. The steps below are the workbook pathway, not that strategy.</p>` : ''}
     <div class="rtp-form">
@@ -559,6 +575,96 @@ function reportView(body, P) {
   $('#bk-load', body).addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || typeof j.list !== 'object') throw new Error('not a backup'); let k = 0; for (const id in j.list) { const a = j.list[id]; if (a && typeof a.t === 'object' && typeof a.name === 'string') { R.list[id] = { name: a.name, t: a.t }; if (!a.t['#cases'] && a.t['#meta']?.c) { a.t['#cases'] = [a.t['#meta'].c]; a.t['#cur'] = a.t['#meta'].c; } k++; } } if (R.list[j.cur]) R.cur = j.cur; save(); $('#bk-msg', body).textContent = `Restored ${k} athlete${k === 1 ? '' : 's'}.`; setTimeout(refresh, 600); } catch (err) { $('#bk-msg', body).textContent = 'Could not read that file: ' + err.message; } });
 }
 
+// ------------------------------------------------------------------ DOSSIER: everything for one condition on one page
+// Rendered once from data already in memory (playbook, workbook tables, injuries.json, evidence.json); no per-section
+// fetches or re-renders. Read-only: ticks show the athlete's current state; changes are made in Program.
+function scorePanel(e) {
+  if (!e) return '<p class="muted">No evidence record for this condition yet.</p>';
+  const SR = EV.score_rule || {}, mx = SR.parts_max || { guidance: 40, reviews: 30, trials: 20, currency: 10 };
+  const parts = [['guidance', 'Guidelines & consensus', e.counts.guidance], ['reviews', 'Systematic reviews & meta-analyses', e.counts.reviews], ['trials', 'Randomised trials', e.counts.rcts], ['currency', 'Currency', e.newest ? 'newest ' + e.newest : '—']];
+  return `<div class="rtp-ev" style="--c:${bandCol(e.score)}"><div class="rtp-ev-dial" role="img" aria-label="Evidence base ${e.score} of 100"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="12"/><circle class="arc" cx="60" cy="60" r="50" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(e.score / 100 * 314.16).toFixed(1)} 314.16" transform="rotate(-90 60 60)"/></svg><b>${e.score}</b><span>${esc(e.band)}</span></div>
+    <div class="rtp-ev-parts">${parts.map(([k, l, n]) => `<div class="rtp-ev-part"><span>${l} <em class="mini">${typeof n === 'number' ? n.toLocaleString() + ' in PubMed' : esc(n)}</em></span><i><s style="width:${Math.round((e.parts[k] || 0) / mx[k] * 100)}%"></s></i><b>${e.parts[k] ?? 0}<small>/${mx[k]}</small></b></div>`).join('')}
+      <p class="mini">${(e.counts.all || 0).toLocaleString()} rehabilitation / return-to-sport records in all · <a href="${esc(e.pubmed)}" target="_blank" rel="noopener">run the exact search in PubMed ↗</a> · built ${esc(EV.built || '')}</p></div></div>
+    <details class="rtp-ev-how"><summary>How this score is made</summary><p class="mini">${esc(SR.what || '')}</p><p class="mini"><b>Formula:</b> ${esc(SR.formula || '')}. <b>Bands:</b> ${(SR.bands || []).map(([v, l]) => `${esc(l)} ≥ ${v}`).join(' · ')}.</p><p class="mini">${esc(EV.note || '')}</p><p class="mini"><b>Search:</b> <code>${esc(e.query)}</code></p></details>`;
+}
+function citeRow(x) {
+  const au = (x.authors || '').split(',').map((s) => s.trim()).filter(Boolean), auS = au.slice(0, 3).join(', ') + (au.length > 3 ? ' et al.' : '');
+  const types = (x.types || []).filter((y) => !/^(Journal Article|research-article|review-article|Review)$/i.test(y));
+  return `<li class="rtp-cite"><a class="t" href="https://pubmed.ncbi.nlm.nih.gov/${esc(x.pmid)}/" target="_blank" rel="noopener">${esc(x.title)}</a>
+    <span class="mini">${esc(auS)} · <i>${esc(x.journal || '')}</i> ${esc(x.year || '')}</span>
+    <span class="rtp-cite-tags">${types.map((y) => `<em class="pill">${esc(y)}</em>`).join('')}${x.licence ? `<em class="pill ok">${esc(x.licence)}</em>` : '<em class="pill">licence not open · citation only</em>'}${x.free && !x.licence ? '<em class="pill">free to read</em>' : ''}
+      <a href="https://pubmed.ncbi.nlm.nih.gov/${esc(x.pmid)}/" target="_blank" rel="noopener">PubMed</a>${x.doi ? `<a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">DOI</a>` : ''}${x.pmcid ? `<a href="https://pmc.ncbi.nlm.nih.gov/articles/${esc(x.pmcid)}/" target="_blank" rel="noopener">Full text (PMC)</a>` : ''}</span>
+    ${x.quote ? `<blockquote class="rtp-quote">${esc(x.quote)}<cite>Authors' conclusion, verbatim from the abstract · ${esc(x.licence)}</cite></blockquote>` : ''}</li>`;
+}
+function dossierPhase(P, i) {
+  const ph = P.phases[i], T0 = t(), all = phaseAll(P, i), A1 = all.filter((x) => !isB(x, x.dB)), B1 = all.filter((x) => isB(x, x.dB));
+  const mark = (x) => (isStruck(x.k) ? '<i class="st s">struck</i>' : T0[x.k] ? '<i class="st ok">✓</i>' : '<i class="st">○</i>');
+  const li = (x, b) => { const [m, tag] = splitTag(T0[x.k + '|e'] || x.t); return `<li class="${isStruck(x.k) ? 'struck' : ''}">${mark(x)} ${b && x.f ? `<b>${esc(x.f)}:</b> ` : ''}${esc(m)}${tag ? ` <em class="rtp-tag">${esc(tag)}</em>` : !b && !x.custom && P.source === 'Playbook' ? ' <em class="rtp-tag draft">draft</em>' : ''}${x.custom ? ' <em class="rtp-tag own">own item</em>' : ''}${T0[x.k + '|d'] ? ` <span class="mini">passed ${esc(T0[x.k + '|d'])}</span>` : ''}</li>`; };
+  const tagged = A1.filter((x) => splitTag(x.t)[1]).length;
+  const s = i ? P.weeks[i - 1] + 1 : 1, e = P.weeks[i];
+  return `<section class="card rtp-dph" style="--c:${PCOL[i]}"><div class="card-h"><h3>${esc(ph.title)}</h3><span class="mini">suggested weeks ${s}–${e} · ${tagged}/${A1.length} exit criteria carry a source tag</span></div>
+    <p class="muted">${esc(ph.goal)}</p><p class="rtp-mp"><b>Management principles:</b> ${esc(ph.mp)}</p>
+    <div class="rtp-2col"><div><h4>A · Exit criteria (all must be met)</h4><ul class="rtp-dl2">${A1.map((x) => li(x, false)).join('')}</ul></div>
+    <div>${B1.length ? `<h4>B · Execution checklist${ph.generalB ? ' <span class="mini">(general template)</span>' : ''}</h4><ul class="rtp-dl2">${B1.map((x) => li(x, true)).join('')}</ul>` : ''}${sportBlock(P, i) ? `<h4>Sport protocol in this phase</h4>${sportBlock(P, i)}` : ''}</div></div>
+    ${wbTableOf(ph)}</section>`;
+}
+async function dossierView(body, P) {
+  await loadInjuries();
+  const n = P.n, C = cfg(n), e = evOf(P.name), pr = progress(P), M = metrics(), L = latest(n), D = t()[n + '#dec'] || {}, SO = t()[n + '#so'] || {};
+  // tests and thresholds: every criterion with a test hook, by metric, phase by phase
+  const hooks = {}; P.phases.forEach((ph, i) => ph.A.forEach((x) => { if (x.hook) ((hooks[x.hook.code] ||= [])[i] ||= []).push(x.hook); }));
+  const codes = Object.keys(hooks), TP = rows('Testing_Protocols').filter((r) => codes.includes(r['Feeds Metric']));
+  const sk = C.sport.split(/[ (]/)[0].toLowerCase(), CL = rows('Clearance_Drills').filter((r) => (r['Main sports'] || '').toLowerCase().includes(sk) || /all|any/i.test(r['Main sports'] || ''));
+  const dem = rows('Sports_Demands').find((r) => r.Sport === C.sport), SD = rows('Sport_Drills').filter((r) => r.Sport === C.sport);
+  const grades = (PB.G[n] || []).map((g) => g.split('|'));
+  const comps = PB.C.filter((c) => c[1] === P.region || c[1] === 'Any' || (P.wb && regionMatch(c[1], P.region)));
+  const sec = (id, title, inner, note = '') => `<section class="card rtp-dsec" id="ds-${id}"><div class="card-h"><h2>${title}</h2>${note}</div>${inner}</section>`;
+  const toc = [['score', 'Evidence score'], ['guide', 'Guidelines & statements'], ['rev', 'Systematic reviews'], ['dx', 'Diagnosis'], ['risk', 'Risk assessment'], ['phases', 'Phase checklists'], ['tests', 'Tests & thresholds'], ['sport', 'Sport protocol'], ['decide', 'Decision & sign-off']];
+  body.innerHTML = `
+  <section class="card rtp-dhead"><div class="card-h"><h2>${esc(P.name)} · dossier <span class="pill ${P.source === 'Playbook' ? 'acc' : ''}">${esc(P.source)}</span> ${scoreBadge(P.name)}</h2><span class="bar"><button class="primary small" id="ds-print">Print / save PDF</button><a class="ghost-btn" href="${href('rtp', 'plan')}">Work the program →</a></span></div>
+    <p class="muted">Every guideline, consensus statement, checklist, test, sport protocol and risk item for this condition, on one page. ${P.range ? 'Usual range: ' + esc(P.range) + '. ' : ''}<b>Protocol evidence note:</b> ${esc(P.evidence)}</p>
+    <p class="mini">Athlete: <b>${esc(A.name || 'Unnamed athlete')}</b> · ${esc(C.sport)}${C.pos ? ', ' + esc(C.pos) : ''} · ${esc(C.level)} · ${pr.met}/${pr.tot} exit criteria met · ${pr.cur > 4 ? 'all phases cleared' : 'working in phase ' + (pr.cur + 1)}</p>
+    <nav class="rtp-toc">${toc.map(([k, l]) => `<a href="#" data-to="ds-${k}">${l}</a>`).join('')}</nav></section>
+  ${sec('score', 'Evidence base score', scorePanel(e), '<span class="mini">availability, not a quality grade</span>')}
+  ${P.name === 'Sport-related concussion' ? `<p class="rtp-warn"><b>Concussion:</b> the graduated return-to-sport strategy must follow the current consensus under medical supervision: <a href="${CONCUSSION.doi}" target="_blank" rel="noopener">${esc(CONCUSSION.t)}</a>.</p>` : ''}
+  ${sec('guide', `Guidelines, consensus &amp; position statements${e ? ` (newest ${e.guidance.length} of ${e.counts.guidance.toLocaleString()})` : ''}`, e && e.guidance.length ? `<ol class="rtp-cites">${e.guidance.map(citeRow).join('')}</ol>` : '<p class="muted">PubMed indexes no guideline or consensus statement for this search. See the reviews below and the playbook evidence map in Conditions &amp; evidence.</p>', e ? `<a class="ghost-btn" href="${esc(e.pubmed)}" target="_blank" rel="noopener">All in PubMed ↗</a>` : '')}
+  ${sec('rev', `Systematic reviews &amp; meta-analyses${e ? ` (newest ${e.reviews.length} of ${e.counts.reviews.toLocaleString()})` : ''}`, e && e.reviews.length ? `<ol class="rtp-cites">${e.reviews.map(citeRow).join('')}</ol>` : '<p class="muted">None found for this search.</p>')}
+  <p class="fine">Lists are the newest records the search returns, not a curated selection; some may be off-topic. Quotes are the authors' own conclusions, word for word, shown only where the paper's licence allows reuse.</p>
+  <div id="ds-dx">${injBlock(P.name) || sec('dx0', 'Diagnosis &amp; evidence', '<p class="muted">No decision rule or special test in the Injuries reference is linked to this condition yet.</p>')}</div>
+  ${sec('risk', 'Risk assessment (StARRT: health risk · activity risk · risk tolerance)', `<div class="rtp-risk">
+    <div><h4>1 · Health risk</h4>${grades.length ? `<p class="mini"><b>Grades / types${P.grade ? ` (selected: ${esc(P.grade[0])})` : ''}:</b></p><ul>${grades.map((g) => `<li><b>${esc(g[0])}:</b> ${esc(g[1] || '')}</li>`).join('')}</ul>` : ''}
+      ${P.caution ? `<p><b>Stop or reassess:</b> ${esc(P.caution)}</p>` : ''}
+      ${comps.length ? `<p class="mini"><b>Combined injuries and complications to screen</b>${(C.comps || []).length ? ' (✓ = flagged for this athlete)' : ''}:</p><ul>${comps.map((c) => `<li>${(C.comps || []).includes(PB.C.indexOf(c)) ? '✓ ' : ''}<b>${esc(c[0])}</b> <span class="mini">(adds to phase ${+c[2] + 1})</span>: ${esc(c[3])}</li>`).join('')}</ul>` : ''}
+      ${D.health ? `<p class="rtp-rec-q"><b>Recorded:</b> ${esc(D.health)}</p>` : ''}</div>
+    <div><h4>2 · Activity risk</h4><p><b>${esc(C.sport)}${C.pos ? ' · ' + esc(C.pos) : ''} · ${esc(C.level)}</b></p>
+      ${dem ? `<dl class="rtp-dl">${['Type', 'Key Movements', 'Common Injuries', 'Key Physical Qualities'].map((k) => `<dt>${esc(k)}</dt><dd>${esc(dem[k] || '—')}</dd>`).join('')}</dl><p class="mini">Workbook Sports_Demands.</p>` : ''}
+      ${PB.LV[C.level] ? `<p class="mini"><b>Level rules by phase (playbook):</b></p><ol class="mini">${PB.LV[C.level].map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      ${D.activity ? `<p class="rtp-rec-q"><b>Recorded:</b> ${esc(D.activity)}</p>` : ''}</div>
+    <div><h4>3 · Risk tolerance &amp; modifiers</h4><ul>${Object.entries(PB.V).filter(([m]) => m !== 'No modifier').map(([m, x]) => `<li>${(C.mods || []).includes(m) ? '✓ ' : ''}<b>${esc(m)}:</b> ${esc(x)}</li>`).join('')}</ul>
+      ${['tolerance', 'psych', 'consent'].filter((k) => D[k]).map((k) => `<p class="rtp-rec-q"><b>Recorded ${k}:</b> ${esc(D[k])}</p>`).join('')}</div></div>`, '<span class="mini">Bern 2016 · Shrier 2015, as used by the playbook</span>')}
+  <div id="ds-phases">${P.phases.map((_, i) => dossierPhase(P, i)).join('')}</div>
+  ${P.sixCD && P.sixCD.length ? sec('maint', `After return: maintenance (workbook ${P.sixCD.map((x) => esc(x.code)).join(', ')})`, P.sixCD.map((x) => `<p><b>${esc(x.code)} ${esc(x.name)}:</b> ${x.rows.map((r) => `${esc(r.Component)}: ${esc(r['PRIMARY exercise'])}`).join(' · ')}</p>`).join('')) : ''}
+  ${P.prog ? sec('prog', 'Progression and options', `<p>${esc(P.prog)}</p>`) : ''}
+  ${sec('tests', 'Tests &amp; thresholds', `${codes.length ? `<div class="tbl-wrap"><table class="tt"><thead><tr><th>Metric</th>${P.phases.map((_, i) => `<th>P${i + 1}</th>`).join('')}<th>Latest</th></tr></thead><tbody>${codes.map((c) => { const m = M.find((x) => x.code === c); return `<tr><td><b>${esc(m ? m.name : c)}</b> <span class="mini">${c}</span></td>${P.phases.map((_, i) => `<td>${(hooks[c][i] || []).map((h) => (h.dir === '<=' ? '≤' : '≥') + h.th).filter((v, j, a) => a.indexOf(v) === j).join(', ') || '<span class="mini">—</span>'}</td>`).join('')}<td>${L[c] ? `<b>${L[c].v}</b> <span class="mini">${esc(L[c].d)}</span>` : '<span class="mini">not logged</span>'}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">No numeric thresholds detected in the exit criteria.</p>'}
+    ${TP.length ? `<h4>How to run them (workbook Testing_Protocols, ${TP.length})</h4><div class="tbl-wrap"><table class="tt"><thead><tr><th>Test</th><th>Metric</th><th>Protocol</th><th>Scoring</th><th>Threshold</th></tr></thead><tbody>${TP.map((r) => `<tr><td><b>${esc(r.Test)}</b><br><span class="mini">${esc(r.Equipment || '')}</span></td><td>${esc(r['Feeds Metric'])}</td><td class="mini">${esc(r['Protocol (step by step)'])}</td><td class="mini">${esc(r['Scoring / Calculation'])}</td><td>${esc(r['Threshold / Norm'])}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <h4>Test options (playbook)</h4><div class="tbl-wrap"><table class="tt"><thead><tr>${PB.static.tests[0].map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${PB.static.tests.slice(1).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}
+  ${sec('sport', `Sport protocol · ${esc(C.sport)}`, `${dem ? `<dl class="rtp-dl">${['Energy Systems (approx.)', 'Elite KPI / Test Targets', 'Prehab Priorities', 'Season Structure', 'Positions / Roles'].map((k) => `<dt>${esc(k)}</dt><dd>${esc(dem[k] || '—')}</dd>`).join('')}</dl>` : ''}
+    ${SD.length ? `<h4>Return-to-sport drill ladder (workbook Sport_Drills, ${SD.length} levels)</h4><div class="tbl-wrap"><table class="tt"><thead><tr><th>Level</th><th>Phases</th><th>Primary drill</th><th>Easier</th><th>Other set-up</th><th>Perceptual</th></tr></thead><tbody>${SD.map((r) => `<tr><td><b>${esc(r['Level name'])}</b></td><td>${esc(r['Typical phases'])}</td><td>${esc(r['PRIMARY drill'])}</td><td class="mini">${esc(r['Alt A — easier, same goal'] || '—')}</td><td class="mini">${esc(r['Alt B — different set-up, same demand'] || '—')}</td><td class="mini">${esc(r['Alt C — variation / perceptual'] || '—')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${SGROUP[C.sport] && PB.S[SGROUP[C.sport]] ? `<h4>${esc(SGROUP[C.sport])} lines (playbook, phases 4–5)</h4><ul>${PB.S[SGROUP[C.sport]].map((x, j) => `<li><b>P${j + 4}:</b> ${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${CL.length ? `<h4>Clearance drills for ${esc(C.sport)} (workbook, ${CL.length})</h4><div class="tbl-wrap"><table class="tt"><thead><tr><th>Region</th><th>Drill or test</th><th>Pass</th><th>Re-test</th><th>Red flag</th></tr></thead><tbody>${CL.map((r) => `<tr><td>${esc(r['Region / quality'])}</td><td><b>${esc(r['Clearance drill / test'])}</b><br><span class="mini">${esc(r['How to do it'])}</span></td><td>${esc(r['Pass criterion'])}</td><td class="mini">${esc(r['When to re-test'])}</td><td class="mini">${esc(r['Red flag'])}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <p class="mini">Change the sport, position or level on Program; this page follows.</p>`)}
+  ${sec('decide', 'Decision &amp; sign-off', `<p>${esc(PB.static.decision)}</p>
+    <div class="tbl-wrap"><table class="tt"><thead><tr><th>Sign-off</th><th>By</th><th>Role</th><th>Date</th><th>Conditions</th></tr></thead><tbody>${[['part', 'Return to participation'], ['sport', 'Return to sport'], ['perf', 'Return to performance']].map(([k, l]) => `<tr><td><b>${l}</b></td><td>${esc(SO[k]?.by || '—')}</td><td>${esc(SO[k]?.role || '')}</td><td>${esc(SO[k]?.d || '')}</td><td>${esc(SO[k]?.c || '')}</td></tr>`).join('')}</tbody></table></div>
+    <p>After return: retest 4–8 weeks after return and keep 2 maintenance sessions a week (playbook).</p>`, `<a class="ghost-btn" href="${href('rtp', 'decision')}">Record decision →</a>`)}`;
+  body.querySelectorAll('[data-to]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); document.getElementById(a.dataset.to)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  $('#ds-print', body).addEventListener('click', () => {
+    const w = window.open('', '_blank'); if (!w) return;
+    const html = body.cloneNode(true); html.querySelectorAll('.rtp-toc,.bar,.card-h > .ghost-btn').forEach((x) => x.remove());
+    w.document.write(`<!doctype html><html lang="en"><meta charset="utf-8"><title>${esc(P.name)} · RTP dossier</title><style>body{font:12px/1.5 system-ui,sans-serif;max-width:900px;margin:20px auto;padding:0 14px;color:#111}h2{font-size:16px;border-bottom:2px solid #ccc;margin:18px 0 6px}h3{font-size:14px;margin:12px 0 4px}h4{margin:8px 0 3px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:3px 5px;text-align:left;vertical-align:top}.mini,.muted,.fine{color:#555;font-size:11px}.pill,.rtp-tag,.rtp-score{border:1px solid #999;border-radius:8px;padding:0 5px;margin-right:3px;font-style:normal;font-size:10px}blockquote{border-left:3px solid #888;margin:4px 0;padding:2px 8px;color:#222}cite{display:block;font-size:10px;color:#555}.rtp-ev-dial svg,.rtp-injgrid svg{display:none}.rtp-ev-part i{display:none}a{color:#124}.rtp-cite span{display:block}.struck{text-decoration:line-through;color:#777}details>*{display:block}</style><body>${html.innerHTML}<p class="fine">${esc(NOTE)}</p></body></html>`);
+    w.document.close(); setTimeout(() => { w.document.querySelectorAll('details').forEach((d) => { d.open = true; }); w.print(); }, 400);
+  });
+}
+
 // ------------------------------------------------------------------ LIBRARY (all conditions, sources)
 async function library(body) {
   await loadInjuries();
@@ -567,8 +673,10 @@ async function library(body) {
   wb.filter((c) => !linked.has(c.name)).forEach((c) => { (reg['Workbook · ' + c.region] ||= []).push({ n: 'WB·' + c.name, s: 'Workbook', r: `${c.tissue}${c.total ? ` · ${c.total} days to 6D` : ''}`, l: [] }); });
   body.innerHTML = `<section class="card"><div class="card-h"><h2>All conditions (${PB.conditions.length + wb.filter((c) => !linked.has(c.name)).length})</h2></div>
     <p class="muted">${PB.conditions.length} playbook protocols (${Object.keys(PB.link).length} of them also open their workbook pathway) and ${wb.filter((c) => !linked.has(c.name)).length} workbook-only pathways, ${wb.length} workbook pathways in all. Open one to start a case for the current athlete.</p>
-    ${Object.entries(reg).map(([g, xs]) => `<h3>${esc(g)}</h3><div class="rtp-grid">${xs.map((x) => `<button class="rtp-cbtn" data-c="${esc(x.n)}"><b>${esc(x.n.replace('WB·', ''))}</b><span>${esc(x.r)}</span><em class="pill ${x.s === 'Playbook' ? 'acc' : ''}">${x.s}${x.l.length ? ' + workbook' : ''}</em></button>`).join('')}</div>`).join('')}
+    <p class="mini">The coloured number on each condition is its evidence base score (0–100; see the table below). Opening a condition shows its full dossier.</p>
+    ${Object.entries(reg).map(([g, xs]) => `<h3>${esc(g)}</h3><div class="rtp-grid">${xs.map((x) => `<button class="rtp-cbtn" data-c="${esc(x.n)}">${scoreBadge(x.n)}<b>${esc(x.n.replace('WB·', ''))}</b><span>${esc(x.r)}</span><em class="pill ${x.s === 'Playbook' ? 'acc' : ''}">${x.s}${x.l.length ? ' + workbook' : ''}</em></button>`).join('')}</div>`).join('')}
     <p class="rtp-warn"><b>Sport-related concussion</b> is a workbook pathway here. Its return-to-sport steps must follow the current consensus under medical supervision: <a href="${CONCUSSION.doi}" target="_blank" rel="noopener">${esc(CONCUSSION.t)}</a>.</p></section>
+  ${evidenceTable(reg)}
   ${injLibrarySection()}
   <section class="card"><div class="card-h"><h2>Reading and evidence map (playbook)</h2></div><p class="muted">${esc(PB.static.intro)}</p><div class="tbl-wrap"><table class="tt"><thead><tr><th>Source</th><th>Checked</th><th>Used for</th></tr></thead><tbody>
     ${PB.static.evidence.map((r) => `<tr><td>${r.sources.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join('<br>')}</td><td>${esc(r.checked)}</td><td>${esc(r.used)}</td></tr>`).join('')}</tbody></table></div>
@@ -578,5 +686,17 @@ async function library(body) {
     <li><b>Exit criteria:</b> playbook text with its tags, or the workbook's Phase_Gates thresholds plus each sub-phase's "Criteria to progress".</li>
     <li><b>Sport:</b> the playbook's court-sport lines in phases 4–5 where the sport matches, plus the workbook's Sport_Drills level whose typical phases overlap the phase, and Sports_Demands for positions and demands.</li>
     <li><b>Tests:</b> 16 workbook metrics, 19 testing protocols and 28 clearance drills; values computed by the workbook engine's rule.</li></ul></section>`;
-  bindPick(body);
+  body.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', (ev) => { ev.preventDefault(); const v = b.dataset.c, cs = t()['#cases'] ||= []; if (!cs.includes(v)) cs.push(v); t()['#cur'] = v; save(); location.hash = href('rtp', 'dossier'); }));
+  const sortT = $('#ev-sort', body); if (sortT) sortT.addEventListener('change', () => { const tb = $('#ev-tb', body), trs = [...tb.rows], k = sortT.value; trs.sort((a, b) => (k === 'name' ? a.dataset.n.localeCompare(b.dataset.n) : (+b.dataset[k]) - (+a.dataset[k]))).forEach((r) => tb.appendChild(r)); });
+}
+function evidenceTable(reg) {   // every condition's evidence score in one sortable table
+  if (!EV || !EV.conditions) return '';
+  const xs = Object.values(reg).flat().map((x) => ({ x, e: evOf(x.n) })).filter((r) => r.e).sort((a, b) => b.e.score - a.e.score);
+  const mx = (EV.score_rule || {}).parts_max || { guidance: 40, reviews: 30, trials: 20, currency: 10 }, PC = { guidance: '#64e6a8', reviews: '#6fd3ff', trials: '#b49bff', currency: '#ffc067' };
+  const bands = {}; xs.forEach((r) => { bands[r.e.band] = (bands[r.e.band] || 0) + 1; });
+  return `<section class="card" id="ev-table"><div class="card-h"><h2>Evidence base by condition (${xs.length})</h2><label class="mini">Sort <select id="ev-sort"><option value="s">score</option><option value="g">guidelines</option><option value="r">reviews</option><option value="t">trials</option><option value="name">name</option></select></label></div>
+    <p class="muted">How much published guidance and high-level evidence PubMed indexes on rehabilitation and return to sport for each condition, built ${esc(EV.built || '')}. ${Object.entries(bands).map(([b, c]) => `${c} ${esc(b.toLowerCase())}`).join(' · ')}. It measures availability, not quality: no risk-of-bias or GRADE appraisal was done, and search results include some off-topic records. <span class="rtp-legend">${Object.entries(PC).map(([k, c]) => `<i style="--c:${c}"></i>${k} (max ${mx[k]})`).join(' ')}</span></p>
+    <div class="tbl-wrap"><table class="tt rtp-evt"><thead><tr><th>Condition</th><th>Score</th><th>Make-up</th><th>Guidelines</th><th>Reviews</th><th>Trials</th><th>Quotes</th><th>Newest</th></tr></thead><tbody id="ev-tb">
+    ${xs.map(({ x, e }) => `<tr data-n="${esc(x.n.replace('WB·', ''))}" data-s="${e.score}" data-g="${e.counts.guidance}" data-r="${e.counts.reviews}" data-t="${e.counts.rcts}"><td><a href="#" data-c="${esc(x.n)}">${esc(x.n.replace('WB·', ''))}</a></td><td>${scoreBadge(x.n)} <span class="mini">${esc(e.band.replace(' base', ''))}</span></td>
+      <td><span class="rtp-stack">${Object.keys(PC).map((k) => `<i style="--c:${PC[k]};width:${e.parts[k] || 0}%" title="${k} ${e.parts[k] || 0}/${mx[k]}"></i>`).join('')}</span></td><td>${e.counts.guidance.toLocaleString()}</td><td>${e.counts.reviews.toLocaleString()}</td><td>${e.counts.rcts.toLocaleString()}</td><td>${[...e.guidance, ...e.reviews].filter((y) => y.quote).length}</td><td>${esc(e.newest || '—')}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
