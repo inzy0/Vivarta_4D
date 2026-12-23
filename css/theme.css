@@ -87,12 +87,12 @@
 :root[data-theme="latte"] {        /* Catppuccin Latte - catppuccin.com, MIT */
   --bg: #e6e9ef; --bg2: #eff1f5; --text: #4c4f69; --muted: #5c5f77;
   --accent: #8839ef; --accent2: #1e66f5; --accent3: #ea76cb; --hot: #fe640b; --ok: #40a02b; --warn: #df8e1d; --on-accent: #eff1f5; }
-:root[data-theme="solarlight"] {   /* Solarized light - ethanschoonover.com/solarized, MIT */
+:root[data-theme="solarlight"] {   /* Solarized light - ethanschoonover.com/solarized, MIT */   /* accent = blue #268bd2 deepened 30% toward base02: as text it fell to 2.3:1 over the card glow; now 3.2 there, 4.9 on the card */
   --bg: #eee8d5; --bg2: #fdf6e3; --text: #073642; --muted: #586e75;
-  --accent: #268bd2; --accent2: #2aa198; --accent3: #d33682; --hot: #cb4b16; --ok: #859900; --warn: #b58900; --on-accent: #fdf6e3; }
-:root[data-theme="dawn"] {         /* Rose Pine Dawn - rosepinetheme.com, MIT */
-  --bg: #f2e9e1; --bg2: #fffaf3; --text: #464261; --muted: #797593;
-  --accent: #907aa9; --accent2: #d7827e; --accent3: #286983; --hot: #ea9d34; --ok: #56949f; --warn: #b4637a; --on-accent: #fffaf3; }
+  --accent: #1d72a7; --accent2: #2aa198; --accent3: #d33682; --hot: #cb4b16; --ok: #859900; --warn: #b58900; --on-accent: #fdf6e3; }
+:root[data-theme="dawn"] {         /* Rose Pine Dawn - rosepinetheme.com, MIT */   /* accent = iris #907aa9 deepened 35% toward text, muted = subtle #797593 deepened 30%: both fell under 3:1 over the card glow */
+  --bg: #f2e9e1; --bg2: #fffaf3; --text: #464261; --muted: #6f6a8b;
+  --accent: #7c6c98; --accent2: #d7827e; --accent3: #286983; --hot: #ea9d34; --ok: #56949f; --warn: #b4637a; --on-accent: #fffaf3; }
 :root[data-theme="gruvlight"] {    /* Gruvbox light - github.com/morhetz/gruvbox, MIT */
   --bg: #fbf1c7; --bg2: #f9f5d7; --text: #3c3836; --muted: #665c54;   /* Gruvbox fg3: fg4 #7c6f64 fell to ~2.6:1 over the burnt-orange card glow */
   --accent: #076678; --accent2: #af3a03; --accent3: #8f3f71; --hot: #b57614; --ok: #79740e; --warn: #9d0006; --on-accent: #fbf1c7; }
