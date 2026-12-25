@@ -46,7 +46,7 @@ const LESSONS = [
 const CHAPTERS = [['all', 'Whole movement'], ['ag', 'Muscles that do it'], ['an', 'Muscles that oppose it'], ['force', 'Load & force'], ['path', 'Path'], ['quiz', 'Quick check']];
 
 let L = null, NORMS = null;
-const S = { on: null, side: 'r', th: 0, play: false, dir: 1, t0: 0, chap: 'all', load: 0, cache: new Map(), D: null, mats: null, path: null, quiz: null, prevLabels: null, idx: null };
+const S = { on: null, side: 'r', th: 0, play: false, dir: 1, t0: 0, chap: 'all', load: 0, cache: new Map(), D: null, mats: null, path: null, quiz: null, prevLabels: null, idx: null, own: new Map() };
 
 export function initMotionLessons() {
   L = labState();
@@ -335,10 +335,17 @@ function start(id, keep) {
     const D = build(Ls, S.side); if (!D) { $('#ml-note').textContent = 'That joint is not in this model.'; return; }
     if (L.studio && !L.studio.lesson) L.studio.stop?.();
     labHooks().stopExercise?.(); labHooks().stopDemo?.();
-    S.on = Ls; S.D = D; if (!keep) { S.th = defaultTh(Ls); S.chap = 'all'; S.play = false; }
+    if (!keep) restoreOwn();
+    S.on = Ls; S.D = D; if (!keep) { S.th = defaultTh(Ls); S.chap = 'all'; S.play = true; S.dir = 1; S.t0 = 0; }
     L.studio = { step, stop: () => stop(true), lesson: true };
     const JL = window.__jointLive;
-    if (JL) { JL.J.setMode?.('one'); JL.J.side = Ls.mid ? 'l' : S.side; S.prevLabels ??= JL.J.labels; JL.J.labels = false; JL.focus(Ls.jl); }
+    // the whole body stays in view: no joint close-up (it hides everything outside the joint); the lesson only recolours
+    // the muscles that cross the joint, over the normal look
+    if (JL && JL.J.on) JL.focus(null);
+    // the lab's own landmark dots and name tags would cover the movement: off for the lesson, back on exit
+    if (S.prevLabels == null) S.prevLabels = !!L.showLabels; L.showLabels = false;
+    L.focus = null; L.focusLook = function lessonBase() { (L.markers || []).forEach((m) => (m.visible = false)); };
+    frameBody(D);
     const stage = $('#lab-canvas').parentElement; stage.classList.add('ml-on');
     ['ml-svg', 'ml-tags'].forEach((x) => ($(`#${x}`).style.display = '')); $('#ml-ov').hidden = false; $('#ml-exit').hidden = false;
     document.querySelectorAll('[data-ml]').forEach((b) => b.classList.toggle('on', b.dataset.ml === id));
@@ -347,18 +354,44 @@ function start(id, keep) {
     try { history.replaceState(null, '', `#lab/lesson-${id}${Ls.mid ? '' : '-' + S.side}`); } catch { /* ignore */ }
   }, 30);
 }
+// camera for a lesson: the whole body, looking along the joint's own axis so the movement plays flat in view
+// (from the lesson's side for flexion-type axes, from the front for abduction-type, front-above for a vertical axis)
+function frameBody(D) {
+  if (!L.camera || !L.controls) return;
+  S.prevCam ??= { p: L.camera.position.clone(), t: L.controls.target.clone() };
+  const mid = D.sweep[Math.floor(D.sweep.length / 2)], W = mid.W, box = new THREE.Box3();
+  D.sweep.forEach((q) => { box.expandByPoint(q.tip); Object.values(q.W).forEach((w) => w && w.isVector3 && box.expandByPoint(w)); });
+  const right = W[12].clone().sub(W[11]).setY(0).normalize(), front = V(0, 0, L.atlas?.anchors?.anterior || 1);
+  let d = mid.ax.clone();
+  if (Math.abs(d.y) > 0.8) d = front.clone().multiplyScalar(1).add(V(0, 0.55, 0));   // turning about a vertical axis
+  else {
+    d.y = 0; d.normalize();
+    if (Math.abs(d.dot(right)) >= Math.abs(d.dot(front))) { if (d.dot(right) * (D.k === 'l' && !D.Ls.mid ? -1 : 1) < 0) d.negate(); }
+    else if (d.dot(front) < 0) d.negate();
+    d.add(V(0, 0.12, 0));
+  }
+  d.normalize();
+  const c = box.getCenter(V()), sz = box.getSize(V()), el = L.renderer?.domElement, asp = el && el.clientHeight ? el.clientWidth / el.clientHeight : 1.6;
+  const fov = (L.camera.fov || 30) * Math.PI / 180, h = Math.max(sz.y, Math.max(sz.x, sz.z) / asp) * 1.12 + 0.15;
+  L.controls.target.copy(c); L.camera.position.copy(c.clone().addScaledVector(d, (h / 2) / Math.tan(fov / 2))); L.controls.update();
+}
+// each recoloured muscle gets its own material back when the lesson changes or ends
+function restoreOwn() { for (const [m, mat] of S.own) m.material = mat; S.own.clear(); }
 function defaultTh(Ls) { const [a, b] = Ls.range; return a <= 0 && b >= 0 ? Math.round((b) * 0.5) : Math.round((a + b) / 2); }
 function stop(fromLab) {
   if (!S.on) return;
   S.on = null; S.D = null; S.play = false;
   if (L.studio?.lesson && !fromLab) L.studio = null; else if (L.studio?.lesson) L.studio = null;
   L.focusLookML = null;
-  const JL = window.__jointLive; if (JL) { if (S.prevLabels != null) JL.J.labels = S.prevLabels; S.prevLabels = null; JL.focus(null); }
+  if (S.prevLabels != null) { L.showLabels = S.prevLabels; S.prevLabels = null; }
+  restoreOwn(); L.focusLook = null; labHooks().applyLook?.();
+  if (S.prevCam) { L.camera.position.copy(S.prevCam.p); L.controls.target.copy(S.prevCam.t); L.controls.update(); S.prevCam = null; }
   const stage = $('#lab-canvas').parentElement; stage.classList.remove('ml-on');
   ['ml-svg', 'ml-tags'].forEach((x) => ($(`#${x}`).style.display = 'none')); $('#ml-ov').hidden = true; $('#ml-exit').hidden = true;
   if (S.path) { L.scene.remove(S.path); S.path = null; }
   document.querySelectorAll('[data-ml]').forEach((b) => b.classList.remove('on'));
   $('#ml-note').textContent = '';
+  if (location.hash.startsWith('#lab/lesson-')) try { history.replaceState(null, '', '#lab'); } catch { /* ignore */ }
 }
 
 // ------------------------------------------------------------------ every frame: drive the twin, label it
@@ -396,9 +429,10 @@ function paintLook() {
   const wrap = () => {
     base.__orig ? base.__orig() : base();
     for (const [m, x] of mov) {
-      if (!m.visible) continue;
+      m.visible = true; if (!S.own.has(m)) S.own.set(m, m.material);
+      const own = S.own.get(m);
       const show = S.chap === 'ag' ? x.mov > 0 : S.chap === 'an' ? x.mov < 0 : true;
-      m.material = !show ? mats.dim : S.chap === 'all' || S.chap === 'path' || S.chap === 'quiz' ? (x.work ? mats.ag : m.material) : S.chap === 'force' ? (x.work ? mats.ag : mats.dim) : x.mov > 0 ? mats.ag : mats.an;
+      m.material = !show ? mats.dim : S.chap === 'all' || S.chap === 'path' || S.chap === 'quiz' ? (x.work ? mats.ag : own) : S.chap === 'force' ? (x.work ? mats.ag : mats.dim) : x.mov > 0 ? mats.ag : mats.an;
     }
   };
   wrap.__orig = base.__orig || base;
@@ -416,7 +450,7 @@ function tags() {
   const colL = [], colR = [], h = 22; items.forEach((o) => (o.p.x < pc.x ? colL : colR).push(o));
   const out = [];
   for (const [col, side] of [[colL, 'L'], [colR, 'R']]) { col.sort((a, b) => a.p.y - b.p.y); let y = Math.max(60, pc.y - (col.length * h) / 2); col.forEach((o) => { out.push({ ...o, side, ly: y }); y += h; }); }
-  const sig = list.map((x) => x.r.name).join('|') + S.chap;
+  const sig = out.map((o) => o.x.r.name).join('|') + S.chap;   // in on-screen order: a name never shows another muscle's number
   if (box.dataset.k !== sig) {
     box.dataset.k = sig;
     box.innerHTML = `<span class="ml-ang" id="ml-ang"></span>${out.map((o, i) => `<span class="ml-tag ${o.x.mov > 0 ? 'ag' : 'an'}${o.x.work ? ' work' : ''}" data-ti="${i}"><b>${esc(o.x.r.name)}</b> <em></em></span>`).join('')}`;

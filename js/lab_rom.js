@@ -49,7 +49,7 @@ const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 function draw3D(L) {
   ensure(L);
   const t = panel.focusTrack(), raw = E.last?.raw[t?.key];
-  const show = panel.overlay && t && raw && Number.isFinite(raw.v) && panel.isFresh(t) && !$('#mode-lab')?.hidden;
+  const show = panel.overlay && t && raw && Number.isFinite(raw.v) && panel.isFresh(t) && !$('#mode-lab')?.hidden && !window.__motionLesson?.S?.on; // a Movement lesson draws its own angle arc
   G.visible = !!show; tag.hidden = !show; if (!show) return;
   const m = t.m, col = new THREE.Color(PLANES[m.plane].colour), U = G.userData;
   // the twin is grounded / centred after solving: carry the landmark positions over by the hip-centre offset
