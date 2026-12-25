@@ -49,7 +49,7 @@ let D = null, sel = null, grp = '', q = '', pro = false;
 export async function startEmergency() {
   const host = $('#emergency-body'); if (!host) return;
   if (!D) {
-    D = await fetch('/meridian-4D/rt/emergency/emergency.json').then((r) => r.json()).catch(() => null);
+    D = await fetch('/Vivarta_4D/rt/emergency/emergency.json').then((r) => r.json()).catch(() => null);
     if (!D) { host.innerHTML = '<p class="muted">Emergency data not built (tools/emergency_build.py).</p>'; return; }
   }
   const want = location.hash.slice(1).split('/')[1];

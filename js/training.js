@@ -75,7 +75,7 @@ export async function startTraining() {
     nav.prepend(nb);
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('open'); nb.setAttribute('aria-expanded', 'false'); } });
     try {
-      const [b, p] = await Promise.all([fetch('/meridian-4D/rt/training_system/bundle.json').then((r) => { if (!r.ok) throw new Error('bundle missing'); return r.json(); }), api('profile').catch(() => ({}))]);
+      const [b, p] = await Promise.all([fetch('/Vivarta_4D/rt/training_system/bundle.json').then((r) => { if (!r.ok) throw new Error('bundle missing'); return r.json(); }), api('profile').catch(() => ({}))]);
       S.B = b; S.prof = p;
       await refreshCompute().catch(() => null);
     } catch (e) {

@@ -120,7 +120,7 @@ export function attachPins(C) {
 
   // ---------- links between comments: real fibres between their areas (HCP1065 streamline ends)
   async function evidence() {
-    if (!NET) NET = await fetch('/meridian-4D/rt/brain/studio/net.json').then((r) => r.json());
+    if (!NET) NET = await fetch('/Vivarta_4D/rt/brain/studio/net.json').then((r) => r.json());
     return NET;
   }
   async function linkInfo(a, b) {
@@ -142,7 +142,7 @@ export function attachPins(C) {
     save(); rebuild(); if (I.n) { await loadFibres(); rebuild(); }
   }
   async function loadFibres() {
-    if (fib) return; const [TJ, bin] = await Promise.all([fetch('/meridian-4D/rt/brain/tracts.json').then((r) => r.json()), fetch('/meridian-4D/rt/brain/tracts.bin').then((r) => r.arrayBuffer())]);
+    if (fib) return; const [TJ, bin] = await Promise.all([fetch('/Vivarta_4D/rt/brain/tracts.json').then((r) => r.json()), fetch('/Vivarta_4D/rt/brain/tracts.bin').then((r) => r.arrayBuffer())]);
     fib = { TR: Object.fromEntries(TJ.tracts.map((t) => [t.id, t])), NP: TJ.n_pts, bin };
   }
   function fibres(L) {

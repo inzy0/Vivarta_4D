@@ -78,7 +78,7 @@ export function initMotionLessons() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'ml-svg'; svg.setAttribute('class', 'ml-svg'); svg.style.display = 'none'; stage.appendChild(svg);
     const tags = document.createElement('div'); tags.id = 'ml-tags'; tags.className = 'ml-tags'; tags.style.display = 'none'; stage.appendChild(tags);
   }
-  fetch('/meridian-4D/rt/biomech/rom_norms.json').then((r) => (r.ok ? r.json() : null)).then((d) => { NORMS = d?.norms || {}; }).catch(() => { NORMS = {}; });
+  fetch('/Vivarta_4D/rt/biomech/rom_norms.json').then((r) => (r.ok ? r.json() : null)).then((d) => { NORMS = d?.norms || {}; }).catch(() => { NORMS = {}; });
   fillMuscleList();
   onLabFrame(frame);
   window.__motionLesson = { S, start, stop, lessons: LESSONS, build: (id, k) => build(LESSONS.find((x) => x.id === id), k) };

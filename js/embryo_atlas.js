@@ -262,7 +262,7 @@ function stemView(el) {
 
 // ------------------------------------------------------------------------------------------------- mount --
 export async function embryoAtlas(host) {
-  D = await fetch('/meridian-4D/rt/life/embryo_atlas.json').then((r) => r.json()).catch(() => null);
+  D = await fetch('/Vivarta_4D/rt/life/embryo_atlas.json').then((r) => r.json()).catch(() => null);
   if (!D) { host.innerHTML = '<p class="muted">Embryology atlas data not available.</p>'; return; }
   LC = D.layers; OB = Object.fromEntries(D.organs.map((o) => [o.id, o]));
   const TABS = [['week', '📅 Week by week'], ['timeline', '🧭 All organs on one timeline'], ['layers', '🟣 Germ layers → organs'], ['organ', '🫀 Organ by organ'], ['stem', '🌱 Stem cells & growth on demand']];

@@ -13,8 +13,8 @@ const getNotes = (set, file) => { try { return JSON.parse(localStorage.getItem(n
 const putNotes = (set, file, v) => { try { localStorage.setItem(nKey(set, file), JSON.stringify(v)); } catch { /* storage blocked */ } };
 
 export async function openMicroLab() {
-  [I, NOTES, TESTS] = await Promise.all([fetch('/meridian-4D/rt/imaging/micro/index.json').then((r) => r.json()), fetch('/meridian-4D/rt/imaging/organ_notes.json').then((r) => r.json()).catch(() => null),
-    TESTS ? TESTS : fetch('/meridian-4D/rt/clinical/tests.json').then((r) => r.json()).catch(() => null)]);
+  [I, NOTES, TESTS] = await Promise.all([fetch('/Vivarta_4D/rt/imaging/micro/index.json').then((r) => r.json()), fetch('/Vivarta_4D/rt/imaging/organ_notes.json').then((r) => r.json()).catch(() => null),
+    TESTS ? TESTS : fetch('/Vivarta_4D/rt/clinical/tests.json').then((r) => r.json()).catch(() => null)]);
   let host = $('#micro-lab');
   if (!host) { host = document.createElement('div'); host.id = 'micro-lab'; host.className = 'iv'; document.body.appendChild(host); }
   host.hidden = false;
@@ -30,7 +30,7 @@ function render(host) {
         <div class="bar">${Object.entries(I.sets).map(([k, v]) => `<button class="chip-btn ${k === S.set ? 'on' : ''}" data-set="${k}">${esc(v.title)}</button>`).join('')}
           <button class="primary small" id="ml-quiz">${S.quiz ? '■ Stop quiz' : '🎯 Identify quiz'}</button> ${S.score[1] ? `<span class="pill">score ${S.score[0]}/${S.score[1]}</span>` : ''}</div>
         <div class="bar"><button class="chip-btn ${S.cls === null ? 'on' : ''}" data-cls="">All classes</button>${Object.entries(labels).map(([k, v]) => `<button class="chip-btn ${S.cls === +k ? 'on' : ''}" data-cls="${k}">${esc(short(v))} <small>${D.items.filter((x) => x.cls === +k).length}</small></button>`).join('')}</div>
-        ${S.quiz ? quizHtml(D) : `<div class="ml-grid">${items.map((it) => `<figure class="ml-it ${S.cur === it.file ? 'on' : ''}" data-f="${it.file}"><img src="/meridian-4D/rt/imaging/micro/${S.set}/${it.file}" alt="${esc(labels[it.cls])}" loading="lazy"><figcaption>${esc(short(labels[it.cls]))}${getNotes(S.set, it.file).length ? ' 📝' : ''}</figcaption></figure>`).join('')}</div>`}
+        ${S.quiz ? quizHtml(D) : `<div class="ml-grid">${items.map((it) => `<figure class="ml-it ${S.cur === it.file ? 'on' : ''}" data-f="${it.file}"><img src="/Vivarta_4D/rt/imaging/micro/${S.set}/${it.file}" alt="${esc(labels[it.cls])}" loading="lazy"><figcaption>${esc(short(labels[it.cls]))}${getNotes(S.set, it.file).length ? ' 📝' : ''}</figcaption></figure>`).join('')}</div>`}
       </section>
       <aside class="iv-side ml-side" id="ml-side">${side(D)}</aside>
     </div>`;
@@ -49,7 +49,7 @@ const short = (s) => s.replace(/\(.*?\)/g, '').trim();
 function newQ(D) { const it = D.items[Math.floor(Math.random() * D.items.length)]; return { it, done: null }; }
 function quizHtml(D) {
   const q = S.quiz, L = D.labels;
-  return `<div class="ml-quiz"><div class="ml-view" id="ml-view"><img id="ml-img" src="/meridian-4D/rt/imaging/micro/${S.set}/${q.it.file}" alt="quiz image" draggable="false"></div>
+  return `<div class="ml-quiz"><div class="ml-view" id="ml-view"><img id="ml-img" src="/Vivarta_4D/rt/imaging/micro/${S.set}/${q.it.file}" alt="quiz image" draggable="false"></div>
     <p>Which ${S.set === 'pathmnist' ? 'tissue' : 'cell'} is this?</p><div class="bar">${Object.entries(L).map(([k, v]) => `<button class="ghost-btn ${q.done ? (+k === q.it.cls ? 'ml-right' : +k === q.done.pick ? 'ml-wrong' : '') : ''}" data-ans="${k}" ${q.done ? 'disabled' : ''}>${esc(short(v))}</button>`).join('')}</div>
     ${q.done ? `<p><b>${q.done.ok ? '✓ Correct' : '✗ Not quite'}</b>: this image is labelled <b>${esc(L[q.it.cls])}</b> in the dataset. The quoted descriptions on the right say what to look for. <button class="primary small" id="ml-next">Next image</button></p>` : ''}</div>`;
 }
@@ -60,7 +60,7 @@ function side(D) {
   const cls = S.cur ? D.items.find((x) => x.file === S.cur)?.cls : S.cls;
   const name = cls != null ? D.labels[cls] : null, n = name ? note(name) : null;
   const tests = (D.tests || []).map((t) => TESTS?.tests?.find((x) => x.name === t)).filter(Boolean);
-  return `${S.cur && !S.quiz ? `<div class="ml-view" id="ml-view"><img id="ml-img" src="/meridian-4D/rt/imaging/micro/${S.set}/${S.cur}" alt="${esc(name)}" draggable="false"><div id="ml-pins"></div></div>
+  return `${S.cur && !S.quiz ? `<div class="ml-view" id="ml-view"><img id="ml-img" src="/Vivarta_4D/rt/imaging/micro/${S.set}/${S.cur}" alt="${esc(name)}" draggable="false"><div id="ml-pins"></div></div>
       <div class="iv-row"><button class="ghost-btn" id="ml-zin">＋</button><button class="ghost-btn" id="ml-zout">－</button><button class="ghost-btn" id="ml-z1">1:1</button><button class="ghost-btn ${S.noteMode ? 'on' : ''}" id="ml-note">📝 Pin a note</button></div>
       <p class="fine">Scroll = zoom at the pointer · drag = pan · with “Pin a note” on, click the image to pin a floating note (drag it to move; saved in this browser).</p>` : ''}
     ${name ? `<h3>${esc(name)}</h3>` : '<p class="fine">Pick a class or an image to read how it is identified.</p>'}

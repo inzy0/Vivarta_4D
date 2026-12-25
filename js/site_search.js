@@ -24,7 +24,7 @@ export function initSearch() {
 
 async function index() {
   if (!IX) {
-    const d = await fetch('/meridian-4D/rt/search/index.json').then((r) => r.json()).catch(() => null);
+    const d = await fetch('/Vivarta_4D/rt/search/index.json').then((r) => r.json()).catch(() => null);
     IX = (d?.rows || []).map(([title, where, go, kind, words]) => ({ title, where, go, kind, words, lt: title.toLowerCase(), lw: `${where} ${words}`.toLowerCase() }));
   }
   return IX;

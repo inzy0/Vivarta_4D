@@ -174,7 +174,7 @@ export async function initStudio() {
     if (skinState === 2) { applySkin(M); return; }
     if (skinState === 0) { skinState = 1; setTimeout(() => { try { buildSkin(L); skinState = 2; if (L.M) applySkin(L.M); } catch (e) { console.error('soft-tissue blending', e); } }, 50); }
   });
-  try { ST.tb = await fetch('/meridian-4D/rt/training_system/bundle.json').then((x) => (x.ok ? x.json() : null)); } catch { ST.tb = null; }
+  try { ST.tb = await fetch('/Vivarta_4D/rt/training_system/bundle.json').then((x) => (x.ok ? x.json() : null)); } catch { ST.tb = null; }
   const am = ST.tb ? tbl('Anatomy_Map') : [];
   ST.moves = MOVES.map(([name, pos, side, act, A, B, note]) => ({ name, pos, side, act, A, B, note, am: am.find((x) => x['Base movement'] === name) }));
   // movements present in the workbook but not defined above still appear, as positions with roles

@@ -25,7 +25,7 @@ function addHalo(m, col) {
 
 export async function glowPanel(B, hooks) {
   const el = $('#br-glow'); if (!el) return;
-  let D; try { D = await (await fetch('/meridian-4D/rt/brain/glow.json')).json(); } catch { el.innerHTML = '<p class="muted">Feel &amp; move data not found.</p>'; return; }
+  let D; try { D = await (await fetch('/Vivarta_4D/rt/brain/glow.json')).json(); } catch { el.innerHTML = '<p class="muted">Feel &amp; move data not found.</p>'; return; }
   G = { B, D, hooks, state: null, tour: 0, live: false, liveT: 0, halos: [] };
   B.glow = new Map();
   B.glowTick = (t) => { // pulse: called from the render loop

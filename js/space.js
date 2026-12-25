@@ -23,7 +23,7 @@ let N = null, T = null, byName = {}, stage = 2;
 export async function startSpace() {
   const host = $('#space-body'); if (!host) return;
   if (!N) {
-    [N, T] = await Promise.all([fetch('/meridian-4D/rt/space/nasa.json').then((r) => r.json()).catch(() => null), fetch('/meridian-4D/rt/clinical/tests.json').then((r) => r.json()).catch(() => null)]);
+    [N, T] = await Promise.all([fetch('/Vivarta_4D/rt/space/nasa.json').then((r) => r.json()).catch(() => null), fetch('/Vivarta_4D/rt/clinical/tests.json').then((r) => r.json()).catch(() => null)]);
     (T?.tests || []).filter((t) => t.cat === 'space').forEach((t) => { byName[t.name] = t; });
   }
   render(host);

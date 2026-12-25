@@ -8,8 +8,8 @@ const $ = (s) => document.querySelector(s);
 // "Share Vivarta" card: the branded Vivarta QR (made from the logo; built and decode-checked by tools/share_card_build.py)
 function shareCard() {
   const training = /\/training-4D\//i.test(location.pathname);
-  const qr = training ? '/meridian-4D/img/share/qr-training-logo.svg' : '/meridian-4D/img/share/qr-vivarta-logo.svg';
-  const url = training ? 'https://inzy0.github.io/training-4D/' : 'https://inzy0.github.io/meridian-4D/';
+  const qr = training ? '/Vivarta_4D/img/share/qr-training-logo.svg' : '/Vivarta_4D/img/share/qr-vivarta-logo.svg';
+  const url = training ? 'https://inzy0.github.io/training-4D/' : 'https://inzy0.github.io/Vivarta_4D/';
   const short = url.replace(/^https:\/\//, '').replace(/\/$/, '');
   const name = training ? 'training-4d-qr' : 'vivarta-4d-qr';
   return `<section class="card about-share" id="about-share">
@@ -29,7 +29,7 @@ function shareCard() {
 export function startAbout() {
   const host = $('#about-body'); if (!host || host.dataset.ok) return; host.dataset.ok = '1';
   const pub = !!window.__STATIC_SITE;
-  const img = document.querySelector('.author img')?.getAttribute('src') || '/meridian-4D/img/author.jpg';
+  const img = document.querySelector('.author img')?.getAttribute('src') || '/Vivarta_4D/img/author.jpg';
   host.innerHTML = `
   <p class="safety-line" role="note">${SAFETY_LINE}. <a href="#about" data-jump="terms">Terms of use</a> · <a href="#about" data-jump="credits">Credits and licences</a></p>
   <section class="card about-hero">

@@ -21,7 +21,7 @@ const saveLog = () => { try { localStorage.setItem('nu-log', JSON.stringify(LOG)
 export async function initPlus(api) {
   A = api; LOG = loadLog();
   window.__nuPlus = { refresh: () => { track(); rehab(); }, sheet: () => sheet() };
-  if (!SUP) SUP = await fetch('/meridian-4D/rt/nutrition/supplements.json').then((r) => r.json()).catch(() => null);
+  if (!SUP) SUP = await fetch('/Vivarta_4D/rt/nutrition/supplements.json').then((r) => r.json()).catch(() => null);
   shelf(); supps(); rehab(); track();
 }
 

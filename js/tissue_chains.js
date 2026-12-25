@@ -12,7 +12,7 @@ const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 const C = { data: null, chain: null, ctx: null, runs: [], group: null, both: false, follow: false, labels: true, speed: 1, playAll: false, t0: 0, hold: -1, period: 8000 };
 
 export async function chainsPanel(P, T, md, focusSet) {
-  C.data ||= await fetch('/meridian-4D/rt/tissue/chains.json').then((r) => r.json()).catch(() => null);
+  C.data ||= await fetch('/Vivarta_4D/rt/tissue/chains.json').then((r) => r.json()).catch(() => null);
   if (!C.data) { P.innerHTML = '<section class="card"><p class="muted">Chain data not built yet (tools/fascial_chains_build.py).</p></section>'; return; }
   C.ctx = { P, T, md, focusSet };
   const D = C.data, groups = [...new Set(D.chains.map((c) => c.group))], ch = C.chain || D.chains[0];

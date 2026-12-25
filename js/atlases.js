@@ -28,12 +28,12 @@ function card(a) {
 }
 
 export async function atlasCards(host) {
-  const D = await fetch('/meridian-4D/rt/brain/studio/atlases.json').then((r) => r.json()).catch(() => null);
+  const D = await fetch('/Vivarta_4D/rt/brain/studio/atlases.json').then((r) => r.json()).catch(() => null);
   host.innerHTML = D ? `<p class="fine">${D.atlases.length} sources · every quote re-checked on its page on ${esc(D.checked)}</p>${D.atlases.map(card).join('')}` : '<p class="muted">Run tools/ext_atlases_build.py.</p>';
 }
 
 export async function bindAtlases(root) {
-  const D = await fetch('/meridian-4D/rt/brain/studio/atlases.json').then((r) => r.json()).catch(() => null);
+  const D = await fetch('/Vivarta_4D/rt/brain/studio/atlases.json').then((r) => r.json()).catch(() => null);
   const body = root.querySelector('#at-body'), meta = root.querySelector('#at-meta');
   if (!D) { body.innerHTML = '<p class="muted">Run tools/ext_atlases_build.py.</p>'; meta.textContent = ''; return; }
   meta.textContent = `${D.atlases.length} atlases · checked ${D.checked}`;

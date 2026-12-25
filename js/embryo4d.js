@@ -31,11 +31,11 @@ function whoAt(gaWeek) {
   return { w: row('weight')[5], w10: row('weight')[3], w90: row('weight')[7], hc: row('head')[5], fl: row('femur')[5], hl: row('humerus')[5] };
 }
 function videoHtml(v) {
-  return `<figure class="life-vid e4-vid"><video src="/meridian-4D/rt/life/e4/${esc(v.file)}" controls preload="metadata" loop muted playsinline></video>
+  return `<figure class="life-vid e4-vid"><video src="/Vivarta_4D/rt/life/e4/${esc(v.file)}" controls preload="metadata" loop muted playsinline></video>
     <figcaption><b>${esc(v.what)}</b> — ${esc((v.description || '').slice(0, 220))}${v.author ? ' · ' + esc(v.author.slice(0, 90)) : ''} · ${esc(v.note)} · <a href="${esc(v.page)}" target="_blank" rel="noopener noreferrer">${esc(v.licence)} ↗</a></figcaption></figure>`;
 }
 function imageHtml(m) {
-  return `<figure class="e4-img ${m.sensitive ? 'e4-sens' : ''}"><div class="e4-imgwrap"><img src="/meridian-4D/rt/life/e4/${esc(m.file)}" alt="${esc(m.what)}" loading="lazy">${m.sensitive ? '<button class="e4-reveal">Real specimen photo — tap to show</button>' : ''}</div>
+  return `<figure class="e4-img ${m.sensitive ? 'e4-sens' : ''}"><div class="e4-imgwrap"><img src="/Vivarta_4D/rt/life/e4/${esc(m.file)}" alt="${esc(m.what)}" loading="lazy">${m.sensitive ? '<button class="e4-reveal">Real specimen photo — tap to show</button>' : ''}</div>
     <figcaption><b>${esc(m.what)}</b> — ${esc((m.description || '').slice(0, 200))}${m.author ? ' · ' + esc(m.author.slice(0, 80)) : ''} · <a href="${esc(m.page)}" target="_blank" rel="noopener noreferrer">${esc(m.licence)} ↗</a></figcaption></figure>`;
 }
 const mediaOf = (group, kind = 'videos') => (MEDIA?.[kind] || []).filter((v) => v.group === group);
@@ -433,10 +433,10 @@ let openTab = () => {};
 export async function embryo4d(host) {
   if (!host) return;
   const [e, m, emb, at] = await Promise.all([
-    fetch('/meridian-4D/rt/life/embryo4d.json').then((r) => r.json()),
-    fetch('/meridian-4D/rt/life/e4/media.json').then((r) => r.json()).catch(() => null),
-    fetch('/meridian-4D/rt/life/embryo.json').then((r) => r.json()).catch(() => null),
-    fetch('/meridian-4D/rt/life/embryo_atlas.json').then((r) => r.json()).catch(() => null),
+    fetch('/Vivarta_4D/rt/life/embryo4d.json').then((r) => r.json()),
+    fetch('/Vivarta_4D/rt/life/e4/media.json').then((r) => r.json()).catch(() => null),
+    fetch('/Vivarta_4D/rt/life/embryo.json').then((r) => r.json()).catch(() => null),
+    fetch('/Vivarta_4D/rt/life/embryo_atlas.json').then((r) => r.json()).catch(() => null),
   ]);
   E = e; MEDIA = m; EMB = emb; ATLAS = at;
   host.innerHTML = `<div class="e4-tabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" data-t="${k}">${t}</button>`).join('')}</div>${TABS.map(([k]) => `<div class="e4-pane" data-p="${k}" hidden></div>`).join('')}`;

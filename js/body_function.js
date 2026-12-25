@@ -17,7 +17,7 @@ let M = null, D = null, F = { flows: [], labels: [], proxies: {}, others: 'fade'
 
 export async function setupFunction(m) {
   M = m;
-  try { D = await fetch('/meridian-4D/rt/molecular/body_function.json').then((r) => r.json()); } catch { return; }
+  try { D = await fetch('/Vivarta_4D/rt/molecular/body_function.json').then((r) => r.json()); } catch { return; }
   F.byId = Object.fromEntries(D.links.map((l) => [l.id, l]));
   F.group = new THREE.Group(); M.scene.add(F.group);
   const host = $('#mol-func'); const C = D.counts;

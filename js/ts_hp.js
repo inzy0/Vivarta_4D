@@ -12,7 +12,7 @@ const $ = (s, r = document) => r.querySelector(s);
 let D = null;
 async function data() {
   if (D) return D;
-  const r = await fetch('/meridian-4D/rt/performance/performance.json'); if (!r.ok) throw new Error('High-performance data not built (tools/performance_build.py)');
+  const r = await fetch('/Vivarta_4D/rt/performance/performance.json'); if (!r.ok) throw new Error('High-performance data not built (tools/performance_build.py)');
   D = await r.json(); return D;
 }
 const store = {
@@ -458,7 +458,7 @@ function links(p) {
     <a href="https://scholar.google.com/scholar?q=${encodeURIComponent(`author:"${w.full.replace(/\./g, '')}"`)}" target="_blank" rel="noopener">Scholar</a></span>`).join('');
 }
 async function people(main, args) {
-  if (!PD) { const r = await fetch('/meridian-4D/rt/performance/people.json'); if (!r.ok) { main.innerHTML = '<section class="card"><p class="muted">People data not built (tools/people_build.py).</p></section>'; return; } PD = await r.json(); }
+  if (!PD) { const r = await fetch('/Vivarta_4D/rt/performance/people.json'); if (!r.ok) { main.innerHTML = '<section class="card"><p class="muted">People data not built (tools/people_build.py).</p></section>'; return; } PD = await r.json(); }
   const sel = args[0] || '', field = store.get('pp-field', ''), q = store.get('pp-q', '');
   const nQ = PD.people.reduce((a, p) => a + p.methods.reduce((b, m) => b + m.quotes.length, 0), 0);
   const per = Object.fromEntries(PD.fields.map((f) => [f, PD.people.filter((p) => p.field === f).length]));

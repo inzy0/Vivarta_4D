@@ -72,8 +72,8 @@ function weekPanel(host) {
     host.querySelectorAll('.em-wk').forEach((b) => b.classList.toggle('on', +b.dataset.i === i));
     host.querySelector('.em-draw').innerHTML = drawing(w.a);
     const ke = keyEvents(w);
-    const media = ke.flatMap((e) => [...(VID[e.imgkey] || []).map((v) => `<figure class="life-vid sm"><video src="/meridian-4D/rt/life/vid/${esc(v.file)}" autoplay loop muted playsinline preload="metadata"></video><figcaption>${esc(v.title)} · <a href="${esc(v.page)}" target="_blank" rel="noopener noreferrer">${esc(v.licence)} ↗</a></figcaption></figure>`),
-      ...(IMG[e.imgkey] || []).slice(0, 1).map((m) => `<figure class="life-fig"><img loading="lazy" src="/meridian-4D/rt/life/img/${esc(m.file)}" alt="${esc(m.title)}"><figcaption>${esc(m.title)}${m.author ? ' · ' + esc(m.author) : ''} · <a href="${esc(m.page)}" target="_blank" rel="noopener noreferrer">${esc(m.licence)} ↗</a></figcaption></figure>`)]);
+    const media = ke.flatMap((e) => [...(VID[e.imgkey] || []).map((v) => `<figure class="life-vid sm"><video src="/Vivarta_4D/rt/life/vid/${esc(v.file)}" autoplay loop muted playsinline preload="metadata"></video><figcaption>${esc(v.title)} · <a href="${esc(v.page)}" target="_blank" rel="noopener noreferrer">${esc(v.licence)} ↗</a></figcaption></figure>`),
+      ...(IMG[e.imgkey] || []).slice(0, 1).map((m) => `<figure class="life-fig"><img loading="lazy" src="/Vivarta_4D/rt/life/img/${esc(m.file)}" alt="${esc(m.title)}"><figcaption>${esc(m.title)}${m.author ? ' · ' + esc(m.author) : ''} · <a href="${esc(m.page)}" target="_blank" rel="noopener noreferrer">${esc(m.licence)} ↗</a></figcaption></figure>`)]);
     host.querySelector('.em-media').innerHTML = media.slice(0, 3).join('');
     const cnt = { basic: 0, depth: 0, adv: 0 }; w.items.forEach((x) => cnt[x.lvl]++);
     const items = w.items.filter((x) => x.lvl === lvl);
@@ -210,7 +210,7 @@ function organCard(id) {
 
 export async function embryology(host, life, img, vid) {
   L = life; IMG = img || {}; VID = vid || {};
-  try { E = await (await fetch('/meridian-4D/rt/life/embryo.json')).json(); } catch { host.innerHTML = '<p class="muted">Embryology data not found.</p>'; return; }
+  try { E = await (await fetch('/Vivarta_4D/rt/life/embryo.json')).json(); } catch { host.innerHTML = '<p class="muted">Embryology data not found.</p>'; return; }
   const nq = E.weeks.reduce((a, w) => a + w.items.length, 0) + E.organs.reduce((a, o) => a + o.intro.length + o.origin.length + o.dev.length + o.mol.length + o.wrong.length + o.weeks.length, 0);
   host.innerHTML = `<div class="lt-tabs">${[['wk', '📅 Week by week'], ['ly', '🧫 Germ layers → organs'], ['mp', '🗺️ Organ development map'], ['sc', '🌱 Stem cells on demand']].map(([k, n], i) => `<button class="chip-btn${i ? '' : ' on'}" data-em="${k}">${n}</button>`).join('')}</div>
     <div class="em-pane" data-p="wk"></div><div class="em-pane" data-p="ly" hidden></div><div class="em-pane" data-p="mp" hidden></div><div class="em-pane" data-p="sc" hidden></div>

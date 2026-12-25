@@ -21,7 +21,7 @@ let P = null, CHECK = null;
 export async function startNutrition() {
   const host = $('#nutrition-body'); if (!host) return;
   if (!N) {
-    N = await fetch('/meridian-4D/rt/nutrition/nutrition.json').then((r) => r.json()).catch(() => null);
+    N = await fetch('/Vivarta_4D/rt/nutrition/nutrition.json').then((r) => r.json()).catch(() => null);
     if (!N) { host.innerHTML = '<p class="muted">Nutrition data not built (tools/nutrition_build.py).</p>'; return; }
     P = load('nu-plan', DEF_PLAN); CHECK = load('nu-check', {});
   }
@@ -286,7 +286,7 @@ function foodTotals(list) {
 // ------------------------------------------------------------------ foods (USDA)
 async function foods() {
   if (!F) {
-    const d = await fetch('/meridian-4D/rt/nutrition/foods.json').then((r) => r.json()).catch(() => null);
+    const d = await fetch('/Vivarta_4D/rt/nutrition/foods.json').then((r) => r.json()).catch(() => null);
     if (!d) return null;
     const ix = Object.fromEntries(d.cols.map((c, i) => [c, i]));
     F = { ...d, ix, rows: d.rows.map((r) => ({ id: r[0], name: r[1], cat: r[2], lc: r[1].toLowerCase(), v: r })) };

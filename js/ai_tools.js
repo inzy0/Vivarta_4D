@@ -35,7 +35,7 @@ function card(x) {
 }
 
 export async function bindAiTools(root) {
-  const D = await fetch('/meridian-4D/rt/ai/ai_tools.json').then((r) => r.json()).catch(() => null);
+  const D = await fetch('/Vivarta_4D/rt/ai/ai_tools.json').then((r) => r.json()).catch(() => null);
   const body = root.querySelector('#ai-body');
   if (!D) { body.innerHTML = '<p class="muted">Directory not available.</p>'; return; }
   root.querySelector('#ai-meta').textContent = `${D.items.length} tools and models · sources read ${D.checked}`;

@@ -102,7 +102,7 @@ async function phases(main, args) {
     $('#gt-status').innerHTML = g.rows.map((r) => `<div class="gate ${r.status.includes('CURRENT') ? 'current' : r.cumulative ? 'passed' : 'locked'}"><b style="color:${STAGE_COL[r.phase[0]]}">${esc(r.phase)}</b><span>${esc(r.name)}${r.unmet.length ? `<div class="mini" style="color:var(--warn)">needs ${esc(r.unmet.join(' · '))}</div>` : ''}</span><span class="pill ${r.status.includes('CURRENT') ? 'acc' : r.cumulative ? 'ok' : ''}">${esc(r.status)}</span></div>`).join(''); };
   form(); status();
   $('#gt-save').onclick = async () => { try { const r = await post('profile', S.prof); $('#gt-msg').textContent = `Saved ${r.saved} to data/anatomy_lab/training_system/profile.json (this machine only).`; } catch (e) { $('#gt-msg').textContent = e.message; } };
-  $('#gt-reset').onclick = async () => { const w = await fetch('/meridian-4D/rt/training_system/profile_workbook.json').then((r) => r.json()); S.prof.metrics = w.metrics; await refreshCompute(); form(); status(); };
+  $('#gt-reset').onclick = async () => { const w = await fetch('/Vivarta_4D/rt/training_system/profile_workbook.json').then((r) => r.json()); S.prof.metrics = w.metrics; await refreshCompute(); form(); status(); };
   phaseCard(code);
   // dose small multiples
   const PD = T('Phase_Dose'), series = [['%1RM start', '%1RM end', '%1RM (MVC in stage 1)', 100, '#ffc067'], ['Contacts start', 'Contacts end', 'plyo contacts', null, '#ff8fa3'], ['Conditioning min start', 'Conditioning min end', 'conditioning min', null, '#64e6a8'], ['Sport min start', 'Sport min end', 'sport min', null, '#6fd3ff'], ['Mobility hold s start', 'Mobility hold s end', 'mobility hold s', null, '#b49bff'], ['Activation s start', 'Activation s end', 'activation s', null, '#7cf0e0']];

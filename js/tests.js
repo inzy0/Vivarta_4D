@@ -15,7 +15,7 @@ let D = null, byId = {}, cat = 'all', sys = null, cur = null, subs = false;
 
 export async function startTests(openId) {
   if (!D) {
-    D = await (await fetch('/meridian-4D/rt/clinical/tests.json')).json();
+    D = await (await fetch('/Vivarta_4D/rt/clinical/tests.json')).json();
     D.tests.forEach((t) => { byId[t.id] = t; });
     buildUI();
   }

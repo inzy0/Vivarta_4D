@@ -260,7 +260,7 @@ function wheel(el) {
 
 // ------------------------------------------------------------------ section
 export async function lifeTrees(host) {
-  try { D = await (await fetch('/meridian-4D/rt/life/lifetree.json')).json(); } catch { host.innerHTML = '<p class="muted">Tree data not found.</p>'; return; }
+  try { D = await (await fetch('/Vivarta_4D/rt/life/lifetree.json')).json(); } catch { host.innerHTML = '<p class="muted">Tree data not found.</p>'; return; }
   const nCells = Object.keys(D.cells).length;
   host.innerHTML = `<div class="lt-tabs" role="tablist">
       <button class="chip-btn on" data-lt="cells">🌳 Cell family tree</button>

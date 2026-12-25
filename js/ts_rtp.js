@@ -155,10 +155,10 @@ async function protocol(n) {
 // Links each return-to-performance condition to the cited diagnostic decision rules / special tests for that
 // injury. Data is the single source of truth: /rt/clinical/injuries.json (tools/injuries_build.py) - every figure
 // is quoted exactly as its source reports it, nothing duplicated or re-typed here. The static export rewrites the
-// '/meridian-4D/rt/' path to '/<base>/rt/', so this works on the local server and the public site alike.
+// '/Vivarta_4D/rt/' path to '/<base>/rt/', so this works on the local server and the public site alike.
 async function loadInjuries() {
   if (INJ !== null) return INJ;
-  try { INJ = await (await fetch('/meridian-4D/rt/clinical/injuries.json')).json(); }
+  try { INJ = await (await fetch('/Vivarta_4D/rt/clinical/injuries.json')).json(); }
   catch (e) { console.warn('injuries.json', e); INJ = { items: [], sources: {}, regions: [] }; }
   return INJ;
 }

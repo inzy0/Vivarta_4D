@@ -15,7 +15,7 @@
 // (no hardware sync), so fast movements can differ by up to one frame
 // (~33 ms at 30 fps).
 
-import { FilesetResolver, PoseLandmarker } from '/meridian-4D/rt/vendor/mediapipe/vision_bundle.mjs';
+import { FilesetResolver, PoseLandmarker } from '/Vivarta_4D/rt/vendor/mediapipe/vision_bundle.mjs';
 
 const cams = [];            // { id, label, video, lm, res, t, n, fps, q, locked, resid, used }
 let fileset = null, modelFile = 'pose_landmarker_full.task', minGapMs = 0; // minGapMs: per-camera detection cap (low-power PCs)
@@ -33,14 +33,14 @@ export function setMulticamModel(file) { modelFile = file; }
 export async function addCamera(deviceId, label) {
   if (cams.length >= 3) throw new Error('Up to 3 extra cameras (4 in total)');
   if (cams.some((c) => c.id === deviceId)) return;
-  fileset ||= await FilesetResolver.forVisionTasks('/meridian-4D/rt/vendor/mediapipe/wasm');
+  fileset ||= await FilesetResolver.forVisionTasks('/Vivarta_4D/rt/vendor/mediapipe/wasm');
   // camera first (fails fast if the device is busy or gone), then the detector: GPU, falling back to CPU
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
   catch (e) { throw new Error(`${label}: ${e.name === 'NotReadableError' ? 'camera is busy (used by another app or tab)' : e.name === 'OverconstrainedError' ? 'camera not found' : e.message}`); }
   let lm, delegate = 'GPU';
-  try { lm = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: `/meridian-4D/rt/models/${modelFile}`, delegate }, runningMode: 'VIDEO', numPoses: 1 }); }
-  catch { delegate = 'CPU'; lm = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: `/meridian-4D/rt/models/${modelFile}`, delegate }, runningMode: 'VIDEO', numPoses: 1 }); }
+  try { lm = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: `/Vivarta_4D/rt/models/${modelFile}`, delegate }, runningMode: 'VIDEO', numPoses: 1 }); }
+  catch { delegate = 'CPU'; lm = await PoseLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: `/Vivarta_4D/rt/models/${modelFile}`, delegate }, runningMode: 'VIDEO', numPoses: 1 }); }
   const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.srcObject = stream; await video.play();
   const c = { id: deviceId, label, video, lm, delegate, res: null, t: 0, lastVT: -1, n: 0, fpsT: performance.now(), fps: 0, q: null, locked: null, resid: null, used: 0, capT: null, fresh: false, lag: null, hist: [], err: null };
   stream.getVideoTracks()[0].addEventListener('ended', () => { c.err = 'disconnected'; removeCamera(deviceId); });

@@ -21,7 +21,7 @@ const KIND = {
 
 // ================================================================= VALIDATION
 async function validation(main) {
-  const V = await fetch('/meridian-4D/rt/training_system/validation.json').then((r) => r.json());
+  const V = await fetch('/Vivarta_4D/rt/training_system/validation.json').then((r) => r.json());
   const by = V.summary.by_kind;
   main.innerHTML = `${header('Validation', `Real checks run by the build on ${esc(V.built)}: ${V.summary.passed} of ${V.summary.checks} pass. Every number is a count from the data, not rounded. Validation here means the app reproduces and links the workbook correctly; it does not validate the training content clinically.`, 'System')}
     <div class="kpis">${Object.entries(by).map(([k, [ok, n]]) => `<div class="kpi" style="--c:${ok === n ? '#64e6a8' : k === 'coverage' ? '#6fd3ff' : '#ffc067'};cursor:default"><b>${ok}/${n}</b><span>${esc(KIND[k]?.[0] || k)}</span><small>${esc(KIND[k]?.[1] || '')}</small></div>`).join('')}</div>
@@ -122,7 +122,7 @@ async function profile(main) {
   $('#pf-ph').onchange = async () => { P.manual_phase = $('#pf-ph').value; await refreshCompute(); ph(); };
   $('#pf-c').onchange = () => { (P.planner ||= {}).condition = $('#pf-c').value; }; $('#pf-s').onchange = () => { (P.planner ||= {}).sport = $('#pf-s').value; }; $('#pf-seed').onchange = () => { (P.planner ||= {}).seed = +$('#pf-seed').value; };
   $('#pf-save').onclick = async () => { try { const r = await post('profile', P); $('#pf-msg').textContent = `Saved ${r.saved} to data/anatomy_lab/training_system/profile.json`; } catch (e) { $('#pf-msg').textContent = e.message; } };
-  $('#pf-wb').onclick = async () => { const w = await fetch('/meridian-4D/rt/training_system/profile_workbook.json').then((r) => r.json()); Object.keys(P).forEach((k) => delete P[k]); Object.assign(P, w); await refreshCompute(); profile(main); };
+  $('#pf-wb').onclick = async () => { const w = await fetch('/Vivarta_4D/rt/training_system/profile_workbook.json').then((r) => r.json()); Object.keys(P).forEach((k) => delete P[k]); Object.assign(P, w); await refreshCompute(); profile(main); };
   void ring;
 }
 
@@ -157,7 +157,7 @@ async function sync(main) {
 }
 // Public site: the workbook copy is fixed (privacy-cleaned); syncing a workbook is part of the owner's local app.
 async function syncPublic(main) {
-  const v = await fetch('/meridian-4D/rt/training_system/validation.json').then((r) => r.json()).catch(() => ({}));
+  const v = await fetch('/Vivarta_4D/rt/training_system/validation.json').then((r) => r.json()).catch(() => ({}));
   const sum = v.summary || {}, n = Array.isArray(v.checks) ? v.checks.length : null, ok = Array.isArray(v.checks) ? v.checks.filter((c) => c.ok === true || c.pass === true || c.status === 'pass').length : null;
   const tables = Object.entries(S.B?.tables || {}).map(([k, t]) => [k, Array.isArray(t?.rows) ? t.rows.length : null]).filter(([, x]) => x != null).sort((a, b) => b[1] - a[1]);
   const acct = window.__ACCOUNT?.name;

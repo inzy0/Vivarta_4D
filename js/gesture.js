@@ -1,7 +1,7 @@
 // Hands-free control — drive the whole site with hand gestures, no mouse required.
 //
 // Uses the same on-device MediaPipe HandLandmarker already vendored for the Live Mirror
-// (/meridian-4D/rt/vendor/mediapipe + /rt/models/hand_landmarker.task, two hands, 21 landmarks each).
+// (/Vivarta_4D/rt/vendor/mediapipe + /rt/models/hand_landmarker.task, two hands, 21 landmarks each).
 // Tracking runs in WebAssembly in this browser: no camera frames ever leave this machine.
 // It works on every tab without per-tab wiring by SYNTHESISING real input events (pointer / mouse / click / wheel)
 // at the cursor, so a 3D canvas, a button, a slider or a scroll area reacts exactly as it would to a mouse.
@@ -304,9 +304,9 @@ async function start() {
   if (booting || S.on) return; booting = true; setChip('starting');
   try {
     if (!hl) {
-      const { FilesetResolver, HandLandmarker } = await import('/meridian-4D/rt/vendor/mediapipe/vision_bundle.mjs');
-      const fs = await FilesetResolver.forVisionTasks('/meridian-4D/rt/vendor/mediapipe/wasm');
-      hl = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: '/meridian-4D/rt/models/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.6 });
+      const { FilesetResolver, HandLandmarker } = await import('/Vivarta_4D/rt/vendor/mediapipe/vision_bundle.mjs');
+      const fs = await FilesetResolver.forVisionTasks('/Vivarta_4D/rt/vendor/mediapipe/wasm');
+      hl = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: '/Vivarta_4D/rt/models/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.6 });
     }
     stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false });
     video = el.video; video.srcObject = stream; await video.play();

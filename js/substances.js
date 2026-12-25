@@ -8,7 +8,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 let D = null, grp = 'all', cur = null;
 
 export async function startSubstances() {
-  D ||= await fetch('/meridian-4D/rt/clinical/longevity.json').then((r) => r.json());
+  D ||= await fetch('/Vivarta_4D/rt/clinical/longevity.json').then((r) => r.json());
   const counts = {}; D.substances.forEach((s) => { counts[s.group] = (counts[s.group] || 0) + 1; });
   $('#ts-cats').innerHTML = `<button class="ghost-btn ${grp === 'all' ? 'on' : ''}" data-g="all">All substances <small>${D.substances.length}</small></button>` +
     Object.entries(D.groups).map(([k, v]) => `<button class="ghost-btn ${grp === k ? 'on' : ''}" data-g="${k}">${esc(v)} <small>${counts[k] || 0}</small></button>`).join('');

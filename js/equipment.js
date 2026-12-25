@@ -30,7 +30,7 @@ const EQ = { cat: null, item: null, p: {}, group: null, loads: [], info: null, h
 
 export async function initEquipment() {
   const host = $('#eq-card'); if (!host) return;
-  try { EQ.cat = await (await fetch('/meridian-4D/rt/exercises/equipment.json')).json(); } catch (e) { host.querySelector('#eq-body').textContent = `Equipment catalogue not available: ${e.message}`; return; }
+  try { EQ.cat = await (await fetch('/Vivarta_4D/rt/exercises/equipment.json')).json(); } catch (e) { host.querySelector('#eq-body').textContent = `Equipment catalogue not available: ${e.message}`; return; }
   const fams = [...new Set(EQ.cat.items.map((i) => i.family))];
   $('#eq-pick').innerHTML = '<option value="">— none —</option>' + fams.map((f) => `<optgroup label="${esc(f)}">${EQ.cat.items.filter((i) => i.family === f).map((i) => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</optgroup>`).join('');
   $('#eq-pick').onchange = () => choose($('#eq-pick').value);

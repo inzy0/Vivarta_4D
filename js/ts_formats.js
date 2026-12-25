@@ -13,7 +13,7 @@ const $ = (s, r = document) => r.querySelector(s);
 let D = null;
 async function data() {
   if (D) return D;
-  const r = await fetch('/meridian-4D/rt/performance/performance.json'); if (!r.ok) throw new Error('High-performance data not built (tools/performance_build.py)');
+  const r = await fetch('/Vivarta_4D/rt/performance/performance.json'); if (!r.ok) throw new Error('High-performance data not built (tools/performance_build.py)');
   D = await r.json(); return D;
 }
 const store = {

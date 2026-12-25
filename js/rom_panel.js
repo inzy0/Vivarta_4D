@@ -12,7 +12,7 @@ export const offPlane = (t) => Number.isFinite(t?.oop) && t.oop > (RomSettings.t
 const OFF = '<span class="rom-low" title="The segment is out of this movement&rsquo;s plane: no valid angle in it">off plane</span>';
 const fa = (x, u = '°') => (Number.isFinite(x) ? `${Math.abs(x).toFixed(1)}${u === '°' ? '°' : ' cm'}` : '—');
 let NORMS = null;
-const normsReady = fetch('/meridian-4D/rt/biomech/rom_norms.json').then((r) => (r.ok ? r.json() : null)).then((d) => { NORMS = d?.norms || {}; }).catch(() => { NORMS = {}; });
+const normsReady = fetch('/Vivarta_4D/rt/biomech/rom_norms.json').then((r) => (r.ok ? r.json() : null)).then((d) => { NORMS = d?.norms || {}; }).catch(() => { NORMS = {}; });
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
 

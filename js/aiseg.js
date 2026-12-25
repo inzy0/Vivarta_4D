@@ -55,7 +55,7 @@ async function callApi(q) {
 }
 
 export async function openAiSeg(opts = {}) {
-  const R = await getJSON('/meridian-4D/rt/imaging/aiseg/results.json'), idx = await getJSON('/meridian-4D/rt/imaging/body_mri/index.json');
+  const R = await getJSON('/Vivarta_4D/rt/imaging/aiseg/results.json'), idx = await getJSON('/Vivarta_4D/rt/imaging/body_mri/index.json');
   if (!R || !R.rows?.length || !idx) { alert('AI segmentation results are not built yet (tools/medseg_run.py).'); return; }
   let host = $('#aiseg');
   if (!host) { host = document.createElement('div'); host.id = 'aiseg'; host.className = 'iv'; document.body.appendChild(host); }
@@ -94,18 +94,18 @@ export async function openAiSeg(opts = {}) {
   $('#as-mod', host).innerHTML = avail.map((m) => `<option value="${m.k}">${esc(m.name)} — ${esc(m.prompt)}</option>`).join('');
   async function loadPred() {
     const key = `${S.sid}|${S.model}`, m = MODS.find((x) => x.k === S.model);
-    if (!(key in S.preds)) { try { S.preds[key] = await getBytes(`/meridian-4D/rt/imaging/aiseg/${m.file(S.sid)}.u8.gz`); } catch { S.preds[key] = null; } }
+    if (!(key in S.preds)) { try { S.preds[key] = await getBytes(`/Vivarta_4D/rt/imaging/aiseg/${m.file(S.sid)}.u8.gz`); } catch { S.preds[key] = null; } }
     S.pred = S.preds[key];
   }
   const rowsOf = (sid) => R.rows.filter((r) => r.sid === sid).sort((a, b) => a.structure.localeCompare(b.structure));
   async function loadScan(sid) {
     S.sid = sid; const m = idx.subjects[sid];
     $('#as-hud', host).textContent = 'Loading scan…';
-    const [v, l] = await Promise.all([getBytes(`/meridian-4D/rt/imaging/body_mri/${sid}.u8`), getBytes(`/meridian-4D/rt/imaging/body_mri/${sid}_labels.u8`)]);
+    const [v, l] = await Promise.all([getBytes(`/Vivarta_4D/rt/imaging/body_mri/${sid}.u8`), getBytes(`/Vivarta_4D/rt/imaging/body_mri/${sid}_labels.u8`)]);
     S.vol = v; S.lab = l; S.shape = m.shape_zyx; S.sp = m.spacing_mm_zyx;
     S.preds = {}; await loadPred();
     S.bundles = {};
-    for (const b of (R.bundles || []).filter((x) => x.sid === sid)) { try { S.bundles[b.bundle] = { row: b, m: await getBytes(`/meridian-4D/rt/imaging/aiseg/bundle_${b.bundle === 'mindgrab' ? 'mindgrab' : 'prostate'}_${sid}.u8.gz`) }; } catch { /* missing file */ } }
+    for (const b of (R.bundles || []).filter((x) => x.sid === sid)) { try { S.bundles[b.bundle] = { row: b, m: await getBytes(`/Vivarta_4D/rt/imaging/aiseg/bundle_${b.bundle === 'mindgrab' ? 'mindgrab' : 'prostate'}_${sid}.u8.gz`) }; } catch { /* missing file */ } }
     const rows = rowsOf(sid);
     $('#as-st', host).innerHTML = rows.map((r) => `<option value="${r.code}">${esc(nice(r.structure))}</option>`).join('');
     const want = opts.structure && rows.find((r) => r.structure === opts.structure); opts.structure = null;

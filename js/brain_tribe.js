@@ -8,7 +8,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const B = '/meridian-4D/rt/brain/tribe/';
+const B = '/Vivarta_4D/rt/brain/tribe/';
 const NETCOL = ['#781286', '#4682b4', '#00760e', '#c43afa', '#dcf8a4', '#e69422', '#cd3e4e']; // Yeo 2011 network colours (CBIG colour table)
 const GROUPS = { speech: 'With speech', sound: 'Sound, no speech (video + sound)', text: 'Text only (words → Llama)', silent: 'Silent video (microscopy and embryology)' };
 const destName = (s) => String(s || '').replace(/^G_and_S_/, 'gyrus and sulcus: ').replace(/^G_/, 'gyrus: ').replace(/^S_/, 'sulcus: ').replace(/^Lat_Fis/, 'lateral fissure').replace(/^Pole_/, 'pole: ').replace(/_/g, ' ');

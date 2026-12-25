@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const BR = '/meridian-4D/rt/brain/';
+const BR = '/Vivarta_4D/rt/brain/';
 const NODE_PAL = ['#ff5d8f', '#4cc9f0', '#ffd166', '#06d6a0', '#b388ff', '#f78c6b', '#80ffdb', '#e9ff70', '#ff9e00', '#70d6ff'];
 const STATUS = { confirmed: ['#06d6a0', 'Confirmed by this atlas'], weak: ['#ffd166', 'Weak: 1-2 streamlines'], unconfirmed: ['#ff6b6b', 'Not confirmed by this atlas'], relay: ['#8aa0b8', 'Relay: too small for this atlas'] };
 const KIND_ORDER = ['Loop', 'Network', 'Route'];

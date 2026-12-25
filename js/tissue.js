@@ -31,8 +31,8 @@ export async function startTissue() {
       <div class="layers lab-bar" id="tis-bar"></div></section>
     <aside class="side tis-side"><section class="card"><div class="bar tis-tabs">${[['explore', 'Explore'], ['chains', 'Fascial chains'], ['map', 'Tendon map'], ['lab', '4D lab'], ['plan', 'Plan'], ['learn', 'Learn'], ['cards', 'Cards'], ['src', 'Sources']].map(([k, v], i) => `<button class="chip-btn ${i ? '' : 'on'}" data-t="${k}">${v}</button>`).join('')}</div></section><div id="tis-panel"></div></aside>`;
   host.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { host.querySelectorAll('[data-t]').forEach((x) => x.classList.toggle('on', x === b)); panel(b.dataset.t); }));
-  const [book, know] = await Promise.all([fetch('/meridian-4D/rt/tissue/booklet.json').then((r) => r.json()).catch(() => null), fetch('/meridian-4D/rt/tissue/knowledge.json').then((r) => r.json()).catch(() => null)]);
-  T.book = book; T.know = know; T.books = await fetch('/meridian-4D/rt/tissue/booklets.json').then((r) => r.json()).catch(() => ({ books: [], rule: '' }));
+  const [book, know] = await Promise.all([fetch('/Vivarta_4D/rt/tissue/booklet.json').then((r) => r.json()).catch(() => null), fetch('/Vivarta_4D/rt/tissue/knowledge.json').then((r) => r.json()).catch(() => null)]);
+  T.book = book; T.know = know; T.books = await fetch('/Vivarta_4D/rt/tissue/booklets.json').then((r) => r.json()).catch(() => ({ books: [], rule: '' }));
   panel('explore');
   await scene3d();
 }
@@ -61,7 +61,7 @@ async function scene3d() {
     scene.add(m); T.meshes.push(m); (kind === 'bone' ? T.bones : kind === 'tendon' ? T.tendons : T.muscles).push(m);
   }
   status.textContent = 'Loading tendons, ligaments, fascia and bursae…';
-  const meta = await fetch('/meridian-4D/rt/tissue/tissue.json').then((r) => r.json()), buf = await fetch('/meridian-4D/rt/tissue/tissue.bin').then((r) => r.arrayBuffer());
+  const meta = await fetch('/Vivarta_4D/rt/tissue/tissue.json').then((r) => r.json()), buf = await fetch('/Vivarta_4D/rt/tissue/tissue.bin').then((r) => r.arrayBuffer());
   const pos = new Float32Array(buf, 0, meta.vertices * 3), idx = new Uint32Array(buf, meta.pos_bytes, meta.indices);
   for (const p of meta.parts) {
     const arr = new Float32Array(p.vCount * 3);
@@ -75,7 +75,7 @@ async function scene3d() {
   }
   T.meta = meta;
   // peripheral nerves (Z-Anatomy curves), loaded lazily from the Brain map's file
-  fetch('/meridian-4D/rt/brain/z_nerves.json').then((r) => (r.ok ? r.json() : null)).then((Z) => {
+  fetch('/Vivarta_4D/rt/brain/z_nerves.json').then((r) => (r.ok ? r.json() : null)).then((Z) => {
     if (!Z) return;
     for (const o of Z.objects) {
       if (o.type !== 'CURVE' || /cord|Spinal cord/i.test(o.group)) continue;
@@ -302,7 +302,7 @@ function plan(P) {
 // ---- learn: booklet reader
 // booklet picker: the owner's Tendon Booklet, then the open-library booklets (quoted sentences only)
 async function learn(P) {
-  T.books ||= await fetch('/meridian-4D/rt/tissue/booklets.json').then((r) => r.json()).catch(() => ({ books: [] }));
+  T.books ||= await fetch('/Vivarta_4D/rt/tissue/booklets.json').then((r) => r.json()).catch(() => ({ books: [] }));
   const pick = `<section class="card"><div class="bar">${[['own', 'The Tendon Booklet (owner)'], ...T.books.books.map((b) => [b.id, b.title])].map(([k, v]) => `<button class="chip-btn ${k === (T.bk || 'own') ? 'on' : ''}" data-bk="${k}">${esc(v)}</button>`).join('')}</div></section>`;
   if ((T.bk || 'own') !== 'own') return openBook(P, pick);
   learnOwn(P, pick);

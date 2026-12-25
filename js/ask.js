@@ -10,7 +10,7 @@
 // History stays in this browser (localStorage 'ask-hist').
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const B = '/meridian-4D/rt/ask/';
+const B = '/Vivarta_4D/rt/ask/';
 const STOP = new Set(`a an the and or of to in on at by for with from as is are was were be been being this that these those it its
 into than then there their they them which who whom whose what when where while how also can may might will would should could
 not no nor but if so such each other more most some any all both between within without over under about after before during
@@ -67,7 +67,7 @@ async function spDoc(num) {
   return spCache.get(num);
 }
 async function spTitles() {
-  if (!SPIDX) SPIDX = fetch('/meridian-4D/rt/sapi/clinical/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((rows) => new Map(rows.map(([id, t, ty]) => [Number(String(id).split('-').pop()), [t, ty]])));
+  if (!SPIDX) SPIDX = fetch('/Vivarta_4D/rt/sapi/clinical/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((rows) => new Map(rows.map(([id, t, ty]) => [Number(String(id).split('-').pop()), [t, ty]])));
   return SPIDX;
 }
 

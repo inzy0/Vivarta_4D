@@ -177,7 +177,7 @@ export function bindScanViewer(root) {
   host.querySelector('[data-d]').onchange = (e) => load([...e.target.files]);
   host.querySelector('[data-sample]').onclick = async () => { try {
     status.textContent = 'Loading the sample…';
-    const [S, raw] = await Promise.all([fetch('/meridian-4D/rt/brain/studio/studio.json').then((r) => r.json()), fetch('/meridian-4D/rt/brain/studio/t1.u8.gz').then((r) => r.arrayBuffer()).then(gunzipMaybe)]);
+    const [S, raw] = await Promise.all([fetch('/Vivarta_4D/rt/brain/studio/studio.json').then((r) => r.json()), fetch('/Vivarta_4D/rt/brain/studio/t1.u8.gz').then((r) => r.arrayBuffer()).then(gunzipMaybe)]);
     const u = new Uint8Array(raw), data = Float32Array.from(u);
     status.textContent = '';
     show(host, { data, dims: S.grid, spacing: [1, 1, 1], info: { File: 'MNI-ICBM2009c nonlinear symmetric T1 template (sample)', Licence: 'CC0 (distributed with CerebrA, Manera et al. 2020)', Dimensions: S.grid.join(' × '), 'Voxel size (mm)': '1 × 1 × 1', Note: 'an average of many MRI scans; intensities rescaled to 0–252' } });

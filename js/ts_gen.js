@@ -12,7 +12,7 @@ const $ = (s, r = document) => r.querySelector(s);
 let R = null, LIB = null;
 async function data() {
   if (R) return;
-  const [r, l] = await Promise.all([fetch('/meridian-4D/rt/performance/program_rules.json'), fetch('/meridian-4D/rt/exercises/library.json').catch(() => null)]);
+  const [r, l] = await Promise.all([fetch('/Vivarta_4D/rt/performance/program_rules.json'), fetch('/Vivarta_4D/rt/exercises/library.json').catch(() => null)]);
   if (!r.ok) throw new Error('Program rules not built (tools/program_rules_build.py)');
   R = await r.json();
   try { LIB = new Set(((await l.json()).exercises || []).map((e) => e.name.toLowerCase())); } catch { LIB = new Set(); }

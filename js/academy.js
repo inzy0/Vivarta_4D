@@ -24,8 +24,8 @@ const saveProg = () => { try { localStorage.setItem('ac-progress', JSON.stringif
 export async function startAcademy() {
   const host = $('#academy-body'); if (!host) return;
   if (!D) {
-    [D, IMG, MSK, GUIDES] = await Promise.all([fetch('/meridian-4D/rt/academy/academy.json').then((r) => r.json()).catch(() => null), fetch('/meridian-4D/rt/academy/img/images.json').then((r) => r.json()).catch(() => ({})),
-      fetch('/meridian-4D/rt/academy/msk_media.json').then((r) => r.json()).catch(() => []), fetch('/meridian-4D/rt/academy/guides.json').then((r) => r.json()).catch(() => ({}))]);
+    [D, IMG, MSK, GUIDES] = await Promise.all([fetch('/Vivarta_4D/rt/academy/academy.json').then((r) => r.json()).catch(() => null), fetch('/Vivarta_4D/rt/academy/img/images.json').then((r) => r.json()).catch(() => ({})),
+      fetch('/Vivarta_4D/rt/academy/msk_media.json').then((r) => r.json()).catch(() => []), fetch('/Vivarta_4D/rt/academy/guides.json').then((r) => r.json()).catch(() => ({}))]);
     if (!D) { host.innerHTML = '<p class="muted">Imaging Academy data not built (tools/academy_build.py).</p>'; return; }
     prog = loadProg();
   }
@@ -39,7 +39,7 @@ const quote = (x) => `<blockquote class="ac-q">${esc(x.text)}<br>${cite(x)}</blo
 const done = (k) => prog[k] ? 'done' : '';
 function gallery(group, n = 8) {
   const im = (IMG[group] || []).slice(0, n); if (!im.length) return '';
-  return `<div class="ac-gal">${im.map((m, i) => `<figure class="ac-fig" data-g="${group}" data-i="${i}"><img src="/meridian-4D/rt/academy/img/${esc(m.file)}" alt="${esc(m.title)}" loading="lazy"><figcaption>${esc(m.title.replace(/\.(jpe?g|png|gif)$/i, ''))}<br><small>${esc(m.author || m.credit || 'unknown author')} · ${esc(m.licence)}</small></figcaption></figure>`).join('')}</div>`;
+  return `<div class="ac-gal">${im.map((m, i) => `<figure class="ac-fig" data-g="${group}" data-i="${i}"><img src="/Vivarta_4D/rt/academy/img/${esc(m.file)}" alt="${esc(m.title)}" loading="lazy"><figcaption>${esc(m.title.replace(/\.(jpe?g|png|gif)$/i, ''))}<br><small>${esc(m.author || m.credit || 'unknown author')} · ${esc(m.licence)}</small></figcaption></figure>`).join('')}</div>`;
 }
 function show3d(names, title) {
   if (!names?.length) return;
@@ -78,7 +78,7 @@ function basics() {
 let COURSES = null, cFilter = '', cTag = '';
 async function courses() {
   const el = $('#ac-main');
-  if (!COURSES) { el.innerHTML = '<p class="muted">Loading courses…</p>'; COURSES = await fetch('/meridian-4D/rt/academy/courses.json').then((r) => r.json()).catch(() => ({ courses: [] })); }
+  if (!COURSES) { el.innerHTML = '<p class="muted">Loading courses…</p>'; COURSES = await fetch('/Vivarta_4D/rt/academy/courses.json').then((r) => r.json()).catch(() => ({ courses: [] })); }
   const C = COURSES.courses || [], cats = [...new Set(C.map((c) => c.cat))];
   const shown = C.filter((c) => (!cFilter || c.cat === cFilter) && (!cTag || c.tags.includes(cTag)));
   const tagChip = (t) => `<span class="ac-ctag ${t.replace(/\W/g, '')}">${esc(t)}</span>`;
@@ -179,9 +179,9 @@ function bindFigs(root) {
   root.querySelectorAll('.ac-fig[data-g]').forEach((f) => (f.onclick = () => mediaViewer((IMG[f.dataset.g] || []).map(commonsItem), Number(f.dataset.i))));
   root.querySelectorAll('.ac-fig[data-m]').forEach((f) => (f.onclick = () => { const list = JSON.parse(f.closest('[data-mlist]').dataset.mlist).map((i) => mskItem(MSK[i])); mediaViewer(list, Number(f.dataset.m)); }));
 }
-const commonsItem = (m) => ({ key: m.file, kind: 'image', src: `/meridian-4D/rt/academy/img/${m.file}`, title: m.title, caption: m.description,
+const commonsItem = (m) => ({ key: m.file, kind: 'image', src: `/Vivarta_4D/rt/academy/img/${m.file}`, title: m.title, caption: m.description,
   credit: `${esc(m.author || '')}${m.credit ? ` · ${esc(m.credit)}` : ''} · <a href="${esc(m.licence_url || m.page)}" target="_blank" rel="noopener">${esc(m.licence)}</a> · <a href="${esc(m.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>` });
-const mskItem = (m) => ({ key: m.file, kind: m.kind, src: `/meridian-4D/rt/academy/${m.file}`, title: `${m.label || 'Figure'} · ${m.title}`, caption: m.caption,
+const mskItem = (m) => ({ key: m.file, kind: m.kind, src: `/Vivarta_4D/rt/academy/${m.file}`, title: `${m.label || 'Figure'} · ${m.title}`, caption: m.caption,
   credit: `${esc(m.journal)} ${esc(m.year)} · <a href="https://pmc.ncbi.nlm.nih.gov/articles/${esc(m.pmcid)}/" target="_blank" rel="noopener">${esc(m.pmcid)}</a> · <a href="${esc(m.lic_url)}" target="_blank" rel="noopener">${esc(m.lic)}</a> · caption quoted unchanged; arrows and labels are the authors'${m.reencoded ? ` · ${esc(m.reencoded)}` : ''}` });
 
 function joints() {
@@ -193,7 +193,7 @@ function joints() {
     <p class="fine">Figures from open-access ultrasound papers (PMC Open Access, licence per article). Each caption is quoted unchanged and becomes the guide: open a figure, step through its parts, add your own markers, then quiz yourself.</p>
     <div class="ac-joints">${JOINTS.map(([k, n, ic]) => `<button class="ac-jt ${k === joint ? 'on' : ''}" data-j="${k}"><span>${ic}</span>${n}<small>${cnt(k)}</small></button>`).join('')}</div>
     <div class="ac-list"><button class="ac-it ${cond ? '' : 'on'}" data-c="">all</button>${CONDS.map((c) => { const n = inJ.filter(([m]) => m.tags.includes(c)).length; return n ? `<button class="ac-it ${cond === c ? 'on' : ''}" data-c="${c}">${c} <small>${n}</small></button>` : ''; }).join('')}</div>
-    <div class="ac-gal big" data-mlist="${esc(JSON.stringify(shown.map(([, i]) => i)))}">${shown.map(([m, i], k) => `<figure class="ac-fig" data-m="${k}">${m.kind === 'video' ? `<video src="/meridian-4D/rt/academy/${esc(m.file)}#t=0.5" preload="metadata" muted></video><span class="ac-play">▶</span>` : `<img src="/meridian-4D/rt/academy/${esc(m.file)}" alt="${esc(m.label)}" loading="lazy">`}
+    <div class="ac-gal big" data-mlist="${esc(JSON.stringify(shown.map(([, i]) => i)))}">${shown.map(([m, i], k) => `<figure class="ac-fig" data-m="${k}">${m.kind === 'video' ? `<video src="/Vivarta_4D/rt/academy/${esc(m.file)}#t=0.5" preload="metadata" muted></video><span class="ac-play">▶</span>` : `<img src="/Vivarta_4D/rt/academy/${esc(m.file)}" alt="${esc(m.label)}" loading="lazy">`}
       <figcaption><b>${esc(m.label || (m.kind === 'video' ? 'Video' : 'Figure'))}</b> ${m.tags.map((t) => `<span class="ac-tag">${t}</span>`).join('')}<br>${esc(m.caption.slice(0, 140))}${m.caption.length > 140 ? '…' : ''}${(GUIDES[m.file] || myGuides()[m.file])?.length ? '<br><small>📍 guided</small>' : ''}</figcaption></figure>`).join('') || '<p class="ac-nq">No figures for this joint and filter yet.</p>'}</div>
     <p class="fine">${markBtn(`joint:${joint}`)} · Conditions in words: <button class="ghost-btn tiny" data-lv2="msk">MSK ultrasound: identify →</button></p>`;
   el.querySelectorAll('[data-j]').forEach((b) => (b.onclick = () => { joint = b.dataset.j; cond = ''; joints(); bindFigs(el); }));
@@ -279,7 +279,7 @@ function viewer(group, i) {
       <button class="ghost-btn tiny" data-v="in">＋</button><button class="ghost-btn tiny" data-v="out">－</button><button class="ghost-btn tiny" data-v="reset">1:1</button>
       <label>brightness <input type="range" min="40" max="200" value="${br}" data-f="br"></label><label>contrast <input type="range" min="40" max="250" value="${ct}" data-f="ct"></label>
       <label><input type="checkbox" data-f="inv" ${inv ? 'checked' : ''}> invert</label><button class="ghost-btn tiny" data-v="close">✕</button></div>
-      <div class="ac-vw"><img src="/meridian-4D/rt/academy/img/${esc(m.file)}" alt="${esc(m.title)}" style="transform:translate(${x}px,${y}px) scale(${z});filter:brightness(${br}%) contrast(${ct}%) invert(${inv})"></div>
+      <div class="ac-vw"><img src="/Vivarta_4D/rt/academy/img/${esc(m.file)}" alt="${esc(m.title)}" style="transform:translate(${x}px,${y}px) scale(${z});filter:brightness(${br}%) contrast(${ct}%) invert(${inv})"></div>
       <p class="fine">${esc(m.description)}<br>${esc(m.author || '')}${m.credit ? ` · ${esc(m.credit)}` : ''} · <a href="${esc(m.licence_url || m.page)}" target="_blank" rel="noopener">${esc(m.licence)}</a> · <a href="${esc(m.page)}" target="_blank" rel="noopener">Wikimedia Commons file page</a></p>`;
     d.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { const v = b.dataset.v; if (v === 'close') return d.close(); if (v === 'prev') { k = (k - 1 + list.length) % list.length; z = 1; x = y = 0; } if (v === 'next') { k = (k + 1) % list.length; z = 1; x = y = 0; } if (v === 'in') z = Math.min(8, z * 1.3); if (v === 'out') z = Math.max(0.5, z / 1.3); if (v === 'reset') { z = 1; x = y = 0; } draw(); }));
     d.querySelectorAll('[data-f]').forEach((inp) => (inp.oninput = () => { if (inp.dataset.f === 'br') br = Number(inp.value); if (inp.dataset.f === 'ct') ct = Number(inp.value); if (inp.dataset.f === 'inv') inv = inp.checked ? 1 : 0; const im = d.querySelector('.ac-vw img'); im.style.filter = `brightness(${br}%) contrast(${ct}%) invert(${inv})`; }));

@@ -29,7 +29,7 @@ let lm = null;
 
 async function rules() {
   if (S.rules) return S.rules;
-  const r = await fetch('/meridian-4D/rt/biomech/form_rules.json'); if (!r.ok) throw new Error('Form rules not built (tools/form_check_build.py)');
+  const r = await fetch('/Vivarta_4D/rt/biomech/form_rules.json'); if (!r.ok) throw new Error('Form rules not built (tools/form_check_build.py)');
   S.rules = await r.json(); return S.rules;
 }
 const EX = () => S.rules.exercises.find((e) => e.id === S.ex) || EXTRA.find((e) => e.id === S.ex);
@@ -50,9 +50,9 @@ const cm = (px) => (S.mpp ? px * S.mpp * 100 : NaN);
 // ---------------------------------------------------------------- tracking
 async function landmarker() {
   if (lm && lm.model === S.model) return lm.obj;
-  const { FilesetResolver, PoseLandmarker } = await import('/meridian-4D/rt/vendor/mediapipe/vision_bundle.mjs');
-  const fs = await FilesetResolver.forVisionTasks('/meridian-4D/rt/vendor/mediapipe/wasm');
-  const mk = (delegate) => PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: `/meridian-4D/rt/models/pose_landmarker_${S.model}.task`, delegate }, runningMode: 'VIDEO', numPoses: 1 });
+  const { FilesetResolver, PoseLandmarker } = await import('/Vivarta_4D/rt/vendor/mediapipe/vision_bundle.mjs');
+  const fs = await FilesetResolver.forVisionTasks('/Vivarta_4D/rt/vendor/mediapipe/wasm');
+  const mk = (delegate) => PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: `/Vivarta_4D/rt/models/pose_landmarker_${S.model}.task`, delegate }, runningMode: 'VIDEO', numPoses: 1 });
   let obj; try { obj = await mk('GPU'); } catch { obj = await mk('CPU'); }
   lm = { model: S.model, obj }; return obj;
 }
@@ -411,7 +411,7 @@ function viewTxt() { $('#fc-viewtxt').textContent = FREE() ? `Film: ${EX().view}
 // sources for the measures, editable thresholds for the words, and the evidence for the chain lines
 async function methodsHtml() {
   const Q = M.QUOTES, T = M.THR, q = (k, what) => `<li><b>${what}</b>: “${esc(Q[k].q)}” <small><a href="${esc(Q[k].url)}" target="_blank" rel="noopener">${esc(Q[k].cite)}</a>, ${esc(Q[k].lic)}</small></li>`;
-  S.chains ||= await fetch('/meridian-4D/rt/tissue/chains.json').then((r) => r.json()).catch(() => null);
+  S.chains ||= await fetch('/Vivarta_4D/rt/tissue/chains.json').then((r) => r.json()).catch(() => null);
   const ch = S.chains ? S.chains.chains.filter((c) => c.id === 'bfl' || c.id === 'ffl') : [];
   const thr = [['trunk', 'Trunk lean (front): UPRIGHT up to'], ['pelvis', 'Pelvic drop: LEVEL up to'], ['hipAdd', 'Hip adduction / abduction: NEUTRAL within ±'], ['knee', 'Knee frontal-plane angle: NEUTRAL within ±'], ['sideTrunk', 'Trunk (side): UPRIGHT up to']];
   return `<h3>How each number is made</h3><ul class="fc-q">${q('filt', 'Steadiness filter (precedent for 6 Hz)')}${q('jh', 'Jump height from flight time')}${q('vto', 'Take-off speed')}${q('rsi', 'RSImod')}${q('mt', 'Time to take-off')}${q('prop', 'Propulsion phase')}${q('kasr', 'Knee valgus from 2D video: use the ratio, read the angle with care')}${q('ksd', 'Knee separation distance')}</ul>

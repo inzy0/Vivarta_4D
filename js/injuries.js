@@ -21,7 +21,7 @@ export async function startInjuries(openId) {
     const body = $('#injuries-body');
     body.innerHTML = '<p class="muted" style="padding:20px">Loading injury rules, tests and guidelines…</p>';
     try {
-      D = await (await fetch('/meridian-4D/rt/clinical/injuries.json')).json();
+      D = await (await fetch('/Vivarta_4D/rt/clinical/injuries.json')).json();
     } catch (e) {
       body.innerHTML = `<p class="muted" style="padding:20px">Could not load the injuries reference: ${esc(e.message)}.</p>`;
       started = false; return;

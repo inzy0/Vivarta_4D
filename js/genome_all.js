@@ -10,7 +10,7 @@ const geneBtn = (s) => `<a href="#" class="ga-g" data-gene="${esc(s)}">${esc(s)}
 let HB = null, IDX = null;
 
 export async function humanBuild(host, openGene) {
-  if (!HB) HB = await fetch('/meridian-4D/rt/genome/human_build.json').then((r) => r.json()).catch(() => null);
+  if (!HB) HB = await fetch('/Vivarta_4D/rt/genome/human_build.json').then((r) => r.json()).catch(() => null);
   if (!HB) { host.innerHTML = '<p class="muted">Run tools/genome_all_build.py.</p>'; return; }
   const T = HB.totals, maxC = Math.max(...HB.by_chrom.map((c) => c.n)), types = HB.by_type.map((t) => t.type);
   const bar = (n, max, col) => `<span class="ga-bar"><i style="width:${(100 * n / max).toFixed(1)}%;background:${col}"></i></span>`;
@@ -42,7 +42,7 @@ export async function humanBuild(host, openGene) {
 
 export async function catalogue(host, openGene) {
   host.innerHTML = '<p class="muted">Loading the list of every human gene…</p>';
-  if (!IDX) IDX = await fetch('/meridian-4D/rt/genome/genes_index.json').then((r) => r.json()).catch(() => null);
+  if (!IDX) IDX = await fetch('/Vivarta_4D/rt/genome/genes_index.json').then((r) => r.json()).catch(() => null);
   if (!IDX) { host.innerHTML = '<p class="muted">Run tools/genome_all_build.py.</p>'; return; }
   const G = IDX.genes, types = [...new Set(G.map((g) => g[2]))], chroms = [...new Set(G.map((g) => g[3]).filter(Boolean))];
   let st = { t: '', c: '', q: '', page: 0 };

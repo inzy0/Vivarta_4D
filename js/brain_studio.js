@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { atlasCards } from './atlases.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const R = '/meridian-4D/rt/brain/studio/';
+const R = '/Vivarta_4D/rt/brain/studio/';
 const hue = (n) => `hsl(${(n * 137.508) % 360} 70% 60%)`;
 let S = null, V = {}, ST = null;
 

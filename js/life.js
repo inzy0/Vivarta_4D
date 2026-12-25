@@ -57,7 +57,7 @@ function film(D, VID) {
   return `<section class="card life-sec" id="life-film"><div class="card-h"><h2>🎬 Development on film</h2><small>${n} openly-licensed clips</small></div>
     <p class="fine">Real microscopy and animation clips, each checked at Wikimedia Commons to be public domain or Creative Commons (CC BY / CC BY-SA). They play in your browser; click a clip to enlarge. Many show model organisms or cultured cells — standard teaching footage for a process, not a specific human pregnancy. Education and research only.</p>
     ${groups.map(([k, vids]) => `<h3>${esc(label[k] || k)}</h3><div class="life-vgrid">${vids.map((v) => `<figure class="life-vid">
-      <video src="/meridian-4D/rt/life/vid/${esc(v.file)}" controls preload="metadata" loop muted playsinline></video>
+      <video src="/Vivarta_4D/rt/life/vid/${esc(v.file)}" controls preload="metadata" loop muted playsinline></video>
       <figcaption>${esc(v.description || v.title)}${v.author ? ' · ' + esc(v.author) : ''}${v.note ? ' · ' + esc(v.note) : ''} · <a href="${esc(v.page)}" target="_blank" rel="noopener noreferrer">${esc(v.licence)} ↗</a></figcaption></figure>`).join('')}</div>`).join('')}</section>`;
 }
 
@@ -70,12 +70,12 @@ function heal(D) {
 
 export async function startLife() {
   const host = document.querySelector('#life-body'); if (!host || host.dataset.ok) return;
-  const D = await fetch('/meridian-4D/rt/life/life.json').then((r) => r.json()).catch(() => null);
+  const D = await fetch('/Vivarta_4D/rt/life/life.json').then((r) => r.json()).catch(() => null);
   if (!D) { host.innerHTML = '<p class="muted">Life data not available.</p>'; return; }
   host.dataset.ok = '1';
   const [IMG, VID] = await Promise.all([
-    fetch('/meridian-4D/rt/life/img/images.json').then((r) => r.json()).catch(() => ({})),
-    fetch('/meridian-4D/rt/life/vid/videos.json').then((r) => r.json()).catch(() => ({})),
+    fetch('/Vivarta_4D/rt/life/img/images.json').then((r) => r.json()).catch(() => ({})),
+    fetch('/Vivarta_4D/rt/life/vid/videos.json').then((r) => r.json()).catch(() => ({})),
   ]);
   const hasFilm = Object.values(VID || {}).some((v) => v && v.length);
   host.innerHTML = `<div class="life-head"><h1>Life: from a molecule to a human</h1>

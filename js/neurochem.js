@@ -18,7 +18,7 @@ export const G_NUC = 'Subcortical nuclei (CIT168)', G_AAN = 'Brainstem arousal n
 const N = { data: null, D: null, G: null, active: [], t: 0, playing: true, speed: 1 };
 
 export async function setupNeurochem(B, root, toAtlas) {
-  const [nuc, D] = await Promise.all([fetch('/meridian-4D/rt/brain/nuclei.json').then((r) => (r.ok ? r.json() : null)).catch(() => null), fetch('/meridian-4D/rt/brain/neurochem.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+  const [nuc, D] = await Promise.all([fetch('/Vivarta_4D/rt/brain/nuclei.json').then((r) => (r.ok ? r.json() : null)).catch(() => null), fetch('/Vivarta_4D/rt/brain/neurochem.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
   if (!nuc || !D) return null;
   N.D = D; N.B = B; B.aanFallback = D.aan_fallback;
   const o = [0, 0, 0];

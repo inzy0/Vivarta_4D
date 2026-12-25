@@ -132,7 +132,7 @@ export async function initBioStudio() {
   [annGroup, objGroup, bosGroup, wrapGroup].forEach((g) => { g.visible = false; L.scene.add(g); });
   buildCard(card); buildStageUI();
   onLabFrame(frame); onLabRender(afterRender);
-  fetch('/meridian-4D/rt/biomech/explain.json').then((r) => r.json()).then((d) => { S.explain = d; renderExplain(); }).catch(() => { $('#bs-explain').innerHTML = '<p class="muted">Explanation data not found.</p>'; });
+  fetch('/Vivarta_4D/rt/biomech/explain.json').then((r) => r.json()).then((d) => { S.explain = d; renderExplain(); }).catch(() => { $('#bs-explain').innerHTML = '<p class="muted">Explanation data not found.</p>'; });
   const m = location.hash.match(/^#lab\/studio(?:-([a-z_0-9]+))?/); if (m) setTimeout(() => { start(); loadClip(m[1] || 'squat'); }, 300);
 }
 
