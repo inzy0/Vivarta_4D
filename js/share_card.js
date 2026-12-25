@@ -112,7 +112,8 @@ if (!window.__vvShareBound) {
   window.__vvShareBound = true;
   document.addEventListener('click', (e) => {
     if (e.target.closest?.(MARKS)) { e.preventDefault(); e.stopPropagation(); openShare('qr'); return; }
-    const b = e.target.closest?.('[data-vv-share]'); if (b) { e.preventDefault(); openShare('qr'); }
+    const b = e.target.closest?.('[data-vv-share]'); if (b) { e.preventDefault(); openShare('qr'); return; }
+    if (e.target.closest?.('[data-vv-qrpng]')) { const t = target(); qrPng(t.qr).then((bl) => save(bl, t.kind === 'training' ? 'training-4d-qr.png' : 'vivarta-4d-qr.png')); }
   }, true);
   document.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.(MARKS)) { e.preventDefault(); e.stopPropagation(); openShare('qr'); }

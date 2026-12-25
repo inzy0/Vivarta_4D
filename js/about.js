@@ -5,6 +5,27 @@ import './share_card.js'; // [data-vv-share] opens the share panel
 
 const $ = (s) => document.querySelector(s);
 
+// "Share Vivarta" card: the branded Vivarta QR (made from the logo; built and decode-checked by tools/share_card_build.py)
+function shareCard() {
+  const training = /\/training-4D\//i.test(location.pathname);
+  const qr = training ? '/meridian-4D/img/share/qr-training-logo.svg' : '/meridian-4D/img/share/qr-vivarta-logo.svg';
+  const url = training ? 'https://inzy0.github.io/training-4D/' : 'https://inzy0.github.io/meridian-4D/';
+  const short = url.replace(/^https:\/\//, '').replace(/\/$/, '');
+  const name = training ? 'training-4d-qr' : 'vivarta-4d-qr';
+  return `<section class="card about-share" id="about-share">
+    <button type="button" class="about-qr" data-vv-share aria-haspopup="dialog" aria-label="Open the share panel">
+      <img src="${qr}" alt="Vivarta QR code: scan to open ${short}" width="220" height="220" loading="lazy"></button>
+    <div><small class="mini">Share</small><h2>Scan, share, download</h2>
+      <p>The Vivarta QR code is made from the logo: gradient dots, corner eyes drawn as the mark's ring and node, and the mark in the centre. Scan it with a phone camera to open <a href="${url}" target="_blank" rel="noopener">${short}</a>.</p>
+      <div class="about-share-acts">
+        <button type="button" class="vv-share-btn vv-share-sm" data-vv-share aria-haspopup="dialog">Share…</button>
+        <button type="button" class="vv-share-btn vv-share-sm" data-vv-qrpng>Download QR (PNG)</button>
+        <a class="vv-share-btn vv-share-sm" href="${qr}" download="${name}.svg">Download QR (SVG)</a>
+      </div>
+      <p class="fine">Clicking the Vivarta logo anywhere on the site opens the same QR code. Its error correction is set high, so it still scans with the logo in the middle.</p></div>
+  </section>`;
+}
+
 export function startAbout() {
   const host = $('#about-body'); if (!host || host.dataset.ok) return; host.dataset.ok = '1';
   const pub = !!window.__STATIC_SITE;
@@ -15,9 +36,9 @@ export function startAbout() {
     <img class="about-photo" src="${img}" alt="Inzamam Shaikh" width="120" height="120">
     <div><small class="mini">Created by</small><h2>Inzamam Shaikh</h2>
       <p><a href="https://www.linkedin.com/in/dr-inzamam-shaikh-pt-05059a199/" target="_blank" rel="noopener noreferrer">LinkedIn profile</a></p>
-      <p class="fine">Vivarta 4D and Training 4D: anatomy, movement and training, built from openly licensed sources and the creator's own training system.</p>
-      <p><button type="button" class="vv-share-btn vv-share-sm" data-vv-share aria-haspopup="dialog">Share Vivarta · QR code</button></p></div>
+      <p class="fine">Vivarta 4D and Training 4D: anatomy, movement and training, built from openly licensed sources and the creator's own training system.</p></div>
   </section>
+  ${shareCard()}
   <section class="card"><div class="card-h"><h2>What this is for</h2></div>
     <p>Learning and research in anatomy, biomechanics and training: a live skeletal mirror and Motion Lab 4D, a layer-by-layer 3D atlas with tissue, fascia and fascial chains, imaging, body systems, DNA to protein, clinical reading, and the Training 4D system (library, programs, divisions, performance, builder).</p>
     <p><b>Education and research only.</b> It is not a medical device, gives no diagnosis and is not medical advice. Overlays sit on surface landmarks and one reference anatomy. Forces and moments are estimates from mechanics, not measurements. If you have pain, an injury or a concern, see a qualified clinician.</p>

@@ -871,3 +871,13 @@ html body header.hdr.is-floating .brand .mark.vv-mark { width: 32px; height: 32p
 .vv-share[data-view="qr"] .vvs-panel { width: min(560px, 100%); }
 @keyframes vvs-pop { from { transform: scale(.86) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
 :root[data-motion="off"] .vvs-qr { animation: none; }
+/* About: Share Vivarta card with the branded QR (js/about.js shareCard) */
+.about-share { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+.about-qr { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 20px; transition: transform .25s cubic-bezier(.2, .7, .2, 1.2); }
+.about-qr img { display: block; width: 220px; height: 220px; border-radius: 20px; box-shadow: 0 18px 44px -16px rgba(0, 0, 0, .55), 0 0 0 1px var(--line); }
+.about-qr:hover { transform: rotate(-3deg) scale(1.03); }
+.about-qr:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.about-share h2 { margin: 2px 0 6px; }
+.about-share-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.about-share-acts .vv-share-btn { margin-top: 0; text-decoration: none; }
+@media (max-width: 640px) { .about-share { grid-template-columns: 1fr; justify-items: center; text-align: center; } .about-share-acts { justify-content: center; } }
