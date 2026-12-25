@@ -129,6 +129,7 @@ async function startMotionLabInner() {
   import('./bio_studio.js').then((m) => m.initBioStudio()).catch((e) => console.error('biomechanics studio', e));
   import('./lab_rom.js').then((m) => m.initLabRom()).catch((e) => console.error('ROM tracker', e));
   import('./joint_live.js').then((m) => m.initJointLive()).catch((e) => console.error('joint close-up', e));
+  import('./motion_lesson.js').then((m) => m.initMotionLessons()).catch((e) => console.error('movement lessons', e));
   status.textContent = `${L.rig.segs.size} rigid segments · ${Object.keys(L.rig.J).length} joint centres · ${Object.keys(L.rig.LM).length} bony landmarks. Start the camera, or press Demo.`;
   subscribeFrames(onFrame);
   renderer.setAnimationLoop(tick);
@@ -511,7 +512,7 @@ function commanded(p) {
     const hum = R.thorax.clone().multiply(rot(abdAxis, p[`${k}ShAbd`] || 0)).multiply(rot(flexAxis, p[`${k}ShFlex`] || 0));
     R[`${k}_humerus`] = hum;
     R[`${k}_forearm`] = hum.clone().multiply(rot(flexAxis, p[`${k}Elbow`] || 0));
-    R[`${k}_hand`] = R[`${k}_forearm`].clone();
+    R[`${k}_hand`] = R[`${k}_forearm`].clone().multiply(rot(flexAxis, p[`${k}Wrist`] || 0)).multiply(rot(abdAxis, p[`${k}WristDev`] || 0)); // wrist: flexion +, radial deviation + (js/motion_lesson.js); 0 = neutral
     const fem = base.clone().multiply(rot(flexAxis, p[`${k}HipFlex`] || 0)).multiply(rot(abdAxis, p[`${k}HipAbd`] || 0)); // thigh angle vs vertical
     R[`${k}_femur`] = fem;
     R[`${k}_leg`] = fem.clone().multiply(rot(flexAxis, -(p[`${k}Knee`] || 0)));

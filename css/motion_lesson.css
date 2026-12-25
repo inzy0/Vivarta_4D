@@ -1,0 +1,65 @@
+/* Motion Lab -> Movement lessons (js/motion_lesson.js) */
+.ml-card .ml-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 8px 0; }
+.ml-card .ml-load { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ml-card .ml-load input { width: 130px; }
+.ml-grp { margin: 10px 0; }
+.ml-grp > b { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.ml-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.ml-tile { display: grid; gap: 2px; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 4%, transparent); color: var(--text); cursor: pointer; min-height: 44px; }
+.ml-tile small { color: var(--muted); font-size: 11px; }
+.ml-tile:hover { border-color: var(--accent); }
+.ml-tile.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.ml-card #ml-q { flex: 1 1 180px; min-width: 0; }
+.ml-hits { margin: 6px 0; padding-left: 18px; } .ml-hits li { margin: 3px 0; }
+.ml-hits .ag { color: #ff9a55; } .ml-hits .an { color: #5fbaff; }
+
+/* stage: hide the close-up's own panels while a lesson runs (its structures and camera stay) */
+.ml-on #jl-hud, .ml-on #jl-glide, .ml-on #jl-lbls, .ml-on #jl-svg { display: none !important; }
+.ml-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.ml-svg .ml-ln { fill: none; stroke-width: 1.2; opacity: .85; } .ml-svg .ml-ln.ag { stroke: #ff9a55; } .ml-svg .ml-ln.an { stroke: #5fbaff; }
+.ml-svg .ml-dot.ag { fill: #ff9a55; } .ml-svg .ml-dot.an { fill: #5fbaff; }
+.ml-svg .ml-jc { fill: none; stroke: #ffd166; stroke-width: 2.5; }
+.ml-tags { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.ml-tags > span { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11.5px; line-height: 1.2; padding: 3px 8px; border-radius: 8px; background: rgba(8, 12, 22, .78); color: #f2f5fa; border: 1px solid rgba(255, 255, 255, .14); }
+.ml-tag.ag { border-color: rgba(255, 154, 85, .6); } .ml-tag.an { border-color: rgba(95, 186, 255, .55); }
+.ml-tag.work { box-shadow: 0 0 0 1px #ff9a55, 0 0 14px rgba(255, 122, 46, .55); }
+.ml-tag em { font-style: normal; color: #ffd8b8; margin-left: 4px; font-variant-numeric: tabular-nums; } .ml-tag.an em { color: #bfe3ff; }
+.ml-ang { font-size: 13px !important; font-weight: 700; border-color: #ffd166 !important; color: #ffe39a !important; }
+
+.ml-ov { position: relative; margin: 10px 0 0; padding: 10px 12px; border-radius: 16px; background: rgba(8, 12, 22, .82); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(8px); color: #f2f5fa; font-size: 13px; }
+html[data-perf="lite"] .ml-ov { backdrop-filter: none; background: rgba(8, 12, 22, .94); }
+.ml-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.ml-top small { color: #aab4c8; }
+.ml-chaps { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; flex: 1 1 auto; }
+.ml-chaps button { flex: 0 0 auto; display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .14); background: transparent; color: #dfe6f3; cursor: pointer; font-size: 12px; }
+.ml-chaps button i { font-style: normal; color: #8f9bb3; font-size: 10.5px; }
+.ml-chaps button.on { background: rgba(255, 209, 102, .16); border-color: #ffd166; color: #fff; }
+.ml-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+.ml-charts { display: grid; gap: 6px; }
+.ml-ch span { display: block; font-size: 11.5px; color: #cfd8e8; } .ml-ch small { color: #8f9bb3; }
+.ml-ch canvas { width: 100%; height: 92px; display: block; }
+.ml-side { max-height: 210px; overflow-y: auto; scrollbar-width: thin; }
+.ml-need { margin: 0 0 6px; } .ml-need b { color: #ffd166; }
+.ml-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.ml-list li { display: grid; grid-template-columns: 1fr auto 56px; gap: 8px; align-items: baseline; padding: 2px 6px; border-left: 3px solid #5fbaff; border-radius: 4px; background: rgba(255, 255, 255, .03); }
+.ml-list li.ag { border-left-color: #ff9a55; }
+.ml-list li span, .ml-list li em { font-variant-numeric: tabular-nums; font-style: normal; text-align: right; color: #cfd8e8; } .ml-list li em { color: #ffd8b8; }
+.ml-fine { font-size: 11px; color: #9aa6bd; margin: 6px 0 0; line-height: 1.4; }
+.ml-k { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; } .ml-k.ag { background: #ff9a55; } .ml-k.an { background: #5fbaff; }
+.ml-scrub { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.ml-scrub input { flex: 1; accent-color: #ffd166; }
+.ml-scrub b { min-width: 58px; text-align: right; color: #ffd166; }
+.ml-scrub .ghost-btn { min-width: 40px; min-height: 34px; }
+.ml-q { margin: 0 0 8px; } .ml-q small { color: #8f9bb3; }
+.ml-opts { display: grid; gap: 6px; }
+.ml-opt { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .04); color: #eef2f8; cursor: pointer; min-height: 40px; }
+.ml-opt.ok { border-color: #64e6a8; background: rgba(100, 230, 168, .16); } .ml-opt.no { border-color: #ff8fa3; background: rgba(255, 143, 163, .14); }
+@media (max-width: 760px) {
+  .ml-ov { padding: 8px; font-size: 12px; }
+  .ml-body { grid-template-columns: 1fr; }
+  .ml-ch:nth-child(2) { display: none; }
+  .ml-ch canvas { height: 70px; }
+  .ml-side { max-height: 120px; }
+  .ml-tags > span { font-size: 10.5px; padding: 2px 6px; }
+  .ml-tag em { display: none; }
+}

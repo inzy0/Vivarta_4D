@@ -1,0 +1,429 @@
+// Motion Lab -> Movement lessons: pick a body part and a movement, scrub (or play) it through its range, and see, on the
+// 3D twin, the joint angle, every muscle on the model that crosses the joint with its live moment arm, which side has
+// to work against gravity at that angle and how hard, the path of the moving part, and a short check.
+// Nothing here is authored per muscle; everything is computed from the 3D model and from physics:
+//   - which muscles cross the joint: muscle vertices lying within 12 mm of a bone that moves in this movement AND of a
+//     bone that does not (rest pose, BodyParts3D / Z-Anatomy geometry);
+//   - line of pull: straight line between those two attachment clusters, each carried by its own bone segment
+//     (straight-line muscle model: no wrapping over bone, so large angles can be off);
+//   - moment arm: perpendicular distance from the joint's rotation axis to that line, signed (+ = pulls the movement on);
+//   - joint moment needed: the weight of the moving segments (Zatsiorsky-Seluyanov adjusted by de Leva 1996, js/biomech.js)
+//     plus any hand / ankle load, about the same axis, quasi-static and open chain (the moving part is free);
+//   - "force if it worked alone" = moment needed / moment arm. Real muscles share the work; how they share it needs
+//     muscle sizes (PCSA) and activation, which this lesson does not estimate.
+import * as THREE from 'three';
+import { labState, onLabFrame, labHooks, labDrive, commanded, labLandmarksFor, biomechState } from './motion_lab.js';
+import { poseMatrices } from './rig.js';
+import { segments, SOURCE as BSP_SOURCE } from './biomech.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const G = 9.81, N = 25;   // samples across the range
+const AG = '#ff8a3d', AN = '#4cc9f0';
+
+// p: commanded() key ('#' = side letter); range: [from, to] degrees; norm: rom_norms id (quoted ranges); seg: a segment the
+// movement turns (axis is read from it); J: joint centre key; jl: Joint close-up id; dist: de Leva segments carried; load: where a load sits
+const LESSONS = [
+  { id: 'sh_flex', Rj: 0.1, region: 'Arm', name: 'Shoulder flexion', p: '#ShFlex', range: [0, 150], pos: 'flexion', neg: 'extension', seg: '#_humerus', J: '#_shoulder', dj: '#_elbow', jl: 'shoulder', dist: ['upperarm', 'forearm', 'hand'], load: 'hand' },
+  { id: 'sh_abd', Rj: 0.1, region: 'Arm', name: 'Shoulder abduction', p: '#ShAbd', range: [0, 160], pos: 'abduction', neg: 'adduction', seg: '#_humerus', J: '#_shoulder', dj: '#_elbow', jl: 'shoulder', dist: ['upperarm', 'forearm', 'hand'], load: 'hand' },
+  { id: 'elbow', Rj: 0.075, region: 'Arm', name: 'Elbow flexion', p: '#Elbow', range: [0, 130], norm: 'elbow_flex', pos: 'flexion', neg: 'extension', seg: '#_forearm', J: '#_elbow', pj: '#_shoulder', jl: 'elbow', dist: ['forearm', 'hand'], load: 'hand' },
+  { id: 'wrist', Rj: 0.05, region: 'Arm', name: 'Wrist flexion / extension', p: '#Wrist', range: [-55, 65], norm: 'wrist_flex', pos: 'flexion', neg: 'extension', seg: '#_hand', J: '#_wrist', pj: '#_elbow', jl: 'wrist', dist: ['hand'], load: 'hand', forearmUp: true },
+  { id: 'wrist_dev', Rj: 0.05, region: 'Arm', name: 'Wrist radial / ulnar deviation', p: '#WristDev', range: [-30, 15], norm: 'wrist_dev', pos: 'radial deviation', neg: 'ulnar deviation', seg: '#_hand', J: '#_wrist', pj: '#_elbow', jl: 'wrist', dist: ['hand'], load: 'hand' },
+  { id: 'hip_flex', Rj: 0.11, region: 'Leg', name: 'Hip flexion', p: '#HipFlex', range: [-20, 90], pos: 'flexion', neg: 'extension', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
+  { id: 'hip_abd', Rj: 0.11, region: 'Leg', name: 'Hip abduction', p: '#HipAbd', range: [-10, 40], pos: 'abduction', neg: 'adduction', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
+  { id: 'knee', Rj: 0.09, region: 'Leg', name: 'Knee flexion', p: '#Knee', range: [0, 140], norm: 'knee_flex', pos: 'flexion', neg: 'extension', seg: '#_leg', J: '#_knee', pj: '#_hip', jl: 'knee', dist: ['shank', 'foot'], load: 'ankle' },
+  { id: 'ankle', Rj: 0.08, region: 'Leg', name: 'Ankle dorsiflexion / plantarflexion', p: '#Ankle', range: [-45, 20], pos: 'dorsiflexion', neg: 'plantarflexion', seg: '#_foot', J: '#_ankle', pj: '#_knee', jl: 'ankle', dist: ['foot'], load: null },
+  { id: 'trunk_flex', region: 'Spine', name: 'Trunk flexion / extension', p: 'trunkFlex', range: [-30, 90], norm: 'trunk_flex', pos: 'flexion', neg: 'extension', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
+  { id: 'trunk_side', noArms: true, region: 'Spine', name: 'Trunk side bend', p: 'trunkSide', range: [-30, 30], norm: 'trunk_side', pos: 'one way', neg: 'the other way', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
+  { id: 'trunk_rot', noArms: true, region: 'Spine', name: 'Trunk rotation', p: 'trunkRot', range: [-30, 30], norm: 'trunk_rot', pos: 'one way', neg: 'the other way', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
+  { id: 'neck_flex', region: 'Spine', name: 'Neck flexion / extension', p: 'neckFlex', range: [-40, 40], pos: 'flexion', neg: 'extension', seg: 'head', root: 'v_C4', R0: 0.26, J: 'v_C4', jl: 'neck', dist: ['head'], mid: true },
+  { id: 'neck_side', noArms: true, region: 'Spine', name: 'Neck side bend', p: 'neckSide', range: [-30, 30], pos: 'one way', neg: 'the other way', seg: 'head', root: 'v_C4', R0: 0.26, J: 'v_C4', jl: 'neck', dist: ['head'], mid: true },
+  { id: 'neck_rot', noArms: true, region: 'Spine', name: 'Neck rotation', p: 'neckRot', range: [-60, 60], pos: 'one way', neg: 'the other way', seg: 'head', root: 'v_C4', R0: 0.26, J: 'v_C4', jl: 'neck', dist: ['head'], mid: true },
+];
+const CHAPTERS = [['all', 'Whole movement'], ['ag', 'Muscles that do it'], ['an', 'Muscles that oppose it'], ['force', 'Load & force'], ['path', 'Path'], ['quiz', 'Quick check']];
+
+let L = null, NORMS = null;
+const S = { on: null, side: 'r', th: 0, play: false, dir: 1, t0: 0, chap: 'all', load: 0, cache: new Map(), D: null, mats: null, path: null, quiz: null, prevLabels: null, idx: null };
+
+export function initMotionLessons() {
+  L = labState();
+  if (!document.querySelector('link[data-ml-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/motion_lesson.css', import.meta.url).href; l.dataset.mlCss = '1'; document.head.appendChild(l); }
+  let host = $('#ml-card');
+  if (!host) { const jl = $('#jl-card'); if (!jl) return; host = document.createElement('section'); host.className = 'card ml-card'; host.id = 'ml-card'; jl.parentElement.insertBefore(host, jl); }
+  if (host.dataset.ok) return; host.dataset.ok = '1';
+  const regions = [...new Set(LESSONS.map((x) => x.region))];
+  host.innerHTML = `<div class="card-h"><h2>🎓 Movement lessons</h2><small>every joint · muscles that cross it · leverage · load</small></div>
+    <p class="fine">Pick a movement: the twin moves through it, the joint angle and the muscles that cross the joint are labelled on the model, the side that has to work against gravity glows, and the charts show how hard. Computed from the 3D model and segment physics, not drawn by hand.</p>
+    <div class="ml-row"><span class="jl-seg" role="group" aria-label="Side"><button data-mlside="l">Left</button><button data-mlside="r" class="on">Right</button></span>
+      <label class="ml-load">Load in the hand / at the ankle <input type="range" id="ml-load" min="0" max="20" step="0.5" value="0"> <b id="ml-loadv">0 kg</b></label></div>
+    ${regions.map((rg) => `<div class="ml-grp"><b>${rg}</b><div class="ml-grid">${LESSONS.filter((x) => x.region === rg).map((x) => `<button class="ml-tile" data-ml="${x.id}"><span>${esc(x.name)}</span><small>${x.range[0]}° → ${x.range[1]}°</small></button>`).join('')}</div></div>`).join('')}
+    <div class="ml-grp"><b>Fingers &amp; forearm</b><p class="fine muted">Finger joints (MCP / PIP / DIP) move with sliders in <a href="#lab/joint-r-index" data-mljl="index">Joint close-up → Index finger</a>; forearm rotation is not a degree of freedom of this twin yet.</p></div>
+    <div class="ml-grp"><b>Find a muscle</b><div class="ml-row"><input id="ml-q" list="ml-ql" placeholder="e.g. biceps, soleus, gluteus medius"><datalist id="ml-ql"></datalist><button class="ghost-btn" id="ml-find">Show its movements</button></div><div id="ml-found" class="fine"></div></div>
+    <button class="ghost-btn" id="ml-exit" hidden>✕ End lesson</button>
+    <p class="fine muted" id="ml-note"></p>`;
+  host.querySelectorAll('[data-ml]').forEach((b) => (b.onclick = () => start(b.dataset.ml)));
+  host.querySelectorAll('[data-mlside]').forEach((b) => (b.onclick = () => { S.side = b.dataset.mlside; host.querySelectorAll('[data-mlside]').forEach((x) => x.classList.toggle('on', x === b)); if (S.on) start(S.on.id, true); }));
+  $('#ml-load').oninput = (e) => { S.load = +e.target.value; $('#ml-loadv').textContent = `${S.load} kg`; if (S.D) { computeLoad(S.D); drawAll(); } };
+  $('#ml-exit').onclick = () => stop();
+  $('#ml-find').onclick = () => findMuscle($('#ml-q').value);
+  $('#ml-q').onkeydown = (e) => { if (e.key === 'Enter') findMuscle(e.target.value); };
+  host.querySelector('[data-mljl]').onclick = (e) => { e.preventDefault(); stop(); window.__jointLive?.J.setMode?.('one'); if (window.__jointLive) { window.__jointLive.J.side = S.side; window.__jointLive.focus('index'); } };
+  // stage overlay: chapters, charts, scrubber
+  const stage = $('#lab-canvas').parentElement;
+  if (!$('#ml-ov')) {
+    const ov = document.createElement('div'); ov.id = 'ml-ov'; ov.className = 'ml-ov'; ov.hidden = true; stage.parentElement.insertBefore(ov, stage.nextSibling);   // below the 3D view, never over it
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'ml-svg'; svg.setAttribute('class', 'ml-svg'); svg.style.display = 'none'; stage.appendChild(svg);
+    const tags = document.createElement('div'); tags.id = 'ml-tags'; tags.className = 'ml-tags'; tags.style.display = 'none'; stage.appendChild(tags);
+  }
+  fetch('/meridian-4D/rt/biomech/rom_norms.json').then((r) => (r.ok ? r.json() : null)).then((d) => { NORMS = d?.norms || {}; }).catch(() => { NORMS = {}; });
+  fillMuscleList();
+  onLabFrame(frame);
+  window.__motionLesson = { S, start, stop, lessons: LESSONS, build: (id, k) => build(LESSONS.find((x) => x.id === id), k) };
+  const hm = location.hash.match(/^#lab\/lesson-([a-z_]+)(?:-([lr]))?/);
+  if (hm && LESSONS.some((x) => x.id === hm[1])) { if (hm[2]) S.side = hm[2]; setTimeout(() => start(hm[1]), 600); }
+}
+
+const key = (s, k) => s.replace('#', k);
+const rg = (a) => (a[0] === a[1] ? `${a[0]}°` : `${a[0]}–${a[1]}°`);
+const pk = (Ls, k) => (Ls.p.startsWith('#') ? Ls.p.replace('#', k) : Ls.p);
+function poseOf(Ls, k, th) {
+  const p = { [pk(Ls, k)]: th };
+  if (Ls.forearmUp) p[`${k}Elbow`] = 90; // wrist lessons: forearm horizontal, palm up, so gravity loads the wrist
+  return p;
+}
+
+// ------------------------------------------------------------------ geometry: which muscles cross, their attachments
+function boneGrid(cells, tendons = false) {   // spatial hash of rest-pose bone points, 12 mm cells
+  const h = 0.012, grid = new Map();
+  for (const [seg, g] of L.groups) for (const m of g.children) {
+    const part = m.userData.part; if (!part || part.layer !== 'skeleton' || (tendons ? !/tendon/.test(part.name) : /tendon|ligament|membrane/.test(part.name))) continue;
+    const pa = m.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / (tendons ? 1500 : 2500)));
+    for (let i = 0; i < pa.count; i += st) {
+      const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const c = `${Math.floor(x / h)},${Math.floor(y / h)},${Math.floor(z / h)}`;
+      if (cells && !cells(x, y, z)) continue;
+      let a = grid.get(c); if (!a) grid.set(c, (a = [])); a.push(x, y, z, tendons ? `${seg}|${part.name}` : seg);
+    }
+  }
+  return { h, grid };
+}
+function nearestSeg(B, x, y, z, max = 0.012) {
+  const h = B.h, cx = Math.floor(x / h), cy = Math.floor(y / h), cz = Math.floor(z / h); let best = max * max, seg = null;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+    const a = B.grid.get(`${cx + i},${cy + j},${cz + k}`); if (!a) continue;
+    for (let q = 0; q < a.length; q += 4) { const d = (a[q] - x) ** 2 + (a[q + 1] - y) ** 2 + (a[q + 2] - z) ** 2; if (d < best) { best = d; seg = a[q + 3]; } }
+  }
+  return seg;
+}
+const prettyName = (n) => n.replace(/\b(left|right) /g, '').replace(/^(\w)/, (c) => c.toUpperCase());
+const sideOK = (name, k, mid) => mid || !/\b(left|right)\b/.test(name) || (k === 'l' ? /\bleft\b/ : /\bright\b/).test(name);
+
+function build(Ls, k0) {
+  const k = Ls.mid ? 'l' : k0, ck = `${Ls.id}:${k}`;
+  if (S.cache.has(ck)) return S.cache.get(ck);
+  const t0 = performance.now();
+  const J0 = L.rig.J[key(Ls.J, k)] || L.rig.LM[key(Ls.J, k)]; if (!J0) return null;
+  const c0 = J0.p.clone();
+  // the two sides of the joint come from the rig's own tree: the subtree below the joint moves, the rest holds
+  const root = Ls.root || key(Ls.seg, k), kids = new Map(); for (const sg of L.rig.segs.values()) if (sg.parent) (kids.get(sg.parent) || kids.set(sg.parent, []).get(sg.parent)).push(sg.key);
+  const moved = new Set(), walk = (x) => { moved.add(x); (kids.get(x) || []).forEach(walk); }; walk(root);
+  const parentSeg = L.rig.segs.get(root)?.parent || 'pelvis';
+  const jp = (x) => (x ? (L.rig.J[key(x, k)] || L.rig.LM[key(x, k)]) : null), PJ = jp(Ls.pj), DJ = jp(Ls.dj);
+  const dAx = PJ ? c0.clone().sub(PJ.p).normalize() : DJ ? DJ.p.clone().sub(c0).normalize() : null;   // points from the still side to the moving side
+  const R0 = Ls.R0 || 0.42, near = (x, y, z) => (x - c0.x) ** 2 + (y - c0.y) ** 2 + (z - c0.z) ** 2 < (R0 + 0.05) ** 2;
+  const B = boneGrid(near), TG = boneGrid(near, true);
+  // tendon insertion points: tendon vertices that touch a real bone of the moving side (e.g. calcaneal tendon on the calcaneus)
+  const tIns = new Map();
+  for (const arr of TG.grid.values()) for (let q = 0; q < arr.length; q += 4) { const [seg] = arr[q + 3].split('|'); if (!moved.has(seg)) continue; const bs = nearestSeg(B, arr[q], arr[q + 1], arr[q + 2]); if (bs && moved.has(bs)) { const kk = arr[q + 3]; (tIns.get(kk) || tIns.set(kk, []).get(kk)).push([arr[q], arr[q + 1], arr[q + 2], seg]); } }
+  const tAll = new Map(); for (const arr of TG.grid.values()) for (let q = 0; q < arr.length; q += 4) { const kk = arr[q + 3]; (tAll.get(kk) || tAll.set(kk, []).get(kk)).push([arr[q], arr[q + 1], arr[q + 2], kk.split('|')[0]]); }
+  const mus = [];
+  for (const [, g] of L.groups) for (const m of g.children) {
+    const part = m.userData.part; if (!part || part.layer !== 'muscles' || !sideOK(part.name, k0, Ls.mid) || /retinacul|aponeuros|fascia|ligament|sheath|bursa/.test(part.name)) continue;
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    const bs = m.geometry.boundingSphere; if (bs.center.distanceTo(c0) > bs.radius + 0.08 || bs.center.distanceTo(c0) > R0) continue;
+    const pa = m.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 1200));
+    const A = [], D = [], Dt = [], usedT = new Set();
+    for (let i = 0; i < pa.count; i += st) {
+      const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const s = nearestSeg(B, x, y, z);
+      if (!s) { const tk = nearestSeg(TG, x, y, z); if (tk && moved.has(tk.split('|')[0])) usedT.add(tk); continue; }
+      (moved.has(s) ? D : A).push([x, y, z, s]);
+    }
+    // a muscle that runs into a moving tendon pulls through it: the tendon's insertion joins the moving attachment
+    for (const tk of usedT) { (tIns.get(tk) || []).forEach((q) => D.push(q)); (tAll.get(tk) || []).forEach((q) => { if ((q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2 < (Ls.Rj || 0) ** 2) Dt.push(q); }); }
+    if (A.length < 3 || D.length < 3) continue;   // must hold on to a moving bone and a still one
+    const thin = (arr) => { const stp = Math.max(1, Math.floor(arr.length / 40)); return arr.filter((_, i) => i % stp === 0); };
+    // via points (limbs): where the muscle passes the joint - its vertices within the joint radius on the still side,
+    // carried by the still segment - so tendons that wrap round bone (behind the malleolus, over the knee) pull the right way.
+    // Vertices close to a still bone count; vertices near no bone count only if they lie on the still side of the joint.
+    let Vv = [];
+    if (!Ls.mid && Ls.Rj) {
+      for (let i = 0; i < pa.count; i += st) {
+        const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
+        if ((x - c0.x) ** 2 + (y - c0.y) ** 2 + (z - c0.z) ** 2 > Ls.Rj * Ls.Rj) continue;
+        const s = nearestSeg(B, x, y, z); if (s && moved.has(s)) continue;
+        if (!s && dAx && (x - c0.x) * dAx.x + (y - c0.y) * dAx.y + (z - c0.z) * dAx.z > -0.005) continue;
+        Vv.push([x, y, z, s || parentSeg]);
+      }
+      if (Vv.length < 4) Vv = [];
+      else { const vc = Vv.reduce((a2, q) => a2.add(V(q[0], q[1], q[2])), V()).multiplyScalar(1 / Vv.length), dc = D.reduce((a2, q) => a2.add(V(q[0], q[1], q[2])), V()).multiplyScalar(1 / D.length); if (vc.distanceTo(dc) < 0.02) Vv = []; }
+    }
+    // where the muscle (or its tendon) enters the moving segment: moving-side points within the joint radius
+    let Dn = Ls.mid || !Ls.Rj ? [] : D.filter((q) => (q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2 < Ls.Rj * Ls.Rj).concat(Dt);
+    if (Dn.length < 4) Dn = [];
+    mus.push({ m, name: prettyName(part.name), full: part.name, A: thin(A), D: thin(D), V: thin(Vv), Dn: thin(Dn) });
+  }
+  // dedupe by display name (bilateral pieces split in several meshes): keep all meshes, one row
+  const byName = new Map(); mus.forEach((x) => { const o = byName.get(x.name); if (o) { o.meshes.push(x.m); o.A.push(...x.A); o.D.push(...x.D); o.V.push(...x.V); o.Dn.push(...x.Dn); } else byName.set(x.name, { ...x, meshes: [x.m] }); });
+  const rows = [...byName.values()];
+  // sweep the range
+  const ths = Array.from({ length: N }, (_, i) => Ls.range[0] + ((Ls.range[1] - Ls.range[0]) * i) / (N - 1));
+  const sweep = ths.map((th) => sampleAt(Ls, k, th, rows));
+  rows.forEach((r, i) => { r.arm = sweep.map((s) => s.arms[i]); const v = r.arm.filter((x) => x != null); r.mean = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; });
+  const D = { Ls, k, k0, ths, sweep, rows: rows.filter((r) => r.arm.some((x) => x != null && Math.abs(x) > 0.002)), moved, ms: Math.round(performance.now() - t0) };
+  D.rows.sort((a, b) => Math.abs(b.mean) - Math.abs(a.mean));
+  if (Ls.noArms) { D.hidden = D.rows.length; D.rows = []; }
+  computeLoad(D);
+  S.cache.set(ck, D);
+  return D;
+}
+// one pose: axis, joint centre, every muscle's signed moment arm, the moving part's end point, segment weights
+function sampleAt(Ls, k, th, rows) {
+  const p = poseOf(Ls, k, th), R = commanded(p), M = poseMatrices(L.rig, R), segK = key(Ls.seg, k);
+  const q1 = new THREE.Quaternion().setFromRotationMatrix(M.get(segK)), M2 = poseMatrices(L.rig, commanded({ ...p, [pk(Ls, k)]: th + 0.5 }));
+  const q2 = new THREE.Quaternion().setFromRotationMatrix(M2.get(segK)), dq = q2.multiply(q1.clone().invert());
+  const ang = 2 * Math.acos(Math.min(1, Math.abs(dq.w))), ax = V(dq.x, dq.y, dq.z); if (dq.w < 0) ax.negate(); ax.normalize(); void ang;
+  const J0 = L.rig.J[key(Ls.J, k)] || L.rig.LM[key(Ls.J, k)], C = J0.p.clone().applyMatrix4(M.get(J0.seg));
+  const cen = (arr) => { const v = V(); for (const [x, y, z, s] of arr) v.add(V(x, y, z).applyMatrix4(M.get(s))); return v.multiplyScalar(1 / arr.length); };
+  const arms = rows.map((r) => {
+    const P = cen(r.V.length ? r.V : r.A); let D = cen(r.Dn.length ? r.Dn : r.D); if (r.Dn.length && D.distanceTo(P) < 0.015) D = cen(r.D);
+    const u = P.clone().sub(D); const len = u.length(); if (len < 0.01) return null; u.multiplyScalar(1 / len);
+    return D.clone().sub(C).cross(u).dot(ax);   // + = shortening pulls the movement in the + direction
+  });
+  const W = labLandmarksFor(p);
+  const tip = { '#_humerus': 'wrist', '#_forearm': 'wrist', '#_hand': 'hand', '#_femur': 'ankle', '#_leg': 'ankle', '#_foot': 'toe', ribs: 'head', head: 'nose' }[Ls.seg];
+  const tipP = { wrist: () => W[k === 'l' ? 15 : 16], hand: () => W[k === 'l' ? 19 : 20], ankle: () => W[k === 'l' ? 27 : 28], toe: () => W[k === 'l' ? 31 : 32], head: () => W[0], nose: () => W[0] }[tip]();
+  return { th, ax, C, arms, W, tip: tipP.clone(), M };
+}
+function computeLoad(D) {
+  const B = biomechState(), mass = B.mass || 70, sex = B.sex || 'M', Ls = D.Ls, k = D.k;
+  D.mass = mass;
+  D.sweep.forEach((s) => {
+    const segs = segments(s.W, sex).filter((g) => Ls.dist.includes(g.name) && (Ls.mid ? true : g.side === k || g.side == null && false));
+    let tau = 0; const g = V(0, -G, 0);
+    for (const sg of segs) tau += sg.cm.clone().sub(s.C).cross(g.clone().multiplyScalar(sg.mass * mass)).dot(s.ax);
+    if (S.load && Ls.load) { const at = Ls.load === 'hand' ? s.W[k === 'l' ? 19 : 20].clone().lerp(s.W[k === 'l' ? 15 : 16], 0.5) : s.W[k === 'l' ? 27 : 28]; tau += at.clone().sub(s.C).cross(g.clone().multiplyScalar(S.load)).dot(s.ax); }
+    s.need = -tau;   // muscles must make this moment (N m) about +axis to hold the pose
+  });
+}
+const at = (D, th) => { const f = (th - D.ths[0]) / (D.ths[D.ths.length - 1] - D.ths[0]) * (N - 1); const i = Math.max(0, Math.min(N - 2, Math.floor(f))), w = Math.max(0, Math.min(1, f - i)); return { i, w, lerp: (a, b) => (a == null || b == null ? (w < 0.5 ? a : b) : a + (b - a) * w) }; };
+const armAt = (D, r, th) => { const q = at(D, th); return q.lerp(r.arm[q.i], r.arm[q.i + 1]); };
+const needAt = (D, th) => { const q = at(D, th); return q.lerp(D.sweep[q.i].need, D.sweep[q.i + 1].need); };
+
+// ------------------------------------------------------------------ start / stop
+function start(id, keep) {
+  const Ls = LESSONS.find((x) => x.id === id); if (!Ls || !L?.rig) return;
+  $('#ml-note').textContent = 'Measuring the muscles that cross this joint…';
+  setTimeout(() => {
+    const D = build(Ls, S.side); if (!D) { $('#ml-note').textContent = 'That joint is not in this model.'; return; }
+    if (L.studio && !L.studio.lesson) L.studio.stop?.();
+    labHooks().stopExercise?.(); labHooks().stopDemo?.();
+    S.on = Ls; S.D = D; if (!keep) { S.th = defaultTh(Ls); S.chap = 'all'; S.play = false; }
+    L.studio = { step, stop: () => stop(true), lesson: true };
+    const JL = window.__jointLive;
+    if (JL) { JL.J.setMode?.('one'); JL.J.side = Ls.mid ? 'l' : S.side; S.prevLabels ??= JL.J.labels; JL.J.labels = false; JL.focus(Ls.jl); }
+    const stage = $('#lab-canvas').parentElement; stage.classList.add('ml-on');
+    ['ml-svg', 'ml-tags'].forEach((x) => ($(`#${x}`).style.display = '')); $('#ml-ov').hidden = false; $('#ml-exit').hidden = false;
+    document.querySelectorAll('[data-ml]').forEach((b) => b.classList.toggle('on', b.dataset.ml === id));
+    paintLook(); drawPath(); S.quiz = null; renderOverlay();
+    $('#ml-note').innerHTML = `${D.hidden != null ? D.hidden : D.rows.length} muscle${(D.hidden ?? D.rows.length) === 1 ? '' : 's'} on the model cross this joint (measured in ${D.ms} ms). Body mass ${D.mass} kg (change it in Biomechanics). Segment weights: ${esc(BSP_SOURCE)}.`;
+    try { history.replaceState(null, '', `#lab/lesson-${id}${Ls.mid ? '' : '-' + S.side}`); } catch { /* ignore */ }
+  }, 30);
+}
+function defaultTh(Ls) { const [a, b] = Ls.range; return a <= 0 && b >= 0 ? Math.round((b) * 0.5) : Math.round((a + b) / 2); }
+function stop(fromLab) {
+  if (!S.on) return;
+  S.on = null; S.D = null; S.play = false;
+  if (L.studio?.lesson && !fromLab) L.studio = null; else if (L.studio?.lesson) L.studio = null;
+  L.focusLookML = null;
+  const JL = window.__jointLive; if (JL) { if (S.prevLabels != null) JL.J.labels = S.prevLabels; S.prevLabels = null; JL.focus(null); }
+  const stage = $('#lab-canvas').parentElement; stage.classList.remove('ml-on');
+  ['ml-svg', 'ml-tags'].forEach((x) => ($(`#${x}`).style.display = 'none')); $('#ml-ov').hidden = true; $('#ml-exit').hidden = true;
+  if (S.path) { L.scene.remove(S.path); S.path = null; }
+  document.querySelectorAll('[data-ml]').forEach((b) => b.classList.remove('on'));
+  $('#ml-note').textContent = '';
+}
+
+// ------------------------------------------------------------------ every frame: drive the twin, label it
+function step(t) {
+  const Ls = S.on; if (!Ls) return;
+  if (S.play) {
+    const [a, b] = Ls.range, sp = (b - a) / 4;  // whole range in ~4 s
+    const dt = S.t0 ? Math.min(0.1, t - S.t0) : 0; S.th += S.dir * sp * dt;
+    if (S.th >= b) { S.th = b; S.dir = -1; } if (S.th <= a) { S.th = a; S.dir = 1; }
+    const sl = $('#ml-th'); if (sl) sl.value = S.th;
+  }
+  S.t0 = t;
+  labDrive(poseOf(Ls, S.D.k, S.th), t);
+}
+function frame() {
+  if (!S.on || !S.D || !L.M) return;
+  L.scene.updateMatrixWorld();
+  const role = roleKey(); if (role !== S.lastRole) { S.lastRole = role; paintLook(); }
+  tags(); liveNumbers();
+}
+// muscles that must work now = moment arm with the same sign as the moment needed
+function roleKey() { const n = needAt(S.D, S.th); return `${S.chap}:${Math.sign(Math.round(n * 20))}`; }
+function roles() {
+  const D = S.D, need = needAt(D, S.th), sgn = Math.abs(need) < 0.05 ? 0 : Math.sign(need);
+  return D.rows.map((r) => { const a = armAt(D, r, S.th); const mov = a == null ? 0 : Math.sign(a); return { r, a, mov, work: sgn && mov === sgn, force: sgn && mov === sgn && Math.abs(a) > 0.002 ? Math.abs(need / a) : null }; });
+}
+function paintLook() {
+  const JL = window.__jointLive; if (!JL || !S.D) return;
+  const mats = (S.mats ||= { ag: new THREE.MeshPhysicalMaterial({ color: 0xff7a2e, emissive: 0xff4d00, emissiveIntensity: 0.55, roughness: 0.4, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
+    an: new THREE.MeshPhysicalMaterial({ color: 0x3aa8ff, emissive: 0x0a4a9a, emissiveIntensity: 0.45, roughness: 0.45, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+    dim: new THREE.MeshPhysicalMaterial({ color: 0x9a6a66, roughness: 0.6, transparent: true, opacity: 0.25, side: THREE.DoubleSide }) });
+  const R = roles(), mov = new Map(); R.forEach((x) => x.r.meshes.forEach((m) => mov.set(m, x)));
+  const base = L.focusLook;
+  if (!base) return;
+  const wrap = () => {
+    base.__orig ? base.__orig() : base();
+    for (const [m, x] of mov) {
+      if (!m.visible) continue;
+      const show = S.chap === 'ag' ? x.mov > 0 : S.chap === 'an' ? x.mov < 0 : true;
+      m.material = !show ? mats.dim : S.chap === 'all' || S.chap === 'path' || S.chap === 'quiz' ? (x.work ? mats.ag : m.material) : S.chap === 'force' ? (x.work ? mats.ag : mats.dim) : x.mov > 0 ? mats.ag : mats.an;
+    }
+  };
+  wrap.__orig = base.__orig || base;
+  L.focusLook = wrap; labHooks().applyLook();
+}
+const proj = (v) => { const r = L.renderer.domElement.getBoundingClientRect(), p = v.clone().project(L.camera); return { x: ((p.x + 1) / 2) * r.width, y: ((1 - p.y) / 2) * r.height, ok: p.z < 1 && Math.abs(p.x) < 1.15 && Math.abs(p.y) < 1.15, W: r.width, H: r.height }; };
+function tags() {
+  const D = S.D, Ls = S.on, box = $('#ml-tags'), svg = $('#ml-svg');
+  const J0 = L.rig.J[key(Ls.J, D.k)] || L.rig.LM[key(Ls.J, D.k)], C = J0.p.clone().applyMatrix4(L.M.get(J0.seg) || new THREE.Matrix4());
+  const pc = proj(C), R = roles();
+  const want = S.chap === 'ag' ? R.filter((x) => x.mov > 0) : S.chap === 'an' ? R.filter((x) => x.mov < 0) : S.chap === 'force' ? R.filter((x) => x.work) : R;
+  const list = want.filter((x) => x.a != null).sort((a, b) => Math.abs(b.a) - Math.abs(a.a)).slice(0, 7);
+  const items = list.map((x) => { const r = x.r, cen = (arr) => { const v = V(); arr.forEach(([a, b, c, s]) => v.add(V(a, b, c).applyMatrix4(L.M.get(s)))); return v.multiplyScalar(1 / arr.length); }; const mid = cen(r.D).lerp(cen(r.A), 0.35); return { x, p: proj(mid) }; }).filter((o) => o.p.ok);
+  // two columns either side of the joint, stacked without overlap
+  const colL = [], colR = [], h = 22; items.forEach((o) => (o.p.x < pc.x ? colL : colR).push(o));
+  const out = [];
+  for (const [col, side] of [[colL, 'L'], [colR, 'R']]) { col.sort((a, b) => a.p.y - b.p.y); let y = Math.max(60, pc.y - (col.length * h) / 2); col.forEach((o) => { out.push({ ...o, side, ly: y }); y += h; }); }
+  const sig = list.map((x) => x.r.name).join('|') + S.chap;
+  if (box.dataset.k !== sig) {
+    box.dataset.k = sig;
+    box.innerHTML = `<span class="ml-ang" id="ml-ang"></span>${out.map((o, i) => `<span class="ml-tag ${o.x.mov > 0 ? 'ag' : 'an'}${o.x.work ? ' work' : ''}" data-ti="${i}"><b>${esc(o.x.r.name)}</b> <em></em></span>`).join('')}`;
+  }
+  const W = pc.W, gx = { L: Math.max(10, pc.x - W * 0.26), R: Math.min(W - 10, pc.x + W * 0.26) };
+  box.querySelectorAll('[data-ti]').forEach((s) => { const o = out[+s.dataset.ti]; if (!o) { s.style.display = 'none'; return; } s.style.display = ''; const w = s.offsetWidth; o.lx = o.side === 'L' ? Math.max(4, gx.L - w) : Math.min(W - w - 4, gx.R); s.style.transform = `translate(${o.lx}px,${o.ly - 10}px)`; s.querySelector('em').textContent = `${o.x.a >= 0 ? '+' : '−'}${Math.abs(o.x.a * 1000).toFixed(1)} mm${o.x.force ? ` · ${Math.round(o.x.force)} N alone` : ''}`; });
+  const ang = $('#ml-ang'); if (ang && pc.ok) { ang.textContent = `${Ls.name.split(' ')[0]} ${S.th.toFixed(1)}°`; ang.style.transform = `translate(${pc.x + 14}px,${pc.y - 34}px)`; }
+  svg.setAttribute('viewBox', `0 0 ${W} ${pc.H}`);
+  svg.innerHTML = (pc.ok ? `<circle cx="${pc.x}" cy="${pc.y}" r="6" class="ml-jc"/>` : '') + out.map((o) => { const ex = o.side === 'L' ? (o.lx ?? gx.L) + (box.querySelector(`[data-ti="${out.indexOf(o)}"]`)?.offsetWidth || 0) + 2 : (o.lx ?? gx.R) - 2; return `<path d="M${o.p.x},${o.p.y} L${ex},${o.ly}" class="ml-ln ${o.x.mov > 0 ? 'ag' : 'an'}"/><circle cx="${o.p.x}" cy="${o.p.y}" r="2.8" class="ml-dot ${o.x.mov > 0 ? 'ag' : 'an'}"/>`; }).join('');
+}
+
+// ------------------------------------------------------------------ overlay: chapters, charts, scrubber
+function renderOverlay() {
+  const Ls = S.on, D = S.D, ov = $('#ml-ov'); if (!Ls) return;
+  const norm = Ls.norm && NORMS?.[Ls.norm]?.[0];
+  ov.innerHTML = `<div class="ml-top"><b>${esc(Ls.name)}</b>${Ls.mid ? '' : ` <small>${D.k0 === 'l' ? 'left' : 'right'}</small>`}
+      <nav class="ml-chaps">${CHAPTERS.map(([k, l], i) => `<button data-chap="${k}" class="${S.chap === k ? 'on' : ''}"><i>0${i + 1}</i>${l}</button>`).join('')}</nav></div>
+    <div class="ml-body"><div class="ml-charts"><div class="ml-ch"><span>Joint moment needed <small>N·m · + = toward ${esc(Ls.pos)}</small></span><canvas id="ml-c1" width="520" height="120"></canvas></div>
+      <div class="ml-ch"><span>Moment arm of each muscle <small>mm · + = pulls toward ${esc(Ls.pos)}</small></span><canvas id="ml-c2" width="520" height="120"></canvas></div></div>
+      <div class="ml-side" id="ml-side"></div></div>
+    <div class="ml-scrub"><button class="ghost-btn" id="ml-play">${S.play ? '⏸' : '▶'}</button><span class="mono">${Ls.range[0]}°</span><input type="range" id="ml-th" min="${Ls.range[0]}" max="${Ls.range[1]}" step="0.5" value="${S.th}"><span class="mono">${Ls.range[1]}°</span><b class="mono" id="ml-thv"></b></div>
+    <p class="ml-fine">${norm ? `Range: quoted normal ${norm.neg ? `${rg(norm.neg)} ${esc(Ls.neg)}, ` : ''}${rg(norm.pos)} ${esc(Ls.pos)} (${esc(norm.src)}, ${esc(norm.lic)}); lesson sweep ${Ls.range[0]}° to ${Ls.range[1]}°.` : `Lesson sweep ${Ls.range[0]}° to ${Ls.range[1]}°: a teaching range, no normal range is quoted for this movement here.`} Straight-line muscles on a teaching model; open chain, quasi-static.${Ls.forearmUp ? ' Forearm held horizontal, palm up.' : ''}</p>`;
+  ov.querySelectorAll('[data-chap]').forEach((b) => (b.onclick = () => { S.chap = b.dataset.chap; S.lastRole = null; ov.querySelectorAll('[data-chap]').forEach((x) => x.classList.toggle('on', x === b)); if (S.path) S.path.visible = S.chap === 'path' || S.chap === 'all'; sideText(); paintLook(); }));
+  $('#ml-th').oninput = (e) => { S.th = +e.target.value; S.play = false; $('#ml-play').textContent = '▶'; };
+  $('#ml-play').onclick = () => { S.play = !S.play; S.t0 = 0; $('#ml-play').textContent = S.play ? '⏸' : '▶'; };
+  drawAll();
+}
+function drawAll() { drawCharts(); sideText(); }
+function liveNumbers() {
+  const v = $('#ml-thv'); if (v) v.textContent = `${S.th.toFixed(1)}°`;
+  if (!S._lt || performance.now() - S._lt > 120) { S._lt = performance.now(); drawCharts(); if (S.chap !== 'quiz') sideText(); }
+}
+function chart(cv, series, unit, th, D) {
+  if (!cv) return; const g = cv.getContext('2d'), Wd = cv.width, H = cv.height; g.clearRect(0, 0, Wd, H);
+  const vals = series.flatMap((s) => s.v.filter((x) => x != null)); let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); if (hi - lo < 1e-6) hi = lo + 1;
+  const x = (t) => 34 + ((t - D.ths[0]) / (D.ths[N - 1] - D.ths[0])) * (Wd - 44), y = (v) => H - 16 - ((v - lo) / (hi - lo)) * (H - 26);
+  g.font = '11px system-ui'; g.fillStyle = 'rgba(255,255,255,.55)'; g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(34, y(0)); g.lineTo(Wd - 10, y(0)); g.stroke(); g.fillText('0', 4, y(0) + 4); g.fillText(`${hi.toFixed(hi < 10 ? 1 : 0)}`, 4, 12); g.fillText(`${lo.toFixed(Math.abs(lo) < 10 ? 1 : 0)}`, 4, H - 16);
+  g.fillText(`${D.ths[0]}°`, 34, H - 3); g.fillText(`${D.ths[N - 1]}°`, Wd - 34, H - 3);
+  series.forEach((s) => { g.strokeStyle = s.c; g.lineWidth = s.w || 2; g.beginPath(); let st = false; s.v.forEach((v, i) => { if (v == null) { st = false; return; } const X = x(D.ths[i]), Y = y(v); if (!st) { g.moveTo(X, Y); st = true; } else g.lineTo(X, Y); }); g.stroke(); });
+  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x(th), 4); g.lineTo(x(th), H - 14); g.stroke(); g.setLineDash([]);
+  void unit;
+}
+function drawCharts() {
+  const D = S.D; if (!D) return;
+  chart($('#ml-c1'), [{ v: D.sweep.map((s) => s.need), c: '#ffd166', w: 3 }], 'Nm', S.th, D);
+  const top = D.rows.slice(0, 8);
+  chart($('#ml-c2'), top.map((r) => ({ v: r.arm.map((a) => (a == null ? null : a * 1000)), c: (r.mean > 0 ? AG : AN), w: 1.6 })), 'mm', S.th, D);
+}
+function sideText() {
+  const D = S.D, Ls = S.on, el = $('#ml-side'); if (!el || !D) return;
+  if (S.chap === 'quiz') return quizUI(el);
+  if (Ls.noArms) { el.innerHTML = `<p class="ml-need"><b class="mono">${Math.abs(needAt(D, S.th)).toFixed(1)} N·m</b> from gravity at ${S.th.toFixed(0)}°.</p><p class="ml-fine">${D.hidden} muscles cross here on the model, but ${esc(Ls.name.toLowerCase())} comes from the slant of their fibres, which a single straight line per muscle cannot represent, so no muscle numbers are shown for this movement. The structures are still shown and named in 3D.</p>`; return; }
+  const need = needAt(D, S.th), R = roles(), work = R.filter((x) => x.work).sort((a, b) => Math.abs(b.a) - Math.abs(a.a));
+  const dirWord = need > 0.05 ? Ls.pos : need < -0.05 ? Ls.neg : null;
+  const peak = D.sweep.reduce((a, s) => (Math.abs(s.need) > Math.abs(a.need) ? s : a), D.sweep[0]);
+  const rowsOf = (xs) => xs.slice(0, 8).map((x) => `<li class="${x.mov > 0 ? 'ag' : 'an'}"><b>${esc(x.r.name)}</b><span>${x.a == null ? '—' : `${x.a >= 0 ? '+' : '−'}${Math.abs(x.a * 1000).toFixed(1)} mm`}</span>${x.force ? `<em>${Math.round(x.force)} N</em>` : '<em></em>'}</li>`).join('');
+  const head = `<p class="ml-need"><b class="mono">${Math.abs(need).toFixed(1)} N·m</b> ${dirWord ? `needed toward <b>${esc(dirWord)}</b> to hold ${S.th.toFixed(0)}°` : 'gravity barely loads this angle'}${S.load && Ls.load ? ` (with ${S.load} kg ${Ls.load === 'hand' ? 'in the hand' : 'at the ankle'})` : ''}. Peak in the range ${Math.abs(peak.need).toFixed(1)} N·m at ${peak.th.toFixed(0)}°.</p>`;
+  let body = '';
+  if (S.chap === 'ag') body = `<ul class="ml-list">${rowsOf(R.filter((x) => x.mov > 0).sort((a, b) => b.a - a.a))}</ul><p class="ml-fine">Positive moment arm at this angle: shortening pulls the joint toward ${esc(Ls.pos)}.</p>`;
+  else if (S.chap === 'an') body = `<ul class="ml-list">${rowsOf(R.filter((x) => x.mov < 0).sort((a, b) => a.a - b.a))}</ul><p class="ml-fine">Negative moment arm: shortening pulls toward ${esc(Ls.neg)}; they lengthen as this movement goes on.</p>`;
+  else if (S.chap === 'force') body = `${work.length ? `<ul class="ml-list">${rowsOf(work)}</ul><p class="ml-fine">N = force each muscle would need if it held the joint alone (moment ÷ moment arm). Longer arm, less force. Real muscles share the load by size and activation, not estimated here.</p>` : '<p class="ml-fine">No muscle has to hold against gravity at this angle.</p>'}`;
+  else if (S.chap === 'path') body = '<p class="ml-fine">The dashed line in 3D is the path of the moving end (hand, foot or head) over the whole range.</p>';
+  else body = `<ul class="ml-list">${rowsOf(R.sort((a, b) => Math.abs(b.a ?? 0) - Math.abs(a.a ?? 0)))}</ul><p class="ml-fine"><span class="ml-k ag"></span> pulls toward ${esc(Ls.pos)} · <span class="ml-k an"></span> toward ${esc(Ls.neg)} · glowing = working against gravity now. ${D.rows.length} crossing muscles in all.</p>`;
+  el.innerHTML = head + body;
+}
+function drawPath() {
+  if (S.path) { L.scene.remove(S.path); S.path = null; }
+  const D = S.D; if (!D) return;
+  // the twin is grounded each frame; offset the path to the current ground by matching the joint centre
+  const pts = D.sweep.map((s) => s.tip);
+  const geo = new THREE.BufferGeometry().setFromPoints(pts), line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.02, gapSize: 0.012, depthTest: false, transparent: true }));
+  line.computeLineDistances(); line.renderOrder = 997; line.userData.mlPath = true; S.path = line; L.scene.add(line);
+  line.onBeforeRender = () => { const s0 = D.sweep[0], J0 = L.rig.J[key(D.Ls.J, D.k)] || L.rig.LM[key(D.Ls.J, D.k)]; const now = J0.p.clone().applyMatrix4(L.M.get(J0.seg)); const off = now.sub(s0.C); line.position.copy(off); line.updateMatrixWorld(); };
+}
+
+// ------------------------------------------------------------------ quick check: questions computed from the lesson's own numbers
+function makeQuiz() {
+  const D = S.D, Ls = S.on, qs = [], pick = (arr, n) => arr.slice().sort(() => Math.random() - 0.5).slice(0, n);
+  const mid = D.ths[Math.floor(N / 2)], im = Math.floor(N / 2);
+  const ag = D.rows.filter((r) => r.arm[im] != null && r.arm[im] > 0).sort((a, b) => b.arm[im] - a.arm[im]);
+  if (ag.length >= 2) { const others = pick(D.rows.filter((r) => r !== ag[0]), 3); qs.push({ q: `At ${mid.toFixed(0)}°, which muscle on the model has the longest moment arm toward ${Ls.pos}?`, opts: pick([ag[0], ...others], 4).map((r) => r.name), a: ag[0].name, why: `${ag[0].name}: ${(ag[0].arm[im] * 1000).toFixed(1)} mm${ag[1] ? `; next ${ag[1].name} ${(ag[1].arm[im] * 1000).toFixed(1)} mm` : ''}.` }); }
+  const pk = D.sweep.reduce((a, s) => (Math.abs(s.need) > Math.abs(a.need) ? s : a), D.sweep[0]);
+  const third = (th) => { const f = (th - D.ths[0]) / (D.ths[N - 1] - D.ths[0]); return f < 1 / 3 ? 'Near the start' : f < 2 / 3 ? 'In the middle' : 'Near the end'; };
+  if (Math.abs(pk.need) > 0.2) qs.push({ q: `Where in the range does gravity load the joint most${S.load && Ls.load ? ` (with ${S.load} kg)` : ''}?`, opts: ['Near the start', 'In the middle', 'Near the end'], a: third(pk.th), why: `Peak ${Math.abs(pk.need).toFixed(1)} N·m at ${pk.th.toFixed(0)}° (range ${D.ths[0]}° to ${D.ths[N - 1]}°).` });
+  const th = D.ths[Math.round((N - 1) * 0.75)], need = needAt(D, th);
+  if (Math.abs(need) > 0.2) qs.push({ q: `Holding ${th.toFixed(0)}°, which side has to work against gravity?`, opts: [`The muscles that pull toward ${Ls.pos}`, `The muscles that pull toward ${Ls.neg}`], a: need > 0 ? `The muscles that pull toward ${Ls.pos}` : `The muscles that pull toward ${Ls.neg}`, why: `Moment needed ${need.toFixed(1)} N·m (+ = toward ${Ls.pos}).${need < 0 ? ' Lowering into this movement is controlled by the opposite side, lengthening.' : ''}` });
+  return { qs, i: 0, score: 0, done: false, picked: null };
+}
+function quizUI(el) {
+  const Q = (S.quiz ||= makeQuiz());
+  if (!Q.qs.length) { el.innerHTML = '<p class="ml-fine">Not enough measured on this movement to ask a question.</p>'; return; }
+  if (Q.i >= Q.qs.length) { el.innerHTML = `<p class="ml-need"><b>${Q.score}/${Q.qs.length}</b> correct.</p><button class="ghost-btn" id="ml-qr">Again</button>`; $('#ml-qr').onclick = () => { S.quiz = null; sideText(); }; return; }
+  const q = Q.qs[Q.i];
+  el.innerHTML = `<p class="ml-q"><small>Question ${Q.i + 1} of ${Q.qs.length}</small><br>${esc(q.q)}</p><div class="ml-opts">${q.opts.map((o) => `<button class="ml-opt ${Q.picked ? (o === q.a ? 'ok' : o === Q.picked ? 'no' : '') : ''}" data-o="${esc(o)}" ${Q.picked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+    ${Q.picked ? `<p class="ml-fine">${Q.picked === q.a ? 'Correct.' : `Answer: ${esc(q.a)}.`} ${esc(q.why)}</p><button class="ghost-btn" id="ml-qn">Next</button>` : ''}`;
+  el.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => { Q.picked = b.dataset.o; if (Q.picked === q.a) Q.score++; quizUI(el); }));
+  $('#ml-qn')?.addEventListener('click', () => { Q.i++; Q.picked = null; quizUI(el); });
+}
+
+// ------------------------------------------------------------------ find a muscle: every lesson it crosses, its role and arm
+function fillMuscleList() {
+  const fill = () => { if (!L?.atlas) return setTimeout(fill, 1500); const names = [...new Set(L.atlas.parts.map((x) => x.part).filter((p) => p.layer === 'muscles').map((p) => prettyName(p.name).replace(/ of (hand|foot)$/, '')))].sort(); $('#ml-ql').innerHTML = names.slice(0, 2000).map((n) => `<option value="${esc(n)}">`).join(''); };
+  fill();
+}
+function findMuscle(q) {
+  const el = $('#ml-found'); q = (q || '').trim().toLowerCase(); if (!q || !L?.rig) return;
+  el.textContent = 'Measuring every movement…';
+  setTimeout(() => {
+    const hits = [];
+    for (const Ls of LESSONS) {
+      const D = build(Ls, S.side); if (!D) continue;
+      D.rows.filter((r) => r.name.toLowerCase().includes(q)).forEach((r) => { const v = r.arm.filter((x) => x != null); hits.push({ Ls, r, lo: Math.min(...v), hi: Math.max(...v) }); });
+    }
+    el.innerHTML = hits.length ? `<ul class="ml-hits">${hits.map((h) => `<li><a href="#" data-mlgo="${h.Ls.id}">${esc(h.Ls.name)}</a> · <b>${esc(h.r.name)}</b> moment arm ${(h.lo * 1000).toFixed(1)} to ${(h.hi * 1000).toFixed(1)} mm <span class="${h.r.mean > 0 ? 'ag' : 'an'}">(${h.r.mean > 0 ? 'mostly ' + esc(h.Ls.pos) : 'mostly ' + esc(h.Ls.neg)})</span></li>`).join('')}</ul><p class="fine muted">Straight-line moment arms on the model across each lesson's sweep, ${S.side === 'l' ? 'left' : 'right'} side.</p>` : `No muscle matching “${esc(q)}” crosses a lesson joint on the model.`;
+    el.querySelectorAll('[data-mlgo]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); start(a.dataset.mlgo); }));
+  }, 30);
+}
