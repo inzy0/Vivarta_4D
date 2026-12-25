@@ -12,6 +12,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const SRC = 'OpenStax Anatomy and Physiology (Betts et al.), CC BY-NC-SA 4.0';
 // OpenStax book pages state CC BY-NC-SA 4.0 (checked 2026-12-25): quoted verbatim, attributed, non-commercial. Dendrite spines/plasticity: Biology 2e
+const SRC_BN = 'OpenStax Introduction to Behavioral Neuroscience, CC BY-NC-SA 4.0';
 const SRC_BIO = 'OpenStax Biology 2e (Clark, Choi, Douglas), CC BY-NC-SA 4.0, access for free at openstax.org/books/biology-2e';
 
 // ------------------------------------------------------------------ quoted text (verbatim, OpenStax A&P)
@@ -85,6 +86,12 @@ const Q = {
   f18ltd: ['Fig. 35.18', 'LTD occurs when few glutamate molecules bind to NMDA receptors at a synapse (due to a low firing rate of the presynaptic neuron). The calcium that does flow through NMDA receptors initiates a different calcineurin and protein phosphatase 1-dependent cascade, which results in the endocytosis of AMPA receptors.', 1],
   weaker: ['35.2', 'The decrease in AMPA receptors in the membrane makes the postsynaptic neuron less responsive to glutamate released from the presynaptic neuron.', 1],
   prune: ['35.2', 'While it may seem counterintuitive, LTD may be just as important for learning and memory as LTP. The weakening and pruning of unused synapses allows for unimportant connections to be lost and makes the synapses that have undergone LTP that much stronger by comparison.', 1],
+  cxgray: ['p. 50', 'The cerebral cortex is packed with neurons, about 16 billion of the total 86 billion neurons in the human brain, and is composed mostly of gray matter.', 'bn'],
+  cxlayers: ['p. 50', 'Neurons in the cortex are typically arranged in six layers. Each layer contains unique neuron types and architecture.', 'bn'],
+  cxareas: ['p. 50', 'The cortex is divided into specific functional areas: sensory, association and motor areas.', 'bn'],
+  cxl4: ['p. 179', 'In mammals, in contrast, these kinds of sensory inputs project primarily to layer IV …', 'bn'],
+  pyramid: ['Fig. 12.10', 'The pyramidal cell is a multipolar cell with a cell body that is shaped something like a pyramid.'],
+  brodmann: ['13.2', 'In the early 1900s, a German neuroscientist named Korbinian Brodmann performed an extensive study of the microscopic anatomy—the cytoarchitecture—of the cerebral cortex and divided the cortex into 52 separate regions on the basis of the histology of the cortex.'],
   time: ['12.4', 'All of this takes place within approximately 2 milliseconds. While an action potential is in progress, another one cannot be initiated. That effect is referred to as the refractory period.'],
 };
 
@@ -108,6 +115,16 @@ const CSS = `.sy-ladder{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;
 .sy-chips button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:12.5px}
 @media (max-width:640px){.sy-state{font-size:10px;max-width:none;right:8px;top:106px}.sy-state .sy-x{display:none}}
 .sy-q cite{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);font-style:normal}
+.sy-fade{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(120,170,255,.18),#03060d 70%);opacity:0;pointer-events:none;transition:opacity .28s ease}
+.sy-fade.on{opacity:1}
+.sy-title{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;color:#f4f7ff;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.8);animation:sy-tt 2.4s ease forwards}
+.sy-title[hidden]{display:none}.sy-title small{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9fc0ff}.sy-title b{display:block;font-size:clamp(22px,4vw,38px);font-weight:700;margin:2px 0}.sy-title i{font-style:normal;font-size:13px;color:#cfd9ee}
+@keyframes sy-tt{0%{opacity:0;transform:translate(-50%,-38%) scale(.96);filter:blur(6px)}18%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%)}}
+.sy-wrap:fullscreen{height:100vh;border-radius:0}.sy-wrap:focus{outline:none}
+.sy-guide{display:grid;grid-template-columns:1fr minmax(220px,340px);gap:12px 18px;align-items:start}.sy-guide[hidden]{display:none}.sy-guide h4{margin:0 0 4px;font-size:15px}.sy-guide .sub{font-size:13.5px;line-height:1.5;margin:0 0 6px}
+.sy-guide .chk{border-left:1px solid var(--line);padding-left:14px}.sy-guide .chk p{font-size:13px;line-height:1.5;margin:4px 0 8px}.sy-guide .chk button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:3px 11px;margin:0 6px 6px 0;cursor:pointer}
+.sy-guide .chk button.ok{border-color:#4cd38a;background:rgba(76,211,138,.16)}.sy-guide .chk button.no{border-color:#ff7a7a;background:rgba(255,122,122,.14)}.sy-guide .steps{display:flex;gap:4px;margin:6px 0 0}.sy-guide .steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}.sy-guide .steps span.on{background:var(--accent)}
+@media (max-width:640px){.sy-guide{grid-template-columns:1fr}.sy-guide .chk{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}.sy-bar [data-present]{display:none}}
 @media (max-width:640px){.sy-ladder .sy-arr{display:none}.sy-wrap{height:62vh}.sy-lbl{font-size:10px}.sy-trace{width:200px;height:90px}}`;
 
 // OpenStax Table 12.3 "Characteristics of Neurotransmitter Systems", cells verbatim; GABA/glycine split from glutamate only for
@@ -122,15 +139,17 @@ const SYS = {
 
 // zoom ladder: the first two levels live in the studio's other tabs
 const LEVELS = [
-  ['brain', 'Whole brain', 'MRI + 3D tab'], ['cells', 'Cortex & real cells', 'H01 tab'], ['neuron', 'One neuron', 'schematic'],
-  ['dend', 'Dendrite & spines', 'schematic'], ['syn', 'One synapse', 'schematic'], ['ion', 'Ion channels', 'schematic'],
+  ['brain', 'Whole brain', 'MRI + 3D tab'], ['cells', 'Real cortex cells', 'H01 tab'], ['cortex', 'Cortex slice', 'six layers'], ['neuron', 'One neuron', 'schematic'],
+  ['dend', 'Dendrite & spines', 'schematic'], ['syn', 'One synapse', 'schematic'], ['ion', 'Ion channels', 'schematic'], ['kch', 'Inside a K⁺ channel', 'schematic'],
 ];
-const CAM = { spine: [V(3.3, 4.6, 6.6), V(0, 3.85, 0)], neuron: [V(-81.5, 9, 37), V(-81.5, 0, 0)], dend: [V(9, 7, 26), V(0, 2.4, 0)], syn: [V(4.2, 5.2, 7.4), V(0, 4.3, 0)], ion: [V(60, 4.2, 17.5), V(60, 0, 0)] };
+const CAM = { cortex: [V(-196, 3, 52), V(-220, 0, 0)], kch: [V(135.2, 2.6, 11.4), V(130, -0.1, 0)], spine: [V(3.3, 4.6, 6.6), V(0, 3.85, 0)], neuron: [V(-81.5, 9, 37), V(-81.5, 0, 0)], dend: [V(9, 7, 26), V(0, 2.4, 0)], syn: [V(4.2, 5.2, 7.4), V(0, 4.3, 0)], ion: [V(60, 4.2, 17.5), V(60, 0, 0)] };
 
 export function synapseView(el, studio) {
   if (!document.getElementById('sy-css')) { const st = document.createElement('style'); st.id = 'sy-css'; st.textContent = CSS; document.head.appendChild(st); }
-  el.innerHTML = `<p class="fine"><b>Zoom from the whole brain down to single ions.</b> The first two steps open the studio's real data (the MRI brain, then real reconstructed human cortical cells from H01). The last four are a <b>labelled schematic</b>: drawn to show the parts the textbook names, <b>not to scale and not a reconstruction</b>. Press <b>Fire</b> to play each step slowed down; every caption is quoted from ${esc(SRC)}.</p>
+  el.innerHTML = `<p class="fine"><b>Zoom from the whole brain down to single ions.</b> The first two steps open the studio's real data (the MRI brain, then real reconstructed human cortical cells from H01). The rest are a <b>labelled schematic</b>: drawn to show the parts the textbook names, <b>not to scale and not a reconstruction</b>. Press <b>Fire</b> to play each step slowed down; every caption is quoted from ${esc(SRC)}.</p>
     <div class="sy-ladder">${LEVELS.map(([k, n, s], i) => `<button data-lv="${k}">${i ? '<span class="sy-arr">›</span>' : ''}<b>${n}</b><small>${s}</small></button>`).join('')}<button data-lv="all" class="primary small">▶ Zoom all the way</button></div>
+    <div class="sy-opts" data-for="cortex" hidden><span class="fine"><b>Layer:</b></span>${['I', 'II', 'III', 'IV', 'V', 'VI'].map((n, i) => `<button data-layer="${i}">${n}</button>`).join('')}<button data-layer="-1" class="on">all</button><button data-dive class="primary small">🔍 Dive into one neuron</button>
+      <span class="fine muted">Pyramidal neurons (orange, pyramid-shaped cell bodies) reach up through the layers; other neuron types (green); incoming sensory axons (blue). Layer thickness, cell counts and the firing pattern are illustrative, not measured.</span></div>
     <div class="sy-opts" data-for="neuron" hidden><span class="fine"><b>Inputs:</b></span><button data-nm="A" class="on">A · excitatory inputs add up</button><button data-nm="B">B · excitatory + inhibitory mix</button>
       <span class="fine muted">The textbook's own warning about drawings like this: “${esc(Q.scale[1])}” (${esc(SRC)}, section 12.2)</span></div>
     <div class="sy-opts" data-for="dend" hidden><span class="fine"><b>Summation:</b></span><button data-dm="one" class="on">One input</button><button data-dm="spatial">Spatial (several spines at once)</button><button data-dm="temporal">Temporal (one input, fast repeats)</button><button data-dm="mix">Excitatory + inhibitory</button>
@@ -142,11 +161,12 @@ export function synapseView(el, studio) {
       <button data-again>⚡ Stimulate again (refractory test)</button><button data-press>👆 Press the membrane (mechanical channel)</button>
       <span class="fine muted">Membrane faces are coloured by charge: <b style="color:#6aa8ff">blue = negative</b>, <b style="color:#ff7a7a">red = positive</b> (inside measured relative to outside). Click any channel for what it does.</span></div>
     <div class="sy-wrap"><canvas class="sy-3d"></canvas><div class="sy-state" hidden></div><div class="sy-lbls"></div>
-      <div class="sy-bar"><button data-fire class="primary small">⚡ Fire</button><button data-pause class="ghost-btn">Pause</button><label class="fine">Speed <select data-spd><option value="0.5">slow</option><option value="1" selected>normal</option><option value="2">fast</option></select></label><span class="fine sy-stage"></span></div>
+      <div class="sy-fade"></div><div class="sy-title" hidden></div><div class="sy-bar"><button data-out class="ghost-btn" title="Zoom out (←)">‹ Out</button><button data-fire class="primary small">⚡ Fire</button><button data-in class="ghost-btn" title="Go deeper (→)">Deeper ›</button><button data-pause class="ghost-btn">Pause</button><label class="fine">Speed <select data-spd><option value="0.5">slow</option><option value="1" selected>normal</option><option value="2">fast</option></select></label><button data-present class="ghost-btn" title="Full screen guided tour">⛶ Present</button><span class="fine sy-stage"></span></div>
       <canvas class="sy-trace" width="300" height="120" hidden></canvas></div>
     <blockquote class="sy-q"></blockquote>
+    <div class="sy-card sy-guide" data-card="guide"></div>
     <div class="sy-card" data-card="dend" hidden></div><div class="sy-card" data-card="syn" hidden></div><div class="sy-card" data-card="ion" hidden></div>
-    <p class="fine muted">Schematic sizes and timing are illustrative: the textbook gives the voltages (−70 mV rest, −55 mV threshold, +30 mV peak) and "approximately 2 milliseconds" for an action potential; the synapse steps here are slowed down so each can be seen. Real cell shapes: the H01 tab. Source: ${esc(SRC)}, quoted verbatim, chapters 3.1, 4.5, 12.2, 12.4 and 12.5, Figures 12.24, 12.25, 12.26, 12.27, 12.28 and Table 12.3; dendritic spines and plasticity from ${esc(SRC_BIO)}, sections 35.1 and 35.2 and Figure 35.18.</p>
+    <p class="fine muted">Schematic sizes and timing are illustrative: the textbook gives the voltages (−70 mV rest, −55 mV threshold, +30 mV peak) and "approximately 2 milliseconds" for an action potential; the synapse steps here are slowed down so each can be seen. Real cell shapes: the H01 tab. Source: ${esc(SRC)}, quoted verbatim, chapters 3.1, 4.5, 12.2, 12.4 and 12.5, Figures 12.24, 12.25, 12.26, 12.27, 12.28 and Table 12.3; dendritic spines and plasticity from ${esc(SRC_BIO)}, sections 35.1 and 35.2 and Figure 35.18; cortex layers from ${esc(SRC_BN)}, pages 50 and 179.</p>
     <p class="fine">Keep learning: <a href="#ext">Extensions → Neuroscience learning</a> (open courses such as Neuromatch Academy, free textbooks, and connectome explorers like H01, MICrONS and FlyWire).</p>`;
   const cv = el.querySelector('.sy-3d'), lblHost = el.querySelector('.sy-lbls'), qEl = el.querySelector('.sy-q'), stEl = el.querySelector('.sy-stage'), tr = el.querySelector('.sy-trace');
   const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
@@ -351,6 +371,119 @@ export function synapseView(el, studio) {
   label('Axon terminal', V(xe + 0.9, 1.25, 0.4), 'neuron'); label('Synaptic end bulbs', V(xe + 2.9, -1.8, 0.6), 'neuron');
   const apS = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff6a0, transparent: true, opacity: 0.85 })); apS.visible = false; neu.add(apS);
 
+  // ---------------------------------------------------------- shared glow sprites (additive, turned to face the camera each frame)
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const sprites = [];
+  const glow = (col, size) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: glowTex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; scene.add(m); sprites.push(m); return m; };
+
+  // ---------------------------------------------------------- cortex slice (placed at x = -220): six layers, pyramidal neurons,
+  // other neuron types and incoming sensory axons. Layer thickness, cell counts and the firing pattern are illustrative.
+  const CXX = -220, CW = 44, CD = 14, TOP = 14, BOT = -14;
+  const LW = [1.0, 0.8, 1.6, 1.0, 1.5, 1.4], LSUM = LW.reduce((a, b) => a + b, 0), LB_Y = [TOP]; LW.forEach((w) => LB_Y.push(LB_Y[LB_Y.length - 1] - (w / LSUM) * (TOP - BOT)));
+  const layerAt = (i) => [LB_Y[i + 1], LB_Y[i]]; // [bottom, top] of layer i (0 = layer I)
+  const ctx = new THREE.Group(); scene.add(ctx);
+  const bands = LW.map((_, i) => { const [b, t] = layerAt(i); const m = new THREE.Mesh(new THREE.BoxGeometry(CW, t - b, CD), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x7fa6ff : 0xffc68a, transparent: true, opacity: 0.035, depthWrite: false })); m.position.set(CXX, (t + b) / 2, 0); ctx.add(m); return m; });
+  const edgeM = new THREE.LineBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: 0.35 });
+  for (const y of LB_Y) { const g = new THREE.BufferGeometry().setFromPoints([V(-CW / 2, y, CD / 2), V(CW / 2, y, CD / 2), V(CW / 2, y, -CD / 2), V(-CW / 2, y, -CD / 2), V(-CW / 2, y, CD / 2)]); const l = new THREE.Line(g, edgeM); l.position.x = CXX; ctx.add(l); }
+  const wm = new THREE.Mesh(new THREE.BoxGeometry(CW, 3.2, CD), new THREE.MeshBasicMaterial({ color: 0xe8eef8, transparent: true, opacity: 0.06, depthWrite: false })); wm.position.set(CXX, BOT - 1.6, 0); ctx.add(wm);
+  const lpos = [], lcol = [], cells = [], cA = new THREE.Color();
+  const seg = (pts, col) => { cA.setHex(col); for (let i = 1; i < pts.length; i++) { lpos.push(pts[i - 1].x, pts[i - 1].y, pts[i - 1].z, pts[i].x, pts[i].y, pts[i].z); lcol.push(cA.r, cA.g, cA.b, cA.r, cA.g, cA.b); } };
+  const path = (a, dir, len, n, wig) => { const pts = [a.clone()], d = dir.clone().normalize(); let p = a.clone(); for (let i = 0; i < n; i++) { d.add(V((rnd() - 0.5) * wig, (rnd() - 0.5) * wig * 0.4, (rnd() - 0.5) * wig)).normalize(); p = p.clone().addScaledVector(d, len / n); pts.push(p); } return pts; };
+  const clampX = (v) => Math.max(-CW / 2 + 0.6, Math.min(CW / 2 - 0.6, v));
+  const pyr = (layer, big) => {
+    const [b, t] = layerAt(layer), soma = V(CXX + clampX((rnd() - 0.5) * CW), b + 0.2 + rnd() * (t - b - 0.4), (rnd() - 0.5) * (CD - 1));
+    const DC = big ? 0xffa95c : 0xffc285, apical = path(soma, V(0, 1, 0), TOP - 0.4 - soma.y, Math.max(6, Math.round((TOP - soma.y) * 1.2)), 0.18); seg(apical, DC);
+    const tip = apical[apical.length - 1]; for (let k = 0; k < 4 + (rnd() * 3 | 0); k++) seg(path(tip, V(rnd() - 0.5, 0.25, rnd() - 0.5), 1.6 + rnd() * 2.2, 6, 0.5), DC);
+    for (let k = 0; k < 2 + (rnd() * 3 | 0); k++) { const at = apical[1 + (rnd() * (apical.length - 2) | 0)]; seg(path(at, V(rnd() - 0.5, 0.5, rnd() - 0.5), 1 + rnd() * 1.6, 5, 0.4), DC); }
+    for (let k = 0; k < 4 + (rnd() * 3 | 0); k++) seg(path(soma, V(rnd() - 0.5, -0.35 - rnd() * 0.4, rnd() - 0.5), (big ? 1.6 : 1.1) + rnd() * 1.2, 5, 0.5), DC);
+    const axon = path(soma, V(0, -1, 0), soma.y - BOT + 2.4, Math.round((soma.y - BOT) * 1.1) + 4, 0.1); seg(axon, 0xb9c8ff);
+    cells.push({ soma, axon, kind: big ? 'pyrL' : 'pyr', layer }); };
+  for (let i = 0; i < 70; i++) pyr(rnd() < 0.3 ? 1 : 2, false);
+  for (let i = 0; i < 34; i++) pyr(4, true);
+  for (let i = 0; i < 30; i++) pyr(5, false);
+  for (let i = 0; i < 46; i++) { // other neuron types with short local dendrites (green): most in layer IV, some scattered
+    const L = i < 30 ? 3 : [1, 2, 4, 5][i % 4], [b, t] = layerAt(L), soma = V(CXX + clampX((rnd() - 0.5) * CW), b + 0.2 + rnd() * (t - b - 0.4), (rnd() - 0.5) * (CD - 1));
+    for (let k = 0; k < 6; k++) seg(path(soma, V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5), 0.8 + rnd() * 1.1, 4, 0.6), 0x8fe08a);
+    cells.push({ soma, axon: null, kind: 'other', layer: L }); }
+  const thal = []; for (let i = 0; i < 12; i++) { // incoming sensory axons rising from the white matter into layer IV (blue)
+    const [b, t] = layerAt(3), x = CXX + clampX((rnd() - 0.5) * (CW - 4)), z = (rnd() - 0.5) * (CD - 2), up = path(V(x, BOT - 3.4, z), V(0, 1, 0), (b + t) / 2 - BOT + 3.4, 14, 0.12); seg(up, 0x6aa8ff);
+    const top = up[up.length - 1]; for (let k = 0; k < 5; k++) seg(path(top, V(rnd() - 0.5, (rnd() - 0.5) * 0.3, rnd() - 0.5), 1.4 + rnd() * 1.4, 5, 0.4), 0x6aa8ff); thal.push(up); }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lpos, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(lcol, 3));
+  const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false })); ctx.add(lines);
+  const pyrIdx = cells.map((c, i) => (c.kind !== 'other' ? i : -1)).filter((i) => i >= 0), othIdx = cells.map((c, i) => (c.kind === 'other' ? i : -1)).filter((i) => i >= 0), l4Idx = othIdx.filter((i) => cells[i].layer === 3);
+  const somaP = new THREE.InstancedMesh(new THREE.ConeGeometry(0.34, 0.7, 4), mat(0xffffff), pyrIdx.length), somaO = new THREE.InstancedMesh(new THREE.SphereGeometry(0.26, 10, 8), mat(0xffffff), othIdx.length);
+  const cBase = (c) => (c.kind === 'pyrL' ? 0xffa14d : c.kind === 'pyr' ? 0xffc89a : 0x9be88f);
+  pyrIdx.forEach((ci, k) => { m4.makeTranslation(cells[ci].soma.x, cells[ci].soma.y + 0.1, cells[ci].soma.z); somaP.setMatrixAt(k, m4); somaP.setColorAt(k, new THREE.Color(cBase(cells[ci]))); cells[ci].inst = [somaP, k]; });
+  othIdx.forEach((ci, k) => { m4.makeTranslation(cells[ci].soma.x, cells[ci].soma.y, cells[ci].soma.z); somaO.setMatrixAt(k, m4); somaO.setColorAt(k, new THREE.Color(cBase(cells[ci]))); cells[ci].inst = [somaO, k]; });
+  ctx.add(somaP); ctx.add(somaO);
+  const FEAT = pyrIdx.filter((i) => cells[i].kind === 'pyrL').sort((a, b) => (Math.abs(cells[a].soma.x - CXX) + Math.abs(cells[a].soma.z - 3)) - (Math.abs(cells[b].soma.x - CXX) + Math.abs(cells[b].soma.z - 3)))[0];
+  const featG = glow(0xffd28a, 2.2); featG.position.copy(cells[FEAT].soma); featG.material.opacity = 0.7;
+  const flashes = [], spikes = Array.from({ length: 48 }, () => ({ g: glow(0xfff0b0, 0.9), path: null, s: 0, sp: 0 }));
+  const flashCell = (ci, col = 0xffffff) => { const c = cells[ci]; flashes.push({ ci, t: 0, col }); if (c.axon) { const sp = spikes.find((q) => !q.path); if (sp) { sp.path = c.axon; sp.s = 0; sp.sp = 1.6 + rnd(); sp.g.material.color.setHex(0xfff0b0); } } };
+  const sendUp = (pts) => { const sp = spikes.find((q) => !q.path); if (sp) { sp.path = pts; sp.s = 0; sp.sp = 1.3; sp.g.material.color.setHex(0x8fc4ff); } };
+  const cFl = new THREE.Color(); let ctxAcc = 0, hiL = -1;
+  const paintCells = () => { cells.forEach((c) => { const [im, k] = c.inst; cA.setHex(cBase(c)); if (hiL >= 0 && c.layer !== hiL) cA.multiplyScalar(0.28); im.setColorAt(k, cA); }); somaP.instanceColor.needsUpdate = somaO.instanceColor.needsUpdate = true; };
+  function hiLayer(i) { hiL = i; bands.forEach((b, k) => (b.material.opacity = i < 0 ? 0.035 : k === i ? 0.16 : 0.015)); lines.material.opacity = i < 0 ? 0.62 : 0.32; quote(i === 3 ? 'cxl4' : 'cxlayers'); stEl.textContent = i < 0 ? '' : `Layer ${['I', 'II', 'III', 'IV', 'V', 'VI'][i]} highlighted`; paintCells(); }
+  const CTX_RUN = [[0, 1.8, 'cxl4', '1 · Sensory input arrives from below and spreads in layer IV (blue)'], [1.8, 3.4, 'cxlayers', '2 · Neurons in layer IV respond (illustrative pattern)'], [3.4, 5.6, 'pyramid', '3 · Pyramidal neurons fire; their axons run down to the white matter (illustrative)'], [5.6, 7.0, 'cxareas', '4 · Back to background activity']];
+  function resetCtx() { flashes.length = 0; spikes.forEach((q) => { q.path = null; q.g.visible = false; }); paintCells(); }
+  function ctxStep(t, dt) {
+    ctxAcc += dt; const rate = t < 0 || t > 5.6 ? 0.12 : 0.05; // background firing, busier during a run
+    while (ctxAcc > rate) { ctxAcc -= rate; if (t < 0 || t > 5.6 || (t > 3.4 && t < 5.6)) flashCell(pyrIdx[(rnd() * pyrIdx.length) | 0]); else if (t > 1.8) flashCell(l4Idx[(rnd() * l4Idx.length) | 0], 0x9cf09a); }
+    if (t >= 0 && t < 1.6 && Math.floor((t - dt) * 7) !== Math.floor(t * 7)) sendUp(thal[(rnd() * thal.length) | 0]);
+    for (let i = flashes.length - 1; i >= 0; i--) { const f = flashes[i]; f.t += dt; const c = cells[f.ci], [im, k] = c.inst, a = Math.max(0, 1 - f.t / 0.5);
+      cA.setHex(cBase(c)); if (hiL >= 0 && c.layer !== hiL) cA.multiplyScalar(0.28); cA.lerp(cFl.setHex(f.col), a * 0.9); im.setColorAt(k, cA); if (a <= 0) flashes.splice(i, 1); }
+    somaP.instanceColor.needsUpdate = somaO.instanceColor.needsUpdate = true;
+    spikes.forEach((q) => { if (!q.path) { q.g.visible = false; return; } q.s += dt * q.sp / (q.path.length * 0.06); const f = Math.min(1, q.s), n = q.path.length - 1, j = Math.min(n - 1, Math.floor(f * n)); q.g.position.lerpVectors(q.path[j], q.path[j + 1], Math.min(1, f * n - j)); q.g.visible = S.lv === 'cortex'; q.g.material.opacity = 0.9 * (1 - f * 0.5); if (f >= 1) { q.path = null; q.g.visible = false; } });
+    featG.visible = S.lv === 'cortex'; featG.scale.setScalar(1 + 0.15 * Math.sin(performance.now() / 300));
+  }
+  ['I', 'II', 'III', 'IV', 'V', 'VI'].forEach((n, i) => { const [b, t] = layerAt(i); label(`Layer ${n}`, V(CXX - CW / 2 - 0.6, (b + t) / 2, CD / 2), 'cortex'); });
+  label('Brain surface', V(CXX + 6, TOP + 1.0, CD / 2), 'cortex'); label('White matter (axons)', V(CXX - 4, BOT - 2.2, CD / 2), 'cortex');
+  label('Pyramidal neuron (pyramid-shaped cell body)', cells[FEAT].soma.clone().add(V(0.8, 0.2, 0.5)), 'cortex');
+  label('Incoming sensory axons (blue)', V(CXX + 14, BOT - 3.0, CD / 2), 'cortex');
+
+  // ---------------------------------------------------------- inside a K+ channel (placed at x = 130): four subunits around a pore, a narrow
+  // selectivity filter and a gate at the inner end; K+ sheds its water shell inside the filter (size exclusion); Na+ does not pass
+  const KX = 130, kg = new THREE.Group(); kg.position.set(KX, 0, 0); scene.add(kg);
+  const lipK = new THREE.InstancedMesh(new THREE.SphereGeometry(0.3, 10, 8), mat(0xc9d3e6), 2 * 30 * 18); let lk = 0;
+  for (const y of [1.55, -1.55]) for (let i = 0; i < 30; i++) for (let k = 0; k < 18; k++) { const x = -9 + i * 0.62, z = -5.4 + k * 0.62; if (Math.hypot(x, z) < 2.9 || z > 0.7) continue; /* front half cut away: a cross-section */ m4.makeTranslation(x, y, z); lipK.setMatrixAt(lk++, m4); }
+  lipK.count = lk; kg.add(lipK); const kcore = new THREE.Mesh(new THREE.BoxGeometry(18.6, 2.6, 6.1), glass(0xe8d9a8, 0.16)); kcore.position.z = -2.35; kg.add(kcore);
+  const helix = (r, h, turns, x, z, col) => { const pts = []; for (let i = 0; i <= 80; i++) { const a = (i / 80) * turns * Math.PI * 2; pts.push(V(x + Math.cos(a) * r, -h / 2 + (i / 80) * h, z + Math.sin(a) * r)); } return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.13, 8), mat(col, { roughness: 0.4 })); };
+  const kInner = [];
+  for (let s = 0; s < 4; s++) { const a = s * Math.PI / 2 + Math.PI / 4, col = s % 2 ? 0x8a7cff : 0xb58cff;
+    kg.add(helix(0.34, 5.2, 5, Math.cos(a) * 2.25, Math.sin(a) * 2.25, col));
+    const piv = new THREE.Group(); piv.position.set(Math.cos(a) * 1.2, 1.4, Math.sin(a) * 1.2); kg.add(piv);
+    const inner = helix(0.3, 4.2, 4, 0, 0, col); inner.position.set(0, -2.1, 0); piv.add(inner); piv.userData.a = a; kInner.push(piv); }
+  const filtM = mat(0xff5a4a, { emissive: 0x4a0a05 }), filt = [];
+  for (let r = 0; r < 4; r++) for (let s = 0; s < 4; s++) { const a = s * Math.PI / 2 + Math.PI / 4, o = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), filtM); o.position.set(Math.cos(a) * 0.5, 0.9 + r * 0.38, Math.sin(a) * 0.5); kg.add(o); filt.push(o); }
+  const watM = mat(0x9fe3ff, { transparent: true, opacity: 0.8 });
+  const WDIR = [V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)];
+  const kIons = Array.from({ length: 7 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), mat(0xb48cff, { emissive: 0x3a1a7a, emissiveIntensity: 0.6 })); kg.add(m);
+    const w = WDIR.map(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), watM); kg.add(q); return q; }); return { m, w, g: glow(0xc8a8ff, 0.9), p0: V((rnd() - 0.5) * 2.4, -3.6 - i * 0.55, (rnd() - 0.5) * 2.4) }; });
+  const naK = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), mat(0xffa94d, { emissive: 0x5a2a00 })); kg.add(naK);
+  const naW = WDIR.map(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), watM); kg.add(q); return q; });
+  let kPassed = 0;
+  const K_RUN = [[0, 1.4, 'k', '1 · The gate at the inner end opens'], [1.4, 3.4, 'sizeex', '2 · K⁺ sheds its water shell to fit the narrow selectivity filter'], [3.4, 6.6, 'select', '3 · K⁺ ions pass in single file and leave the cell'], [6.6, 8.4, 'repol', '4 · K⁺ leaving carries positive charge out: repolarization'], [8.4, 9.4, 'k', '5 · The gate closes']];
+  function resetK() { kPassed = 0; kInner.forEach((p) => p.rotation.set(0, 0, 0)); kIons.forEach((q) => { q.m.position.copy(q.p0); q.done = false; }); }
+  function kStep(t) {
+    const T = performance.now() / 1000, open = t < 0 ? 0 : sm(t / 1.2) * (1 - sm((t - 8.4) / 0.8));
+    kInner.forEach((p) => { const a = p.userData.a; p.rotation.set(Math.sin(a) * 0.32 * open, 0, -Math.cos(a) * 0.32 * open); });
+    kIons.forEach((q, i) => {
+      const f = t < 0 ? 0 : Math.max(0, Math.min(1, (t - 1.4 - i * 0.7) / 2.2)); let x, y, z;
+      if (f <= 0) { x = q.p0.x + Math.sin(T * 2 + i) * 0.15; y = q.p0.y + Math.cos(T * 1.7 + i) * 0.12; z = q.p0.z; }
+      else { y = q.p0.y + f * (4.2 - q.p0.y + 0.4); const pull = Math.min(1, f * 3); x = y < 0.4 ? q.p0.x * (1 - pull) : 0; z = y < 0.4 ? q.p0.z * (1 - pull) : 0; if (y > 3.4) { x = (i % 3 - 1) * 0.9 * (y - 3.4); z = ((i + 1) % 3 - 1) * 0.9 * (y - 3.4); } }
+      q.m.position.set(x, y, z); const inFilter = y > 0.55 && y < 2.4; // the water shell is shed only inside the narrow filter
+      q.w.forEach((w, j) => { w.visible = !inFilter; w.position.copy(q.m.position).addScaledVector(WDIR[j], 0.36); });
+      q.g.visible = S.lv === 'kch' && inFilter; q.g.position.copy(q.m.position).add(kg.position);
+      if (f >= 1 && !q.done) { q.done = true; kPassed++; } });
+    const nf = t < 0 ? 0 : Math.max(0, Math.min(1, (t - 2.0) / 1.6)), ny = -3.2 + Math.sin(nf * Math.PI) * 3.4; // Na+ comes up, cannot enter the filter, goes back
+    naK.position.set(1.0 + Math.sin(T) * 0.1, Math.min(ny, 0.35), 0.6); naW.forEach((w, j) => w.position.copy(naK.position).addScaledVector(WDIR[j], 0.3));
+    filtM.emissiveIntensity = kIons.some((q) => q.m.position.y > 0.6 && q.m.position.y < 2.4) ? 1.6 : 0.4;
+    if (S.lv === 'kch' && t >= 0) stateEl.hidden = false, stateEl.innerHTML = `<b>K⁺ through the channel:</b> ${kPassed} of ${kIons.length}<br>Gate: ${open > 0.5 ? '<b class="op">open</b>' : 'closed'}`;
+  }
+  label('Selectivity filter (narrowest part of the pore)', V(KX + 0.9, 2.6, 0.6), 'kch'); label('Gate (inner end)', V(KX + 1.6, -1.9, 1.2), 'kch');
+  label('Channel protein: four subunits', V(KX - 3.6, 3.0, 0), 'kch'); label('K⁺ with its water shell', V(KX - 1.6, -3.6, 1.6), 'kch', () => !S.run);
+  label('Na⁺ (does not pass this channel)', V(KX + 1.5, -1.6, 1.4), 'kch'); label('Outside the cell', V(KX - 8, 4.0, 0), 'kch'); label('Inside the cell', V(KX - 8, -4.0, 0), 'kch'); label('Membrane (cut open)', V(KX + 6.5, 1.9, 0.4), 'kch');
+
   // ---------------------------------------------------------- labels
   lblHost.innerHTML = LB.map((l, i) => `<span class="sy-lbl" data-i="${i}">${esc(l.name)}</span>`).join('');
   const lblEls = [...lblHost.children];
@@ -358,13 +491,41 @@ export function synapseView(el, studio) {
 
   // ---------------------------------------------------------- state, camera glides, timelines
   const S = { lv: 'syn', dm: 'one', run: null, t: 0, pause: false, spd: 1, glide: null, tour: null, mode: 'A', sys: 'glu', rc: 'iono', moved: {}, stim: 'th', press: null, marks: [], v: -70 };
-  const quote = (k) => { const [ch, t, bio] = Q[k]; qEl.innerHTML = `“${esc(t)}”<cite>${esc(bio ? SRC_BIO : SRC)}, ${ch.startsWith('Fig') ? ch : 'section ' + ch}</cite>`; };
+  const srcOf = (k) => (Q[k][2] === 'bn' ? SRC_BN : Q[k][2] ? SRC_BIO : SRC), citeOf = (ch) => (ch.startsWith('Fig') || ch.startsWith('p.') ? ch : 'section ' + ch);
+  const quote = (k) => { const [ch, t] = Q[k]; qEl.innerHTML = `“${esc(t)}”<cite>${esc(srcOf(k))}, ${citeOf(ch)}</cite>`; };
+  // ---------------------------------------------------------- guide card (what you see, quotes, progress, a self-check built from a quote)
+  const LV_ORDER = ['cortex', 'neuron', 'dend', 'syn', 'ion', 'kch'];
+  const GUIDE = {
+    cortex: { sub: 'A schematic block of cortex cut from the brain surface down to the white matter: six layers, pyramidal neurons reaching up through them, other neuron types, and incoming sensory axons. Highlight a layer, press Fire for an illustrative wave of activity, or dive into one neuron.', q: ['cxgray', 'cxlayers', 'brodmann'], quiz: ['cxlayers', 'six', ['three', 'six', 'ten']] },
+    neuron: { sub: 'One neuron from end to end: dendrites that receive, the cell body, the axon hillock and initial segment, a myelinated axon with nodes, and the terminals.', q: ['soma', 'neuron', 'pyramid'], quiz: ['soma', 'soma', ['axon', 'soma', 'synapse']] },
+    dend: { sub: 'A stretch of dendrite covered in spines. Watch inputs add up on the way to the cell body, or zoom into one spine to see it strengthen or weaken.', q: ['spines', 'graded', 'sumst'], quiz: ['spines', 'dendritic spines', ['dendritic spines', 'myelin sheaths', 'nodes of Ranvier']] },
+    syn: { sub: 'One synapse cut open: the end bulb with its vesicles, the cleft, and the receptors on the spine. Pick a transmitter and a receptor type, then Fire.', q: ['synapse', 'ca', 'fuse'], quiz: ['fuse', 'synaptic cleft', ['synaptic cleft', 'axon hillock', 'myelin sheath']] },
+    ion: { sub: 'A patch of membrane with each kind of channel and the pump. Fire a stimulus, try a second one during the refractory period, or press the membrane.', q: ['select', 'absref', 'pumpatp'], quiz: ['absref', 'absolute refractory period', ['absolute refractory period', 'resting potential', 'summation']] },
+    kch: { sub: 'Inside one potassium channel: four protein subunits around a pore, a narrow filter, and a gate. Fire to open it and watch K⁺ pass in single file.', q: ['sizeex', 'select', 'repol'], quiz: ['sizeex', 'size exclusion', ['size exclusion', 'summation', 'exocytosis']] },
+  };
+  const gEl = el.querySelector('[data-card=guide]'), fadeEl = el.querySelector('.sy-fade'), titleEl = el.querySelector('.sy-title');
+  function showTitle(lv) { const i = LV_ORDER.indexOf(lv), L = LEVELS.find((x) => x[0] === lv); if (i < 0 || !L) return; titleEl.hidden = true; void titleEl.offsetWidth; titleEl.innerHTML = `<small>Level ${i + 1} of ${LV_ORDER.length}</small><b>${esc(L[1])}</b><i>${esc(L[2])}</i>`; titleEl.hidden = false; }
+  function renderGuide(lv) {
+    const G = GUIDE[lv]; if (!G) { gEl.hidden = true; return; } gEl.hidden = false; const i = LV_ORDER.indexOf(lv), L = LEVELS.find((x) => x[0] === lv);
+    const [qk, ans, opts] = G.quiz, txt = Q[qk][1], at = txt.toLowerCase().indexOf(ans.toLowerCase());
+    const cloze = at < 0 ? esc(txt) : esc(txt.slice(0, at)) + '<b>_____</b>' + esc(txt.slice(at + ans.length));
+    gEl.innerHTML = `<div><h4>${esc(L[1])}</h4><p class="sub">${esc(G.sub)}</p>${G.q.map((k) => `<p class="fine">“${esc(Q[k][1])}” <cite>${esc(srcOf(k).split(',')[0])}, ${citeOf(Q[k][0])}</cite></p>`).join('')}<div class="steps">${LV_ORDER.map((_, k) => `<span class="${k <= i ? 'on' : ''}"></span>`).join('')}</div></div>
+      <div class="chk"><b>Check yourself</b><p>${cloze}</p><div>${opts.map((o) => `<button data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div><p class="fine muted" data-fb>Fill the gap from the quoted text.</p></div>`;
+    gEl.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => { const ok = b.dataset.a === ans; b.classList.add(ok ? 'ok' : 'no'); gEl.querySelector('[data-fb]').innerHTML = ok ? `Correct. “${esc(txt)}” <cite>${esc(srcOf(qk).split(',')[0])}, ${citeOf(Q[qk][0])}</cite>` : 'Not quite: try again.'; }));
+  }
+
   const go = (lv, instant) => {
     if (lv === 'brain' || lv === 'cells') { studio?.tab?.(lv === 'brain' ? 'view' : 'cells'); return; }
-    S.lv = lv; el.querySelectorAll('[data-lv]').forEach((b) => b.classList.toggle('on', b.dataset.lv === lv));
+    const prev = S.lv; S.lv = lv; el.querySelectorAll('[data-lv]').forEach((b) => b.classList.toggle('on', b.dataset.lv === lv));
     const [p0, t] = CAM[lv === 'dend' && (S.dm === 'ltp' || S.dm === 'ltd') ? 'spine' : lv], asp = cam.aspect || 1.6, p = t.clone().add(p0.clone().sub(t).multiplyScalar(Math.max(1, 1.45 / asp))); // tall phone screens: step back so the width fits
-    if (instant) { cam.position.copy(p); oc.target.copy(t); } else S.glide = { p0: cam.position.clone(), t0: oc.target.clone(), p, t, s: 0 };
-    tr.hidden = !['ion', 'neuron', 'dend'].includes(lv); stop(); quote(lv === 'neuron' ? 'soma' : lv === 'dend' ? DM_Q[S.dm] : lv === 'syn' ? 'synapse' : 'rest'); stEl.textContent = lv === 'ion' ? 'At rest: −70 mV' : '';
+    const di = LV_ORDER.indexOf(lv) - LV_ORDER.indexOf(prev);
+    if (instant) { cam.position.copy(p); oc.target.copy(t); }
+    else if (di !== 0 && prev !== lv) { // a cut through a soft flash, then a dolly: in when going deeper, out when zooming back
+      fadeEl.classList.add('on'); S.glide = null;
+      setTimeout(() => { cam.position.copy(t.clone().add(p.clone().sub(t).multiplyScalar(di > 0 ? 2.4 : 0.35))); oc.target.copy(t); S.glide = { p0: cam.position.clone(), t0: t.clone(), p, t, s: 0, dur: 1.6 }; fadeEl.classList.remove('on'); }, 260);
+      showTitle(lv);
+    } else S.glide = { p0: cam.position.clone(), t0: oc.target.clone(), p, t, s: 0 };
+    tr.hidden = !['ion', 'neuron', 'dend'].includes(lv); stop(); quote(lv === 'cortex' ? 'cxgray' : lv === 'kch' ? 'select' : lv === 'neuron' ? 'soma' : lv === 'dend' ? DM_Q[S.dm] : lv === 'syn' ? 'synapse' : 'rest'); renderGuide(lv); stEl.textContent = lv === 'ion' ? 'At rest: −70 mV' : '';
     el.querySelectorAll('.sy-opts').forEach((o) => (o.hidden = o.dataset.for !== lv)); card.hidden = lv !== 'syn'; dcard.hidden = lv !== 'dend'; icard.hidden = stateEl.hidden = lv !== 'ion'; applySyn();
     if (lv === 'ion') drawTrace(0, vIon(), 9.6, ION_NOTE); if (lv === 'neuron') drawTrace(0, vNeuF(), neuEnd(), NEU_NOTE); if (lv === 'dend') { const r = dendRun(); drawTrace(0, vDend, r[r.length - 1][1], dendNote()); }
   };
@@ -424,8 +585,8 @@ export function synapseView(el, studio) {
   const vWeak = (t) => (t < 1.6 ? -70 : t < 2.6 ? -70 + 8 * sm((t - 1.6) / 1.0) : -62 - 8 * sm((t - 2.6) / 2.2));
   const vIon = () => (S.stim === 'weak' ? vWeak : S.stim === 'strong' ? (t) => vAt(warp(t)) : vAt);
   const ION_NOTE = 'mV · drawn through the textbook values, not a recording';
-  const stop = () => { S.run = null; S.t = 0; S.marks = []; resetSyn(); resetIon(); resetNeu(); resetDend(); };
-  const fire = () => { resetSyn(); resetNeu(); resetDend(); S.marks = []; if (S.lv === 'ion') resetIon(); S.run = S.lv === 'ion' ? apFor() : S.lv === 'neuron' ? NEU[S.mode] : S.lv === 'dend' ? dendRun() : synSteps(); S.t = 0; S.stage = -1; };
+  const stop = () => { S.run = null; S.t = 0; S.marks = []; resetSyn(); resetIon(); resetNeu(); resetDend(); resetCtx(); resetK(); };
+  const fire = () => { resetSyn(); resetNeu(); resetDend(); resetCtx(); resetK(); S.marks = []; if (S.lv === 'ion') resetIon(); S.run = S.lv === 'ion' ? apFor() : S.lv === 'cortex' ? CTX_RUN : S.lv === 'kch' ? K_RUN : S.lv === 'neuron' ? NEU[S.mode] : S.lv === 'dend' ? dendRun() : synSteps(); S.t = 0; S.stage = -1; };
   const dcard = el.querySelector('[data-card=dend]'), card = el.querySelector('[data-card=syn]'), icard = el.querySelector('[data-card=ion]'), stateEl = el.querySelector('.sy-state');
   function applySyn() {
     const x = X(), meta = S.rc === 'meta'; gp.visible = eff.visible = meta; enz.forEach((m) => (m.visible = x.fate === 'enzyme'));
@@ -458,12 +619,28 @@ export function synapseView(el, studio) {
   });
   el.querySelectorAll('[data-nm]').forEach((b) => (b.onclick = () => { S.mode = b.dataset.nm; el.querySelectorAll('[data-nm]').forEach((c) => c.classList.toggle('on', c === b)); stop(); quote(S.mode === 'A' ? 'figA' : 'figB'); stEl.textContent = ''; drawTrace(0, vNeuF(), neuEnd(), NEU_NOTE); }));
   el.querySelectorAll('[data-dm]').forEach((b) => (b.onclick = () => { S.dm = b.dataset.dm; el.querySelectorAll('[data-dm]').forEach((c) => c.classList.toggle('on', c === b)); go('dend'); }));
-  dcard.innerHTML = `<b>Inputs on a dendrite</b> <small>what the textbooks say</small>${['spines', 'spsyn', 'graded', 'sumst', 'initseg', 'plast'].map((k) => `<p class="fine">“${esc(Q[k][1])}” <cite>${Q[k][2] ? 'Biology 2e' : 'A&amp;P'} ${Q[k][0]}</cite></p>`).join('')}<cite>${esc(SRC)}; ${esc(SRC_BIO)}</cite>`;
+  dcard.innerHTML = `<b>Inputs on a dendrite</b> <small>what the textbooks say</small>${['spines', 'spsyn', 'graded', 'sumst', 'initseg', 'plast'].map((k) => `<p class="fine">“${esc(Q[k][1])}” <cite>${Q[k][2] === 'bn' ? 'Behavioral Neuroscience' : Q[k][2] ? 'Biology 2e' : 'A&amp;P'} ${Q[k][0]}</cite></p>`).join('')}<cite>${esc(SRC)}; ${esc(SRC_BIO)}</cite>`;
   el.querySelector('[data-fire]').onclick = fire;
+  const step = (d) => { const i = LV_ORDER.indexOf(S.lv) + d; if (i < 0) { go('cells'); return; } if (i < LV_ORDER.length) go(LV_ORDER[i]); };
+  el.querySelector('[data-in]').onclick = () => step(1); el.querySelector('[data-out]').onclick = () => step(-1);
+  const wrap = el.querySelector('.sy-wrap'); wrap.tabIndex = 0;
+  wrap.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); } else if (e.key === ' ' || e.key === 'f') { fire(); e.preventDefault(); } });
+  el.querySelector('[data-present]').onclick = () => { wrap.requestFullscreen?.().catch(() => {}); wrap.focus(); tour(); };
+  el.querySelectorAll('[data-layer]').forEach((b) => (b.onclick = () => { el.querySelectorAll('[data-layer]').forEach((c) => c.classList.toggle('on', c === b)); hiLayer(+b.dataset.layer); }));
+  el.querySelector('[data-dive]').onclick = () => { if (S.lv !== 'cortex') return; const f = cells[FEAT]; S.glide = { p0: cam.position.clone(), t0: oc.target.clone(), p: f.soma.clone().add(V(0, 1.2, 4.5)), t: f.soma.clone(), s: 0, dur: 1.1 }; quote('pyramid'); stEl.textContent = 'Diving into one pyramidal neuron…'; setTimeout(() => go('neuron'), 1150); };
   el.querySelector('[data-pause]').onclick = (e) => { S.pause = !S.pause; e.target.textContent = S.pause ? 'Resume' : 'Pause'; };
   el.querySelector('[data-spd]').onchange = (e) => (S.spd = +e.target.value);
   el.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => (b.dataset.lv === 'all' ? tour() : go(b.dataset.lv))));
-  function tour() { S.mode = 'A'; go('neuron'); S.tour = [[2.2, fire], [12.2, () => go('dend')], [15.0, () => go('syn')], [17.4, fire], [27.6, () => go('ion')], [30.2, fire]]; S.tourT = 0; }
+  // guided tour: each level gets its title card, a pause, one Fire, then the next level once the run has finished
+  const TOUR = [['cortex', null], ['neuron', () => { S.mode = 'A'; }], ['dend', () => { S.dm = 'spatial'; el.querySelectorAll('[data-dm]').forEach((c) => c.classList.toggle('on', c.dataset.dm === 'spatial')); }], ['syn', null], ['ion', null], ['kch', null]];
+  function tour() { S.tour = { i: -1, phase: 'next', t: 0 }; }
+  function tourStep(dt) {
+    const T = S.tour; T.t += dt;
+    if (T.phase === 'next') { T.i++; if (T.i >= TOUR.length) { S.tour = null; return; } const [lv, pre] = TOUR[T.i]; pre?.(); go(lv); T.phase = 'wait'; T.t = 0; }
+    else if (T.phase === 'wait' && T.t > 2.6) { fire(); T.phase = 'run'; T.t = 0; }
+    else if (T.phase === 'run' && !S.run && T.t > 0.5) { T.phase = 'rest'; T.t = 0; }
+    else if (T.phase === 'rest' && T.t > 1.6) T.phase = 'next';
+  }
 
   function resetDend() {
     rings.forEach((r) => (r.visible = false)); inp.forEach((q) => { q.bt.material.emissive.setHex(0x000000); if (q.head && q.head !== fHead) q.head.material.emissive.setHex(0x000000); });
@@ -590,15 +767,15 @@ export function synapseView(el, studio) {
     if (!alive) return; requestAnimationFrame(loop);
     if (!cv.isConnected || cv.offsetParent === null) { last = now; return; }
     const dt = Math.min(0.05, (now - last) / 1000) * (S.pause ? 0 : S.spd); last = now;
-    if (S.glide) { const G = S.glide; G.s = Math.min(1, G.s + dt / 1.8); const f = sm(G.s); cam.position.lerpVectors(G.p0, G.p, f); oc.target.lerpVectors(G.t0, G.t, f); if (G.s >= 1) S.glide = null; }
-    if (S.tour) { S.tourT += dt; while (S.tour.length && S.tourT >= S.tour[0][0]) S.tour.shift()[1](); if (!S.tour.length) S.tour = null; }
+    if (S.glide) { const G = S.glide; G.s = Math.min(1, G.s + dt / (G.dur || 1.8)); const f = sm(G.s); cam.position.lerpVectors(G.p0, G.p, f); oc.target.lerpVectors(G.t0, G.t, f); if (G.s >= 1) S.glide = null; }
+    if (S.tour) tourStep(dt);
     if (S.run) {
       S.t += dt; const end = S.run[S.run.length - 1][1]; const k = S.run.findIndex((s) => S.t >= s[0] && S.t < s[1]);
       if (k >= 0 && k !== S.stage) { S.stage = k; quote(S.run[k][2]); stEl.textContent = S.run[k][3] + ' (slowed down)'; }
-      if (S.lv === 'syn') synStep(S.t); else if (S.lv === 'dend') { dendStep(S.t); drawTrace(S.t, vDend, end, dendNote()); } else if (S.lv === 'neuron') { neuStep(S.t); drawTrace(S.t, vNeuF(), end, NEU_NOTE); } else { ionStep(S.stim === 'weak' ? S.t : baseT(), dt, S.stim === 'weak' ? 'weak' : 'ap'); drawTrace(S.t, vIon(), S.stim === 'strong' ? 8.8 : S.stim === 'weak' ? 4.8 : 9.6, ION_NOTE); }
+      if (S.lv === 'cortex') ctxStep(S.t, dt); else if (S.lv === 'kch') kStep(S.t, dt); else if (S.lv === 'syn') synStep(S.t); else if (S.lv === 'dend') { dendStep(S.t); drawTrace(S.t, vDend, end, dendNote()); } else if (S.lv === 'neuron') { neuStep(S.t); drawTrace(S.t, vNeuF(), end, NEU_NOTE); } else { ionStep(S.stim === 'weak' ? S.t : baseT(), dt, S.stim === 'weak' ? 'weak' : 'ap'); drawTrace(S.t, vIon(), S.stim === 'strong' ? 8.8 : S.stim === 'weak' ? 4.8 : 9.6, ION_NOTE); }
       if (S.t >= end) { if (S.lv === 'ion') quote(S.stim === 'weak' ? 'noap' : S.stim === 'strong' ? 'allnone' : 'time'); else if (S.lv === 'dend' && plastic()) quote(S.dm === 'ltp' ? 'f18ltp' : 'prune'); else if (S.lv === 'syn' && S.rc === 'meta') quote('second'); S.run = null; stEl.textContent += ' · done, press Fire again'; }
-    } else if (S.lv === 'ion') ionStep(0, dt, 'idle');
-    glia.visible = !plastic(); oc.update(); ren.render(scene, cam);
+    } else if (S.lv === 'ion') ionStep(0, dt, 'idle'); else if (S.lv === 'cortex') ctxStep(-1, dt); else if (S.lv === 'kch') kStep(-1, dt);
+    glia.visible = !plastic(); oc.update(); sprites.forEach((g) => g.quaternion.copy(cam.quaternion)); ren.render(scene, cam);
     const r = cv.getBoundingClientRect();
     const placed = []; // greedy: a label that would overlap one already drawn waits until the view turns
     LB.forEach((l, i) => { const e = lblEls[i]; if (l.lv !== S.lv || (l.vis && !l.vis())) { e.style.display = 'none'; return; }
