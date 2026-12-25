@@ -726,3 +726,80 @@ html body .nu-tl-m span { color: var(--text); opacity: .92; }
 :root[data-tone="light"] .ts-matrix td a { color: var(--text); }
 :root[data-tone="light"] .sp-ridge { background: linear-gradient(135deg, color-mix(in srgb, #ff3df2 55%, var(--text)), color-mix(in srgb, var(--accent) 80%, var(--text))); color: var(--on-accent); }
 :root[data-tone="light"] :is(.chip-btn.on, .ghost-btn.on, .tabs button[aria-selected="true"], .mx-opt[aria-pressed="true"], .mx-seg button[aria-pressed="true"]) :is(small, .muted, .mini) { color: inherit !important; }
+
+/* ---------------------------------------------------------------- VIVARTA 4D wordmark (header h1.vv-word + Home .vv-hero)
+   Three styles picked in Theme -> Wordmark (data-word on <html>, js/backdrop.js). Fonts: SIL OFL 1.1 from Fontsource,
+   licence beside each in /fonts: Big Shoulders Display (bold), Fraunces (retro), Unbounded (modern). Own design. */
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/big-shoulders-display/big-shoulders-display-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 900; font-display: swap; src: url("../fonts/big-shoulders-display/big-shoulders-display-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/fraunces/fraunces-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 900; font-display: swap; src: url("../fonts/fraunces/fraunces-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 900; font-display: swap; src: url("../fonts/fraunces/fraunces-latin-900-italic.woff2") format("woff2"); }
+@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/unbounded/unbounded-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 900; font-display: swap; src: url("../fonts/unbounded/unbounded-latin-900-normal.woff2") format("woff2"); }
+:root {
+  --vv-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.11' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -30 21.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --vv-red: #e23a3f;
+}
+.vv-word, .vv-hero { position: relative; display: inline-flex; align-items: flex-start; isolation: isolate; margin: 0; line-height: 1; text-transform: none !important; letter-spacing: 0 !important; white-space: nowrap; }
+.vv-name { position: relative; display: inline-block; }
+.vv-name::after { content: attr(data-t); position: absolute; inset: 0; pointer-events: none; }
+.vv-4d { display: inline-block; margin-left: .28em; padding: .12em .32em .1em; border-radius: .22em; font: 800 .34em/1 "Unbounded", system-ui, sans-serif; letter-spacing: .04em; color: var(--on-accent); background: var(--grad); background-size: 200% 100%; animation: vv-sweep 6s linear infinite; align-self: flex-start; transform: translateY(.18em); }
+.vv-bar { position: absolute; z-index: -1; pointer-events: none; }
+.brand h1.vv-word { font-size: 30px; }
+.vv-hero { font-size: clamp(64px, 11vw, 176px); margin-bottom: 14px; color: #fff; animation: hm-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.hm-main .vv-tag { letter-spacing: .42em; font-size: 12px; margin-bottom: 26px; }
+.hm-main .vv-hero ~ .hm-h { font-size: clamp(30px, 4.4vw, 72px); }
+@keyframes vv-sweep { to { background-position: -200% 0; } }
+@keyframes vv-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes vv-bar-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* BOLD (default): tall condensed caps, worn grain, red bar behind; outlined letters fill in (Home on load, header on hover) */
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-name { font: 900 1em/0.86 "Big Shoulders Display", "Impact", sans-serif; letter-spacing: .07em; color: var(--text);
+  -webkit-mask: var(--vv-grain); mask: var(--vv-grain); }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-bar { left: -.18em; right: -.1em; top: 34%; height: 30%; background: var(--vv-red); opacity: .92; transform-origin: left; animation: vv-bar-in .9s .15s cubic-bezier(.2, .7, .2, 1) both; }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-hero .vv-name { color: transparent; -webkit-text-stroke: .018em #fff; }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-hero .vv-name::after { color: #fff; -webkit-text-stroke: 0; animation: vv-fill 1.3s .35s cubic-bezier(.6, 0, .2, 1) both; }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-hero:hover .vv-name::after { animation: vv-fill 1s cubic-bezier(.6, 0, .2, 1) both; }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-word .vv-name::after { color: transparent; background: var(--grad); -webkit-background-clip: text; background-clip: text; clip-path: inset(0 100% 0 0); transition: clip-path .7s cubic-bezier(.6, 0, .2, 1); }
+.brand:hover .vv-word .vv-name::after, .brand:focus-visible .vv-word .vv-name::after { clip-path: inset(0 0 0 0) !important; }
+:root[data-tone="light"]:not([data-word="retro"]):not([data-word="modern"]) .vv-word .vv-name { -webkit-mask: none; mask: none; }
+
+/* RETRO: soft, swashy heavy serif, mixed case */
+:root[data-word="retro"] .vv-name { font: 900 1em/0.95 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: var(--text); text-transform: lowercase; }
+:root[data-word="retro"] .vv-name::first-letter { text-transform: uppercase; font-style: italic; }
+:root[data-word="retro"] .vv-name::after { color: transparent; background: var(--grad); -webkit-background-clip: text; background-clip: text; clip-path: inset(0 100% 0 0); transition: clip-path .8s ease; }
+:root[data-word="retro"] .vv-hero .vv-name { color: #fff; text-shadow: .04em .05em 0 color-mix(in srgb, var(--accent3) 70%, transparent); }
+:root[data-word="retro"] .vv-hero:hover .vv-name::after, :root[data-word="retro"] .brand:hover .vv-name::after { clip-path: inset(0 0 0 0); }
+:root[data-word="retro"] .vv-bar { left: 0; right: 0; bottom: -.06em; height: .06em; border-radius: 1em; background: var(--grad); }
+
+/* MODERN: wide geometric caps, gradient sweep + glow; outline fills on hover */
+:root[data-word="modern"] .vv-name { font: 900 .78em/1 "Unbounded", system-ui, sans-serif; letter-spacing: .02em; color: transparent; background: var(--grad); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; animation: vv-sweep 7s linear infinite; filter: drop-shadow(0 0 .12em color-mix(in srgb, var(--accent) 55%, transparent)); }
+:root[data-word="modern"] .vv-name::after { color: transparent; -webkit-text-stroke: .02em color-mix(in srgb, var(--text) 80%, transparent); transition: opacity .4s; }
+:root[data-word="modern"] .vv-hero:hover .vv-name::after, :root[data-word="modern"] .brand:hover .vv-name::after { opacity: 0; }
+:root[data-word="modern"] .vv-hero .vv-name::after { -webkit-text-stroke-color: rgba(255, 255, 255, .7); }
+:root[data-tone="light"][data-word="modern"] .vv-name { filter: none; }
+
+/* picker samples */
+.mx-words .mx-wb { font-size: 19px; line-height: 1; }
+.mx-wb-bold { font: 900 22px/1 "Big Shoulders Display", sans-serif !important; letter-spacing: .06em; }
+.mx-wb-retro { font: 900 18px/1 "Fraunces", serif !important; text-transform: lowercase; }
+.mx-wb-retro::first-letter { text-transform: uppercase; font-style: italic; }
+.mx-wb-modern { font: 900 12px/1 "Unbounded", sans-serif !important; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* small screens + still motion */
+@media (max-width: 720px) { .brand h1.vv-word { font-size: 24px; } .hm-main .vv-tag { letter-spacing: .24em; font-size: 10.5px; } }
+:root[data-motion="off"] .vv-4d, :root[data-motion="off"] .vv-name, :root[data-motion="off"] .vv-name::after, :root[data-motion="off"] .vv-bar, :root[data-motion="off"] .vv-hero { animation: none !important; }
+:root[data-motion="off"]:not([data-word="retro"]):not([data-word="modern"]) .vv-hero .vv-name::after { clip-path: none; }
+.brand h1.vv-word .vv-4d { color: var(--on-accent); -webkit-background-clip: border-box; background-clip: border-box; }
+html body header.hdr.is-floating .brand h1.vv-word { font-size: 23px; }
+.vv-name, .vv-name::after { text-shadow: none !important; }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-hero { filter: drop-shadow(0 .04em .08em rgba(0, 0, 0, .28)); }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-word .vv-name { -webkit-mask: none; mask: none; }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-word .vv-bar { top: 62%; height: 24%; left: -.08em; right: -.06em; }
+:root[data-word="retro"] .vv-hero { margin-bottom: 30px; }
+:root[data-word="modern"] .vv-name::after { display: none; }
+:root[data-word="modern"] .vv-hero .vv-name { font-size: .5em; }
+:root[data-word="modern"] .vv-hero .vv-4d { font-size: .26em; }
+:root[data-word="modern"] .vv-hero .vv-name { background: linear-gradient(110deg, #fff 0%, color-mix(in srgb, var(--accent) 45%, #fff) 35%, #fff 55%, color-mix(in srgb, var(--accent3) 40%, #fff) 80%, #fff 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 .1em color-mix(in srgb, var(--accent) 50%, transparent)) drop-shadow(0 .03em .06em rgba(0, 0, 0, .25)); }
+:root:not([data-word="retro"]):not([data-word="modern"]) .vv-hero .vv-name { -webkit-mask-size: 1.6em; mask-size: 1.6em; }

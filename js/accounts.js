@@ -96,7 +96,7 @@
     return out;
   }
   async function importSpace(acct, data) {
-    if (!data || data.app !== 'meridian-4d') throw new Error('not a PFC.Inzi.4D backup file');
+    if (!data || data.app !== 'meridian-4d') throw new Error('not a Vivarta 4D backup file');
     Object.keys(data.ls || {}).forEach(function (k) { if (LS_RE.test(k)) rawSet.call(localStorage, lsKey(k, acct), data.ls[k]); });
     for (var j = 0; j < DBS.length; j++) if (data.dbs && DBS[j] in data.dbs) await restoreDb(dbName(DBS[j], acct), data.dbs[DBS[j]]);
   }

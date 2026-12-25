@@ -491,7 +491,7 @@ function afterRender() {
   ctx.fillStyle = 'rgba(5,10,20,0.75)'; ctx.fillRect(0, 0, cv.width, 30 * sx);
   ctx.fillStyle = '#6fd3ff'; ctx.fillText(`${S.clip.name} · ${S.t.toFixed(2)} s · key ${k + 1}/${S.clip.frames.length}${note ? ` · ${note}` : ''}`, 10 * sx, 15 * sx);
   ctx.fillStyle = 'rgba(220,236,255,0.7)'; ctx.font = `${Math.round(11 * sx)}px system-ui, sans-serif`;
-  ctx.fillText('PFC.Inzi.4D · Biomechanics Studio · illustrative keyframes; forces are estimates', 10 * sx, cv.height - 12 * sx);
+  ctx.fillText('Vivarta 4D · Biomechanics Studio · illustrative keyframes; forces are estimates', 10 * sx, cv.height - 12 * sx);
 }
 
 // ---------------------------------------------------------------- stage UI: tool bar, timeline, drawing input

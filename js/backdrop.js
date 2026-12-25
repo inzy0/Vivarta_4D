@@ -9,7 +9,7 @@
 // The canvas runs at ~30 fps, pauses while the tab is hidden, and is pointer-events:none.
 
 const THEMES = [ // famous open colour schemes, each under its own licence (credited in About -> Credits)
-  { id: 'aurora', label: 'PFC.Inzi', scene: 'tesseract', grad: 'glow', sw: ['#03050d', '#5ee7ff', '#8b7bff', '#ff5ecf'] },
+  { id: 'aurora', label: 'Vivarta', scene: 'tesseract', grad: 'glow', sw: ['#03050d', '#5ee7ff', '#8b7bff', '#ff5ecf'] },
   { id: 'dracula', label: 'Dracula', scene: 'tesseract', grad: 'glow', sw: ['#282a36', '#bd93f9', '#ff79c6', '#8be9fd'] },
   { id: 'nord', label: 'Nord', scene: 'topo', grad: 'horizon', sw: ['#2e3440', '#88c0d0', '#81a1c1', '#b48ead'] },
   { id: 'catppuccin', label: 'Catppuccin', scene: 'fluid', grad: 'mesh', sw: ['#1e1e2e', '#cba6f7', '#89b4fa', '#f5c2e7'] },
@@ -38,6 +38,7 @@ const SCENES = [
   ['still', 'Still', '<rect x="5" y="6" width="26" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 20l8-6 6 4 5-3 7 5" fill="none" stroke="currentColor" stroke-width="1.3"/>'],
 ];
 const GRADS = [['glow', 'Glow'], ['horizon', 'Horizon'], ['diagonal', 'Diagonal'], ['mesh', 'Mesh'], ['flat', 'Flat']];
+const WORDS = [['bold', 'Bold', 'Big Shoulders Display'], ['retro', 'Retro', 'Fraunces'], ['modern', 'Modern', 'Unbounded']];
 const MOTIONS = [['full', 'Full'], ['calm', 'Calm'], ['off', 'Off']];
 const TH = Object.fromEntries(THEMES.map((t) => [t.id, t]));
 
@@ -45,6 +46,7 @@ const get = (k) => { try { return localStorage.getItem(k); } catch { return null
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 const S = { theme: get('mx-theme'), font: FONTS.some((f) => f[0] === get('mx-font')) ? get('mx-font') : 'inter' };
 if (!TH[S.theme]) S.theme = 'aurora';
+S.word = WORDS.some((w) => w[0] === get('mx-word')) ? get('mx-word') : 'bold'; // VIVARTA wordmark style
 S.scene = SCENES.some((s) => s[0] === get('mx-scene')) ? get('mx-scene') : TH[S.theme].scene;
 S.grad = GRADS.some((g) => g[0] === get('mx-grad')) ? get('mx-grad') : TH[S.theme].grad;
 // performance tier (set in index.html before paint): Lite = still background, solid panels, no blur, unless the visitor chose otherwise
@@ -93,7 +95,7 @@ const root = document.documentElement;
 const mixHex = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v * (1 - k) + y[i] * k).toString(16).padStart(2, '0')).join(''); };
 const OWN_VARS = ['--accent', '--accent2', '--accent3', '--bg', '--bg2', '--panel', '--panel-2', '--line', '--line-strong', '--aur1', '--aur2', '--aur3', '--on-accent'];
 function apply() {
-  root.dataset.theme = S.theme; root.dataset.font = S.font;
+  root.dataset.theme = S.theme; root.dataset.font = S.font; root.dataset.word = S.word;
   const lum = (h) => { const n = parseInt(h.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
   root.dataset.tone = S.own ? (lum(PAL.bg) > 0.55 ? 'light' : 'dark') : (TH[S.theme].tone || 'dark'); root.dataset.scene = S.scene; root.dataset.grad = S.grad; root.dataset.motion = reduce ? 'off' : S.motion;
   root.dataset.surface = S.surface; root.style.setProperty('--bg-blur', `${S.blur}px`);
@@ -262,6 +264,8 @@ function picker() {
       <div class="mx-grid g3">${THEMES.filter((t) => t.tone === 'light').map((t) => `<button type="button" class="mx-opt" data-k="theme" data-v="${t.id}" aria-pressed="${S.theme === t.id}">${sw(t)}${t.label}</button>`).join('')}</div>
       <h4>Font</h4>
       <div class="mx-grid g3 mx-fonts">${FONTS.map(([id, l, fam]) => `<button type="button" class="mx-opt mx-font" data-k="font" data-v="${id}" aria-pressed="${S.font === id}"><b style="font-family:${fam.replace(/"/g, '&quot;')}">Aa</b><span>${l}</span></button>`).join('')}</div>
+      <h4>Wordmark</h4>
+      <div class="mx-grid g3 mx-words">${WORDS.map(([id, l]) => `<button type="button" class="mx-opt mx-word" data-k="word" data-v="${id}" aria-pressed="${S.word === id}"><b class="mx-wb mx-wb-${id}">VIVARTA</b><span>${l}</span></button>`).join('')}</div>
       <h4>Moving background</h4>
       <div class="mx-grid g3">${SCENES.map(([id, l, svg]) => `<button type="button" class="mx-opt" data-k="scene" data-v="${id}" aria-pressed="${S.scene === id}"><svg class="mx-ic" viewBox="0 0 36 32" aria-hidden="true">${svg}</svg>${l}</button>`).join('')}</div>
       <h4>Gradient</h4>
@@ -292,7 +296,7 @@ function picker() {
     const pf = e.target.closest('button[data-perf]'); // the <html> element carries data-perf too: only the picker's own buttons count
     if (pf) { S.perf = pf.dataset.perf; put('mx-perf', S.perf === 'auto' ? '' : S.perf); document.documentElement.dataset.perfAuto = S.perf === 'auto' ? '1' : '0'; setTier(S.perf === 'auto' ? autoTier() : S.perf, 'chosen'); render(); return; }
     if (e.target.closest('[data-own]')) { S.own = !S.own; put('mx-own', S.own ? '1' : '0'); apply(); kick(); render(); return; }
-    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', font: 'inter', own: false }); ['mx-theme', 'mx-font', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); tierDefaults(); reduce = sysReduce; }
+    if (e.target.closest('[data-reset]')) { Object.assign(S, { theme: 'aurora', scene: 'tesseract', grad: 'glow', font: 'inter', word: 'bold', own: false }); ['mx-theme', 'mx-font', 'mx-word', 'mx-scene', 'mx-grad', 'mx-motion', 'mx-surface', 'mx-blur', 'mx-own'].forEach((k) => put(k, '')); tierDefaults(); reduce = sysReduce; }
     else {
       const o = e.target.closest('[data-k]'); if (!o) return;
       const k = o.dataset.k, v = o.dataset.v; S[k] = v; put(`mx-${k}`, v);
