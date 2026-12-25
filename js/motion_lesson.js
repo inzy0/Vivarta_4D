@@ -32,9 +32,9 @@ const LESSONS = [
   { id: 'elbow', Rj: 0.075, region: 'Arm', name: 'Elbow flexion', p: '#Elbow', range: [0, 130], norm: 'elbow_flex', pos: 'flexion', neg: 'extension', seg: '#_forearm', J: '#_elbow', pj: '#_shoulder', jl: 'elbow', dist: ['forearm', 'hand'], load: 'hand' },
   { id: 'wrist', Rj: 0.05, region: 'Arm', name: 'Wrist flexion / extension', p: '#Wrist', range: [-55, 65], norm: 'wrist_flex', pos: 'flexion', neg: 'extension', seg: '#_hand', J: '#_wrist', pj: '#_elbow', jl: 'wrist', dist: ['hand'], load: 'hand', forearmUp: true },
   { id: 'wrist_dev', Rj: 0.05, region: 'Arm', name: 'Wrist radial / ulnar deviation', p: '#WristDev', range: [-30, 15], norm: 'wrist_dev', pos: 'radial deviation', neg: 'ulnar deviation', seg: '#_hand', J: '#_wrist', pj: '#_elbow', jl: 'wrist', dist: ['hand'], load: 'hand' },
-  { id: 'hip_flex', Rj: 0.11, region: 'Leg', name: 'Hip flexion', p: '#HipFlex', range: [-20, 90], pos: 'flexion', neg: 'extension', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
-  { id: 'hip_abd', Rj: 0.11, region: 'Leg', name: 'Hip abduction', p: '#HipAbd', range: [-10, 40], pos: 'abduction', neg: 'adduction', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
-  { id: 'knee', Rj: 0.09, region: 'Leg', name: 'Knee flexion', p: '#Knee', range: [0, 140], norm: 'knee_flex', pos: 'flexion', neg: 'extension', seg: '#_leg', J: '#_knee', pj: '#_hip', jl: 'knee', dist: ['shank', 'foot'], load: 'ankle' },
+  { id: 'hip_flex', Rj: 0.11, R0: 0.56, region: 'Leg', name: 'Hip flexion', p: '#HipFlex', range: [-20, 90], pos: 'flexion', neg: 'extension', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
+  { id: 'hip_abd', Rj: 0.11, R0: 0.56, region: 'Leg', name: 'Hip abduction', p: '#HipAbd', range: [-10, 40], pos: 'abduction', neg: 'adduction', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
+  { id: 'knee', Rj: 0.09, R0: 0.56, region: 'Leg', name: 'Knee flexion', p: '#Knee', range: [0, 140], norm: 'knee_flex', pos: 'flexion', neg: 'extension', seg: '#_leg', J: '#_knee', pj: '#_hip', jl: 'knee', dist: ['shank', 'foot'], load: 'ankle' },
   { id: 'ankle', Rj: 0.08, R0: 0.5, region: 'Leg', name: 'Ankle dorsiflexion / plantarflexion', p: '#Ankle', range: [-45, 20], pos: 'dorsiflexion', neg: 'plantarflexion', seg: '#_foot', J: '#_ankle', pj: '#_knee', jl: 'ankle', dist: ['foot'], load: null },
   { id: 'trunk_flex', region: 'Spine', name: 'Trunk flexion / extension', p: 'trunkFlex', range: [-30, 90], norm: 'trunk_flex', pos: 'flexion', neg: 'extension', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
   { id: 'trunk_side', noArms: true, region: 'Spine', name: 'Trunk side bend', p: 'trunkSide', range: [-30, 30], norm: 'trunk_side', pos: 'one way', neg: 'the other way', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
@@ -216,7 +216,10 @@ function build(Ls, k0) {
     // own mesh passes the joint. Nothing is set per muscle.
     let wrap = null;
     if (!Ls.mid && Ls.Rj) {
-      const dd = A.map((q) => (q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2), cut = dd.slice().sort((a, b) => a - b)[Math.floor(dd.length * 0.6)];
+      // the path starts at the part of the still attachment farthest from the moving attachment (the origin end), not
+      // farthest from the joint centre - gastrocnemius's origin sits above the knee axis, its lower condyle wrap is farther
+      const dc = D.reduce((s2, q) => [s2[0] + q[0], s2[1] + q[1], s2[2] + q[2]], [0, 0, 0]).map((v) => v / D.length);
+      const dd = A.map((q) => (q[0] - dc[0]) ** 2 + (q[1] - dc[1]) ** 2 + (q[2] - dc[2]) ** 2), cut = dd.slice().sort((a, b) => a - b)[Math.floor(dd.length * 0.6)];
       let path = musclePath(Pall, A.filter((_, i) => dd[i] >= cut));
       if (path && path.length >= 2) {
         // a muscle crosses this joint once: the chain rides still bone up to one change point and moving bone after it,
@@ -232,15 +235,16 @@ function build(Ls, k0) {
         // the two ends are the holds clear of the joint (nearest to it outside the joint radius, else the farthest hold);
         // the joint itself is the cylinder in between
         const d2 = (q) => (q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2;
-        const end = (arr) => { const out = arr.filter((q) => !inJ(q)); return out.length ? out.reduce((m2, q) => (d2(q) < d2(m2) ? q : m2)) : arr.length ? arr.reduce((m2, q) => (d2(q) > d2(m2) ? q : m2)) : null; };
+        // (with no hold clear of the joint: the origin - first hold along the muscle - or the insertion - last hold)
+        const end = (arr, last) => { const out = arr.filter((q) => !inJ(q)); return out.length ? out.reduce((m2, q) => (d2(q) < d2(m2) ? q : m2)) : arr.length ? arr[last ? arr.length - 1 : 0] : null; };
         if (ins) hM.push(ins);
-        const a = end(hS), b = end(hM);
+        const a = end(hS, false), b = end(hM, true);
         // where it passes the joint: its still-side slices inside the joint radius, else its tendon's points there
         let W = path.filter((q) => !q[5] && inJ(q)).map((q) => [q[0], q[1], q[2], q[3]]);
         if (!W.length) W = Dt.map((q) => [q[0], q[1], q[2], parentSeg]);
         // the muscle's side of the joint (front, back, inner, outer): the mean offset of those points with the
         // along-the-limb part taken out, fixed to the still bone
-        const sd = V(); for (const q of W) { const v = V(q[0] - c0.x, q[1] - c0.y, q[2] - c0.z); if (dAx) v.addScaledVector(dAx, -v.dot(dAx)); sd.add(v); }
+        const sd = V(); for (const q of W) { const v = V(q[0] - c0.x, q[1] - c0.y, q[2] - c0.z); if (PJ) v.addScaledVector(dAx, -v.dot(dAx)); sd.add(v); }   // only the still bone's own long axis (knee, elbow, wrist, ankle); at the shoulder and hip the still side has none
         const side = sd.lengthSq() > 1e-10 ? c0.clone().addScaledVector(sd.normalize(), 0.05) : null;
         if (a && b && moved.has(b[3]) && !moved.has(a[3])) wrap = { a: a.slice(0, 4), b: b.slice(0, 4), W: thin(W), o: [c0.x, c0.y, c0.z, parentSeg], s: side ? [side.x, side.y, side.z, parentSeg] : null };
       }
