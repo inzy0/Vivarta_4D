@@ -1,6 +1,7 @@
 // About tab: creator, purpose, education-only notice, privacy and full credits. Kept out of the header so the top of
 // every page stays clear (owner request 2026-11-24).
 import { CREDITS, LEGAL, SAFETY_LINE } from './credits.js';
+import './share_card.js'; // [data-vv-share] opens the share panel
 
 const $ = (s) => document.querySelector(s);
 
@@ -14,7 +15,8 @@ export function startAbout() {
     <img class="about-photo" src="${img}" alt="Inzamam Shaikh" width="120" height="120">
     <div><small class="mini">Created by</small><h2>Inzamam Shaikh</h2>
       <p><a href="https://www.linkedin.com/in/dr-inzamam-shaikh-pt-05059a199/" target="_blank" rel="noopener noreferrer">LinkedIn profile</a></p>
-      <p class="fine">Vivarta 4D and Training 4D: anatomy, movement and training, built from openly licensed sources and the creator's own training system.</p></div>
+      <p class="fine">Vivarta 4D and Training 4D: anatomy, movement and training, built from openly licensed sources and the creator's own training system.</p>
+      <p><button type="button" class="vv-share-btn vv-share-sm" data-vv-share aria-haspopup="dialog">Share Vivarta · QR code</button></p></div>
   </section>
   <section class="card"><div class="card-h"><h2>What this is for</h2></div>
     <p>Learning and research in anatomy, biomechanics and training: a live skeletal mirror and Motion Lab 4D, a layer-by-layer 3D atlas with tissue, fascia and fascial chains, imaging, body systems, DNA to protein, clinical reading, and the Training 4D system (library, programs, divisions, performance, builder).</p>

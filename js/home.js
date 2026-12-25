@@ -2,6 +2,7 @@
 // whole-site search, quick links, live counts read from this build, and a feature carousel with back / forward
 // arrows. Every number shown is a count of what the site actually contains (checked when written; see STATS).
 // No photos, logos or claims borrowed from anyone; education and research only.
+import './share_card.js'; // Share button (data-vv-share): share card, QR code, copy link, downloads
 const $ = (s, r = document) => r.querySelector(s);
 let started = false, raf = 0;
 
@@ -49,6 +50,7 @@ function html() {
       <h2 class="hm-h"><span>See the body</span> <span>move, and learn</span> <span>how it works</span></h2>
       <form class="hm-search" role="search"><input id="hm-q" type="search" placeholder="Muscle, joint, gene, test, exercise or topic" aria-label="Search the whole site" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></form>
       <div class="hm-chips">${CHIPS.map(([n, h]) => `<a href="${h}">${n}</a>`).join('')}</div>
+      <button type="button" class="vv-share-btn" data-vv-share aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8 15.7 6.4M8.3 13.2l7.4 4.4"/></svg>Share Vivarta · QR code</button>
     </div>
     <aside class="hm-side">
       <div class="hm-stat" aria-live="polite"><b id="hm-num">${STATS[0][0]}</b><span id="hm-cap">${STATS[0][1]}</span><i class="hm-dots">${STATS.map((_, i) => `<button data-s="${i}" aria-label="Show count ${i + 1}" class="${i ? '' : 'on'}"></button>`).join('')}</i></div>
