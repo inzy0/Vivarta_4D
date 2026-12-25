@@ -24,14 +24,14 @@ export async function startStudio(host) {
   if (!host || host.dataset.ok) return; host.dataset.ok = '1';
   host.innerHTML = `<div class="card-h"><h2>🧠 Brain atlas studio: real MRI beside the 3D</h2><small>click anything · keys C Z I A · journeys · quiz · down to single cells</small></div>
     <p class="fine">One real brain template (MNI-ICBM2009c, an average of many MRI scans) with ${'<b>'}134 labelled structures${'</b>'} outlined on its slices, and the same structures in 3D beside it: cortex regions and deep grey matter (CerebrA), small deep nuclei (CIT168) and the 7 resting-state networks (Yeo 2011). Click a slice or a 3D part to see what it is, how big it is, where it sits and what borders it, with one sentence quoted from StatPearls. Below: guided journeys, a naming quiz, real human cortical cells (H01), and the atlases these features follow.</p>
-    <div class="bs-tabs">${[['view', 'MRI + 3D'], ['net', 'Networks & loops'], ['cells', 'Cortex to cells (H01)'], ['about', 'Where these ideas come from']].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-bt="${k}">${n}</button>`).join('')}</div>
+    <div class="bs-tabs">${[['view', 'MRI + 3D'], ['net', 'Networks & loops'], ['cells', 'Cortex to cells (H01)'], ['syn', 'Synapse to ions'], ['about', 'Where these ideas come from']].map(([k, n], i) => `<button class="${i ? '' : 'on'}" data-bt="${k}">${n}</button>`).join('')}</div>
     <div class="bs-pane" data-bp="view"><p class="muted">Loading the MRI and the structures (about 5 MB)…</p></div>
-    <div class="bs-pane" data-bp="net" hidden></div><div class="bs-pane" data-bp="cells" hidden></div><div class="bs-pane" data-bp="about" hidden></div>`;
+    <div class="bs-pane" data-bp="net" hidden></div><div class="bs-pane" data-bp="cells" hidden></div><div class="bs-pane" data-bp="syn" hidden></div><div class="bs-pane" data-bp="about" hidden></div>`;
   const made = {};
   const tab = (k) => {
     host.querySelectorAll('[data-bt]').forEach((b) => b.classList.toggle('on', b.dataset.bt === k));
     host.querySelectorAll('.bs-pane').forEach((p) => (p.hidden = p.dataset.bp !== k));
-    if (!made[k]) { made[k] = 1; if (k === 'cells') cellsView(host.querySelector('[data-bp=cells]')); if (k === 'net') S ? import('./brain_net.js').then((m) => m.netView(host.querySelector('[data-bp=net]'), S)) : (made[k] = 0); if (k === 'about') atlasCards(host.querySelector('[data-bp=about]')); }
+    if (!made[k]) { made[k] = 1; if (k === 'cells') cellsView(host.querySelector('[data-bp=cells]')); if (k === 'syn') import('./brain_synapse.js').then((m) => { window.__synapse = m.synapseView(host.querySelector('[data-bp=syn]'), { tab }); }); if (k === 'net') S ? import('./brain_net.js').then((m) => m.netView(host.querySelector('[data-bp=net]'), S)) : (made[k] = 0); if (k === 'about') atlasCards(host.querySelector('[data-bp=about]')); }
   };
   host.querySelectorAll('[data-bt]').forEach((b) => (b.onclick = () => tab(b.dataset.bt)));
   const [s, t1, cer, cit, yeo] = await Promise.all([fetch(R + 'studio.json').then((r) => r.json()), u8(R + 't1.u8.gz'), u8(R + 'cerebra.u8.gz'), u8(R + 'cit.u8.gz'), u8(R + 'yeo.u8.gz')]);
@@ -40,6 +40,7 @@ export async function startStudio(host) {
   S.byLabel = { cerebra: {}, cit: {} }; S.structures.forEach((x) => (S.byLabel[x.atlas][x.label] = x));
   S.byFull = {}; S.structures.forEach((x) => (S.byFull[`${x.name} (${x.side}${x.atlas === 'cit' ? ', CIT168' : ''})`] = x));
   viewer(host.querySelector('[data-bp=view]'));
+  if (/^#brain\/syn/.test(location.hash)) { tab('syn'); host.scrollIntoView({ block: 'start' }); } // deep link #brain/syn
   if (/^#brain\/net-/.test(location.hash)) { tab('net'); host.scrollIntoView({ block: 'start' }); } // deep link #brain/net-<id>
   window.__studio = { S, V, get st() { return ST; }, tab };
 }
