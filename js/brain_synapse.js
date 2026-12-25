@@ -2,7 +2,7 @@
 // (whole brain -> cortex and real cells (H01) -> dendrite and spines -> one synapse -> ion channels in the membrane).
 // The last three levels are a LABELLED SCHEMATIC drawn in three.js: shapes show the parts the text names, they are not to
 // scale and not a reconstruction (real reconstructed cells are in the "Cortex to cells (H01)" tab). Every sentence shown
-// is quoted verbatim from OpenStax Anatomy and Physiology (Betts et al., Rice University, CC BY 4.0), chapters 3, 4 and 12;
+// is quoted verbatim from OpenStax Anatomy and Physiology (Betts et al., Rice University; openstax.org states CC BY-NC-SA 4.0), chapters 3, 4 and 12;
 // the voltage trace is drawn through the values that text states (-70, -55, +30 mV, about 2 ms), not recorded or simulated.
 // Nothing is written by a model. Education only.
 import * as THREE from 'three';
@@ -10,8 +10,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const SRC = 'OpenStax Anatomy and Physiology (Betts et al.), CC BY 4.0';
-// dendrite-level spines and plasticity: OpenStax Biology 2e; its pages state CC BY-NC-SA 4.0 (checked 2026-12-25), so quoted verbatim, attributed, non-commercial
+const SRC = 'OpenStax Anatomy and Physiology (Betts et al.), CC BY-NC-SA 4.0';
+// OpenStax book pages state CC BY-NC-SA 4.0 (checked 2026-12-25): quoted verbatim, attributed, non-commercial. Dendrite spines/plasticity: Biology 2e
 const SRC_BIO = 'OpenStax Biology 2e (Clark, Choi, Douglas), CC BY-NC-SA 4.0, access for free at openstax.org/books/biology-2e';
 
 // ------------------------------------------------------------------ quoted text (verbatim, OpenStax A&P)
