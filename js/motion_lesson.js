@@ -4,9 +4,11 @@
 // Nothing here is authored per muscle; everything is computed from the 3D model and from physics:
 //   - which muscles cross the joint: muscle vertices lying within 12 mm of a bone that moves in this movement AND of a
 //     bone that does not (rest pose, BodyParts3D / Z-Anatomy geometry);
-//   - line of pull: straight line between those two attachment clusters, each carried by its own bone segment
-//     (straight-line muscle model: no wrapping over bone, so large angles can be off);
-//   - moment arm: perpendicular distance from the joint's rotation axis to that line, signed (+ = pulls the movement on);
+//   - limbs: the muscle's path across the joint wraps round a cylinder on the joint axis (obstacle-set method, Garner &
+//     Pandy 2000) from its last hold on a still bone to its first hold on a moving bone (or its tendon's insertion); the
+//     cylinder's side and radius come from where the muscle's own mesh passes the joint. Moment arm = -dL/dθ, the
+//     tendon-excursion method (An et al. 1984), signed (+ = shortening pulls the movement on);
+//   - trunk and neck: straight line between the two attachment clusters, perpendicular distance to the axis;
 //   - joint moment needed: the weight of the moving segments (Zatsiorsky-Seluyanov adjusted by de Leva 1996, js/biomech.js)
 //     plus any hand / ankle load, about the same axis, quasi-static and open chain (the moving part is free);
 //   - "force if it worked alone" = moment needed / moment arm. Real muscles share the work; how they share it needs
@@ -33,7 +35,7 @@ const LESSONS = [
   { id: 'hip_flex', Rj: 0.11, region: 'Leg', name: 'Hip flexion', p: '#HipFlex', range: [-20, 90], pos: 'flexion', neg: 'extension', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
   { id: 'hip_abd', Rj: 0.11, region: 'Leg', name: 'Hip abduction', p: '#HipAbd', range: [-10, 40], pos: 'abduction', neg: 'adduction', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
   { id: 'knee', Rj: 0.09, region: 'Leg', name: 'Knee flexion', p: '#Knee', range: [0, 140], norm: 'knee_flex', pos: 'flexion', neg: 'extension', seg: '#_leg', J: '#_knee', pj: '#_hip', jl: 'knee', dist: ['shank', 'foot'], load: 'ankle' },
-  { id: 'ankle', Rj: 0.08, region: 'Leg', name: 'Ankle dorsiflexion / plantarflexion', p: '#Ankle', range: [-45, 20], pos: 'dorsiflexion', neg: 'plantarflexion', seg: '#_foot', J: '#_ankle', pj: '#_knee', jl: 'ankle', dist: ['foot'], load: null },
+  { id: 'ankle', Rj: 0.08, R0: 0.5, region: 'Leg', name: 'Ankle dorsiflexion / plantarflexion', p: '#Ankle', range: [-45, 20], pos: 'dorsiflexion', neg: 'plantarflexion', seg: '#_foot', J: '#_ankle', pj: '#_knee', jl: 'ankle', dist: ['foot'], load: null },
   { id: 'trunk_flex', region: 'Spine', name: 'Trunk flexion / extension', p: 'trunkFlex', range: [-30, 90], norm: 'trunk_flex', pos: 'flexion', neg: 'extension', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
   { id: 'trunk_side', noArms: true, region: 'Spine', name: 'Trunk side bend', p: 'trunkSide', range: [-30, 30], norm: 'trunk_side', pos: 'one way', neg: 'the other way', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
   { id: 'trunk_rot', noArms: true, region: 'Spine', name: 'Trunk rotation', p: 'trunkRot', range: [-30, 30], norm: 'trunk_rot', pos: 'one way', neg: 'the other way', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
@@ -94,8 +96,8 @@ function poseOf(Ls, k, th) {
 }
 
 // ------------------------------------------------------------------ geometry: which muscles cross, their attachments
-function boneGrid(cells, tendons = false) {   // spatial hash of rest-pose bone points, 12 mm cells
-  const h = 0.012, grid = new Map();
+function boneGrid(cells, tendons = false, h = 0.012) {   // spatial hash of rest-pose bone points, 12 mm cells
+  const grid = new Map();
   for (const [seg, g] of L.groups) for (const m of g.children) {
     const part = m.userData.part; if (!part || part.layer !== 'skeleton' || (tendons ? !/tendon/.test(part.name) : /tendon|ligament|membrane/.test(part.name))) continue;
     const pa = m.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / (tendons ? 1500 : 2500)));
@@ -115,6 +117,34 @@ function nearestSeg(B, x, y, z, max = 0.012) {
   }
   return seg;
 }
+// the muscle's own route as an ordered chain of slices (tendon-excursion method, An et al. 1984: arm = -dL/dθ).
+// Slices are cut by distance along the muscle (geodesic over an 18 mm voxel graph) from the far part of its still
+// attachment, so a path that bends round bone keeps its bend. Each slice rides the bone it lies against.
+function musclePath(P, src, h = 0.018) {
+  const vk = (x, y, z) => `${Math.floor(x / h)},${Math.floor(y / h)},${Math.floor(z / h)}`, vox = new Map();
+  for (const q of P) { const c = vk(q[0], q[1], q[2]); let v = vox.get(c); if (!v) { const [i, j, k] = c.split(',').map(Number); vox.set(c, (v = { i, j, k, pts: [], d: Infinity })); } v.pts.push(q); }
+  const qu = [];
+  for (const q of src) { const v = vox.get(vk(q[0], q[1], q[2])); if (v && v.d) { v.d = 0; qu.push(v); } }
+  if (!qu.length) return null;
+  while (qu.length) {   // shortest path over the voxel graph (small graphs: a plain relaxation queue is enough)
+    const v = qu.shift();
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+      if (!a && !b && !c) continue; const w = vox.get(`${v.i + a},${v.j + b},${v.k + c}`); if (!w) continue;
+      const nd = v.d + h * Math.hypot(a, b, c); if (nd < w.d - 1e-9) { w.d = nd; qu.push(w); }
+    }
+  }
+  const bins = new Map(), bw = 0.02;
+  for (const v of vox.values()) { if (!isFinite(v.d)) continue; const b = Math.floor(v.d / bw); (bins.get(b) || bins.set(b, []).get(b)).push(...v.pts); }
+  // a slice is held (a pulley or an attachment) when at least a quarter of its points lie on bone (12 mm); held slices
+  // ride the bone most of those points touch. Free slices - belly or tendon clear of bone - slide, so the caller drops them.
+  return [...bins.keys()].sort((a, b) => a - b).map((b) => {
+    const pts = bins.get(b), c = [0, 0, 0], vote = new Map(); let held = 0;
+    for (const q of pts) { c[0] += q[0]; c[1] += q[1]; c[2] += q[2]; if (q[4]) held++; }
+    const isHeld = held >= pts.length * 0.25;
+    for (const q of pts) if (!isHeld || q[4]) vote.set(q[3], (vote.get(q[3]) || 0) + 1);
+    return [c[0] / pts.length, c[1] / pts.length, c[2] / pts.length, [...vote].sort((x, y) => y[1] - x[1])[0][0], isHeld];
+  });
+}
 const prettyName = (n) => n.replace(/\b(left|right) /g, '').replace(/^(\w)/, (c) => c.toUpperCase());
 const sideOK = (name, k, mid) => mid || !/\b(left|right)\b/.test(name) || (k === 'l' ? /\bleft\b/ : /\bright\b/).test(name);
 
@@ -131,7 +161,7 @@ function build(Ls, k0) {
   const jp = (x) => (x ? (L.rig.J[key(x, k)] || L.rig.LM[key(x, k)]) : null), PJ = jp(Ls.pj), DJ = jp(Ls.dj);
   const dAx = PJ ? c0.clone().sub(PJ.p).normalize() : DJ ? DJ.p.clone().sub(c0).normalize() : null;   // points from the still side to the moving side
   const R0 = Ls.R0 || 0.42, near = (x, y, z) => (x - c0.x) ** 2 + (y - c0.y) ** 2 + (z - c0.z) ** 2 < (R0 + 0.05) ** 2;
-  const B = boneGrid(near), TG = boneGrid(near, true);
+  const B = boneGrid(near), TG = boneGrid(near, true), Bc = boneGrid(near, false, 0.03), TGw = boneGrid(near, true, 0.025);
   // tendon insertion points: tendon vertices that touch a real bone of the moving side (e.g. calcaneal tendon on the calcaneus)
   const tIns = new Map();
   for (const arr of TG.grid.values()) for (let q = 0; q < arr.length; q += 4) { const [seg] = arr[q + 3].split('|'); if (!moved.has(seg)) continue; const bs = nearestSeg(B, arr[q], arr[q + 1], arr[q + 2]); if (bs && moved.has(bs)) { const kk = arr[q + 3]; (tIns.get(kk) || tIns.set(kk, []).get(kk)).push([arr[q], arr[q + 1], arr[q + 2], seg]); } }
@@ -140,15 +170,25 @@ function build(Ls, k0) {
   for (const [, g] of L.groups) for (const m of g.children) {
     const part = m.userData.part; if (!part || part.layer !== 'muscles' || !sideOK(part.name, k0, Ls.mid) || /retinacul|aponeuros|fascia|ligament|sheath|bursa/.test(part.name)) continue;
     if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-    const bs = m.geometry.boundingSphere; if (bs.center.distanceTo(c0) > bs.radius + 0.08 || bs.center.distanceTo(c0) > R0) continue;
+    const bs = m.geometry.boundingSphere; if (bs.center.distanceTo(c0) > bs.radius + 0.15 || bs.center.distanceTo(c0) > R0) continue;   // 15 cm: a belly that reaches the joint only through its tendon (gastrocnemius) still counts
     const pa = m.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 1200));
-    const A = [], D = [], Dt = [], usedT = new Set();
+    const A = [], D = [], Dt = [], usedT = new Set(), Pall = [], free = [];
     for (let i = 0; i < pa.count; i += st) {
       const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const s = nearestSeg(B, x, y, z);
-      if (!s) { const tk = nearestSeg(TG, x, y, z); if (tk && moved.has(tk.split('|')[0])) usedT.add(tk); continue; }
-      (moved.has(s) ? D : A).push([x, y, z, s]);
+      if (!s) {
+        const tk = nearestSeg(TG, x, y, z); if (tk && moved.has(tk.split('|')[0])) usedT.add(tk);
+        // a belly point off the bone rides the nearest bone within 45 mm (never the tendon, which in this model rides the foot whole)
+        const sc = nearestSeg(Bc, x, y, z, 0.045) || (dAx && (x - c0.x) * dAx.x + (y - c0.y) * dAx.y + (z - c0.z) * dAx.z > 0 ? key(Ls.seg, k) : parentSeg);
+        Pall.push([x, y, z, sc, false]); free.push([x, y, z]); continue;
+      }
+      (moved.has(s) ? D : A).push([x, y, z, s]); Pall.push([x, y, z, s, true]);
     }
+    // a muscle with no hold on a moving bone whose end lies against a moving tendon (gastrocnemius into the calcaneal
+    // tendon) joins it through a wider 25 mm contact
+    if (D.length < 3 && !usedT.size) for (const [x, y, z] of free) { const tk = nearestSeg(TGw, x, y, z, 0.025); if (tk && moved.has(tk.split('|')[0]) && tIns.has(tk)) usedT.add(tk); }
+    const tEnd = [];
     // a muscle that runs into a moving tendon pulls through it: the tendon's insertion joins the moving attachment
+    for (const tk of usedT) { (tIns.get(tk) || []).forEach((q) => tEnd.push(q)); }
     for (const tk of usedT) { (tIns.get(tk) || []).forEach((q) => D.push(q)); (tAll.get(tk) || []).forEach((q) => { if ((q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2 < (Ls.Rj || 0) ** 2) Dt.push(q); }); }
     if (A.length < 3 || D.length < 3) continue;   // must hold on to a moving bone and a still one
     const thin = (arr) => { const stp = Math.max(1, Math.floor(arr.length / 40)); return arr.filter((_, i) => i % stp === 0); };
@@ -170,14 +210,53 @@ function build(Ls, k0) {
     // where the muscle (or its tendon) enters the moving segment: moving-side points within the joint radius
     let Dn = Ls.mid || !Ls.Rj ? [] : D.filter((q) => (q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2 < Ls.Rj * Ls.Rj).concat(Dt);
     if (Dn.length < 4) Dn = [];
-    mus.push({ m, name: prettyName(part.name), full: part.name, A: thin(A), D: thin(D), V: thin(Vv), Dn: thin(Dn) });
+    // limbs: the muscle's wrap across this joint (obstacle-set method, Garner & Pandy 2000). It runs straight from its
+    // last hold on a still bone to its first hold on a moving bone (or its tendon's insertion) and, where that line would
+    // cut through the joint, wraps round a cylinder on the joint axis - on the side, and at the radius, where the muscle's
+    // own mesh passes the joint. Nothing is set per muscle.
+    let wrap = null;
+    if (!Ls.mid && Ls.Rj) {
+      const dd = A.map((q) => (q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2), cut = dd.slice().sort((a, b) => a - b)[Math.floor(dd.length * 0.6)];
+      let path = musclePath(Pall, A.filter((_, i) => dd[i] >= cut));
+      if (path && path.length >= 2) {
+        // a muscle crosses this joint once: the chain rides still bone up to one change point and moving bone after it,
+        // put where the slices' own bone votes agree best (a mid-arm slice nearest a rib cannot flip it back)
+        const n = path.length, mv = path.map((q) => (moved.has(q[3]) ? 1 : 0)), pre = [0]; mv.forEach((v, i) => pre.push(pre[i] + v));
+        let best = -1, lo = 1, hi = 1;
+        for (let s2 = 1; s2 < n; s2++) { const sc = (s2 - pre[s2]) + (pre[n] - pre[s2]); if (sc > best) { best = sc; lo = hi = s2; } else if (sc === best) hi = s2; }
+        const cut2 = Math.round((lo + hi) / 2), mseg = key(Ls.seg, k);
+        path = path.map((q, i) => (i < cut2 ? [q[0], q[1], q[2], mv[i] ? parentSeg : q[3], q[4], 0] : [q[0], q[1], q[2], mv[i] ? q[3] : mseg, q[4], 1]));
+        const inJ = (q) => (q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2 < Ls.Rj * Ls.Rj;
+        const hS = path.filter((q) => !q[5] && q[4]), hM = path.filter((q) => q[5] && q[4]);
+        const ins = tEnd.length ? (() => { const c = tEnd.reduce((s2, q) => [s2[0] + q[0], s2[1] + q[1], s2[2] + q[2]], [0, 0, 0]); return [c[0] / tEnd.length, c[1] / tEnd.length, c[2] / tEnd.length, tEnd[0][3]]; })() : null;
+        // the two ends are the holds clear of the joint (nearest to it outside the joint radius, else the farthest hold);
+        // the joint itself is the cylinder in between
+        const d2 = (q) => (q[0] - c0.x) ** 2 + (q[1] - c0.y) ** 2 + (q[2] - c0.z) ** 2;
+        const end = (arr) => { const out = arr.filter((q) => !inJ(q)); return out.length ? out.reduce((m2, q) => (d2(q) < d2(m2) ? q : m2)) : arr.length ? arr.reduce((m2, q) => (d2(q) > d2(m2) ? q : m2)) : null; };
+        if (ins) hM.push(ins);
+        const a = end(hS), b = end(hM);
+        // where it passes the joint: its still-side slices inside the joint radius, else its tendon's points there
+        let W = path.filter((q) => !q[5] && inJ(q)).map((q) => [q[0], q[1], q[2], q[3]]);
+        if (!W.length) W = Dt.map((q) => [q[0], q[1], q[2], parentSeg]);
+        // the muscle's side of the joint (front, back, inner, outer): the mean offset of those points with the
+        // along-the-limb part taken out, fixed to the still bone
+        const sd = V(); for (const q of W) { const v = V(q[0] - c0.x, q[1] - c0.y, q[2] - c0.z); if (dAx) v.addScaledVector(dAx, -v.dot(dAx)); sd.add(v); }
+        const side = sd.lengthSq() > 1e-10 ? c0.clone().addScaledVector(sd.normalize(), 0.05) : null;
+        if (a && b && moved.has(b[3]) && !moved.has(a[3])) wrap = { a: a.slice(0, 4), b: b.slice(0, 4), W: thin(W), o: [c0.x, c0.y, c0.z, parentSeg], s: side ? [side.x, side.y, side.z, parentSeg] : null };
+      }
+    }
+    mus.push({ m, name: prettyName(part.name), full: part.name, A: thin(A), D: thin(D), V: thin(Vv), Dn: thin(Dn), paths: wrap ? [wrap] : [] });
   }
   // dedupe by display name (bilateral pieces split in several meshes): keep all meshes, one row
-  const byName = new Map(); mus.forEach((x) => { const o = byName.get(x.name); if (o) { o.meshes.push(x.m); o.A.push(...x.A); o.D.push(...x.D); o.V.push(...x.V); o.Dn.push(...x.Dn); } else byName.set(x.name, { ...x, meshes: [x.m] }); });
+  const byName = new Map(); mus.forEach((x) => { const o = byName.get(x.name); if (o) { o.meshes.push(x.m); o.A.push(...x.A); o.D.push(...x.D); o.V.push(...x.V); o.Dn.push(...x.Dn); o.paths.push(...x.paths); } else byName.set(x.name, { ...x, meshes: [x.m] }); });
   const rows = [...byName.values()];
   // sweep the range
   const ths = Array.from({ length: N }, (_, i) => Ls.range[0] + ((Ls.range[1] - Ls.range[0]) * i) / (N - 1));
-  const sweep = ths.map((th) => sampleAt(Ls, k, th, rows));
+  // sample outward from the rest pose (θ nearest 0) both ways, so each wrap's angle is carried continuously from rest
+  const sweep = new Array(N), i0 = ths.reduce((bi, t, i) => (Math.abs(t) < Math.abs(ths[bi]) ? i : bi), 0);
+  let st = new Map(); sweep[i0] = sampleAt(Ls, k, ths[i0], rows, st); const st0 = new Map(st);
+  for (let i = i0 + 1; i < N; i++) sweep[i] = sampleAt(Ls, k, ths[i], rows, st);
+  st = st0; for (let i = i0 - 1; i >= 0; i--) sweep[i] = sampleAt(Ls, k, ths[i], rows, st);
   rows.forEach((r, i) => { r.arm = sweep.map((s) => s.arms[i]); const v = r.arm.filter((x) => x != null); r.mean = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; });
   const D = { Ls, k, k0, ths, sweep, rows: rows.filter((r) => r.arm.some((x) => x != null && Math.abs(x) > 0.002)), moved, ms: Math.round(performance.now() - t0) };
   D.rows.sort((a, b) => Math.abs(b.mean) - Math.abs(a.mean));
@@ -187,14 +266,39 @@ function build(Ls, k0) {
   return D;
 }
 // one pose: axis, joint centre, every muscle's signed moment arm, the moving part's end point, segment weights
-function sampleAt(Ls, k, th, rows) {
+function sampleAt(Ls, k, th, rows, st) {   // st: each wrap's last sweep angle, carried from the rest pose outward
   const p = poseOf(Ls, k, th), R = commanded(p), M = poseMatrices(L.rig, R), segK = key(Ls.seg, k);
   const q1 = new THREE.Quaternion().setFromRotationMatrix(M.get(segK)), M2 = poseMatrices(L.rig, commanded({ ...p, [pk(Ls, k)]: th + 0.5 }));
   const q2 = new THREE.Quaternion().setFromRotationMatrix(M2.get(segK)), dq = q2.multiply(q1.clone().invert());
-  const ang = 2 * Math.acos(Math.min(1, Math.abs(dq.w))), ax = V(dq.x, dq.y, dq.z); if (dq.w < 0) ax.negate(); ax.normalize(); void ang;
+  const ang = 2 * Math.acos(Math.min(1, Math.abs(dq.w))), ax = V(dq.x, dq.y, dq.z); if (dq.w < 0) ax.negate(); ax.normalize();
   const J0 = L.rig.J[key(Ls.J, k)] || L.rig.LM[key(Ls.J, k)], C = J0.p.clone().applyMatrix4(M.get(J0.seg));
   const cen = (arr) => { const v = V(); for (const [x, y, z, s] of arr) v.add(V(x, y, z).applyMatrix4(M.get(s))); return v.multiplyScalar(1 / arr.length); };
+  const J0s = J0.seg, C2 = J0.p.clone().applyMatrix4(M2.get(J0s));
+  // length of a wrap at one pose: straight if the line clears the joint cylinder on the muscle's side, else tangent-arc-tangent
+  const TAU = Math.PI * 2, mod = (x) => ((x % TAU) + TAU) % TAU;
+  // length of a wrap at one pose. The sweep from the still hold (A) round the joint to the moving hold (B) is an angle
+  // that starts on the muscle's own side at rest (angle 0 = that side, so the cut sits opposite, where the muscle is not)
+  // and is then carried continuously (ref) as the joint turns - a tendon cannot jump through the joint to the far side.
+  // Straight while that sweep is small enough for the line to clear the cylinder, else tangent - arc - tangent.
+  const wrapLen = (w, MM, CC, ref) => {
+    const P = (q) => V(q[0], q[1], q[2]).applyMatrix4(MM.get(q[3])), a = P(w.a), b = P(w.b);
+    const pp = (X) => { const d = X.clone().sub(CC); return d.sub(ax.clone().multiplyScalar(d.dot(ax))); };
+    const dz = b.clone().sub(a).dot(ax), A2 = pp(a), B2 = pp(b), dA = A2.length(), dB = B2.length();
+    if (!w.W.length || !w.s) return [a.distanceTo(b), null];
+    let rw = Infinity; for (const q of w.W) rw = Math.min(rw, pp(P(q)).length());
+    const sv = P(w.s).sub(P(w.o)); sv.addScaledVector(ax, -sv.dot(ax));
+    const r = Math.min(rw, 0.95 * dA, 0.95 * dB); if (!(r > 0.002) || sv.lengthSq() < 1e-10) return [a.distanceTo(b), null];
+    const e1 = sv.normalize(), e2 = ax.clone().cross(e1);
+    const fA = Math.atan2(A2.dot(e2), A2.dot(e1)); let fB = Math.atan2(B2.dot(e2), B2.dot(e1));
+    if (ref != null) fB += TAU * Math.round((ref - fB) / TAU);   // the turn of B closest to where it was a step ago
+    const raw = Math.abs(fB - fA), arc = raw - Math.acos(r / dA) - Math.acos(r / dB);
+    const L2 = arc <= 0 ? A2.distanceTo(B2) : Math.sqrt(dA * dA - r * r) + Math.sqrt(dB * dB - r * r) + r * arc;
+    return [Math.sqrt(L2 * L2 + dz * dz), fB];
+  };
+
   const arms = rows.map((r) => {
+    // wrapped: arm = -dL/dθ (tendon excursion; shortening as the joint moves + gives +), averaged over the muscle's pieces
+    if (r.paths?.length && ang > 1e-6) return r.paths.reduce((s2, w) => { const [l1, f1] = wrapLen(w, M, C, st?.get(w)); if (st && f1 != null) st.set(w, f1); return s2 - (wrapLen(w, M2, C2, f1)[0] - l1) / ang; }, 0) / r.paths.length;
     const P = cen(r.V.length ? r.V : r.A); let D = cen(r.Dn.length ? r.Dn : r.D); if (r.Dn.length && D.distanceTo(P) < 0.015) D = cen(r.D);
     const u = P.clone().sub(D); const len = u.length(); if (len < 0.01) return null; u.multiplyScalar(1 / len);
     return D.clone().sub(C).cross(u).dot(ax);   // + = shortening pulls the movement in the + direction
@@ -330,7 +434,7 @@ function renderOverlay() {
       <div class="ml-ch"><span>Moment arm of each muscle <small>mm · + = pulls toward ${esc(Ls.pos)}</small></span><canvas id="ml-c2" width="520" height="120"></canvas></div></div>
       <div class="ml-side" id="ml-side"></div></div>
     <div class="ml-scrub"><button class="ghost-btn" id="ml-play">${S.play ? '⏸' : '▶'}</button><span class="mono">${Ls.range[0]}°</span><input type="range" id="ml-th" min="${Ls.range[0]}" max="${Ls.range[1]}" step="0.5" value="${S.th}"><span class="mono">${Ls.range[1]}°</span><b class="mono" id="ml-thv"></b></div>
-    <p class="ml-fine">${norm ? `Range: quoted normal ${norm.neg ? `${rg(norm.neg)} ${esc(Ls.neg)}, ` : ''}${rg(norm.pos)} ${esc(Ls.pos)} (${esc(norm.src)}, ${esc(norm.lic)}); lesson sweep ${Ls.range[0]}° to ${Ls.range[1]}°.` : `Lesson sweep ${Ls.range[0]}° to ${Ls.range[1]}°: a teaching range, no normal range is quoted for this movement here.`} Straight-line muscles on a teaching model; open chain, quasi-static.${Ls.forearmUp ? ' Forearm held horizontal, palm up.' : ''}</p>`;
+    <p class="ml-fine">${norm ? `Range: quoted normal ${norm.neg ? `${rg(norm.neg)} ${esc(Ls.neg)}, ` : ''}${rg(norm.pos)} ${esc(Ls.pos)} (${esc(norm.src)}, ${esc(norm.lic)}); lesson sweep ${Ls.range[0]}° to ${Ls.range[1]}°.` : `Lesson sweep ${Ls.range[0]}° to ${Ls.range[1]}°: a teaching range, no normal range is quoted for this movement here.`}${Ls.mid ? ' Straight-line muscles on a teaching model' : ' Limb muscles wrap round the joint (obstacle-set wrap, Garner &amp; Pandy 2000; moment arm from tendon excursion, An et al. 1984) on a teaching model'}; open chain, quasi-static.${Ls.forearmUp ? ' Forearm held horizontal, palm up.' : ''}</p>`;
   ov.querySelectorAll('[data-chap]').forEach((b) => (b.onclick = () => { S.chap = b.dataset.chap; S.lastRole = null; ov.querySelectorAll('[data-chap]').forEach((x) => x.classList.toggle('on', x === b)); if (S.path) S.path.visible = S.chap === 'path' || S.chap === 'all'; sideText(); paintLook(); }));
   $('#ml-th').oninput = (e) => { S.th = +e.target.value; S.play = false; $('#ml-play').textContent = '▶'; };
   $('#ml-play').onclick = () => { S.play = !S.play; S.t0 = 0; $('#ml-play').textContent = S.play ? '⏸' : '▶'; };
