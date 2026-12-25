@@ -43,7 +43,7 @@ function html() {
   return `<section class="hm-hero">
     <canvas class="hm-sky" aria-hidden="true"></canvas>
     <div class="hm-main">
-      <p class="hm-kicker">Meridian · open anatomy, movement and training lab</p>
+      <p class="hm-kicker">PFC.Inzi.4D · open anatomy, movement and training lab</p>
       <h2 class="hm-h"><span>See the body</span> <span>move, and learn</span> <span>how it works</span></h2>
       <form class="hm-search" role="search"><input id="hm-q" type="search" placeholder="Muscle, joint, gene, test, exercise or topic" aria-label="Search the whole site" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></form>
       <div class="hm-chips">${CHIPS.map(([n, h]) => `<a href="${h}">${n}</a>`).join('')}</div>

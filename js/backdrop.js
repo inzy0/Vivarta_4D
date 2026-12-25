@@ -9,7 +9,7 @@
 // The canvas runs at ~30 fps, pauses while the tab is hidden, and is pointer-events:none.
 
 const THEMES = [ // famous open colour schemes, each under its own licence (credited in About -> Credits)
-  { id: 'aurora', label: 'Meridian', scene: 'tesseract', grad: 'glow', sw: ['#03050d', '#5ee7ff', '#8b7bff', '#ff5ecf'] },
+  { id: 'aurora', label: 'PFC.Inzi', scene: 'tesseract', grad: 'glow', sw: ['#03050d', '#5ee7ff', '#8b7bff', '#ff5ecf'] },
   { id: 'dracula', label: 'Dracula', scene: 'tesseract', grad: 'glow', sw: ['#282a36', '#bd93f9', '#ff79c6', '#8be9fd'] },
   { id: 'nord', label: 'Nord', scene: 'topo', grad: 'horizon', sw: ['#2e3440', '#88c0d0', '#81a1c1', '#b48ead'] },
   { id: 'catppuccin', label: 'Catppuccin', scene: 'fluid', grad: 'mesh', sw: ['#1e1e2e', '#cba6f7', '#89b4fa', '#f5c2e7'] },

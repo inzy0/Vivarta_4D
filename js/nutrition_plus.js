@@ -266,7 +266,7 @@ async function sheet() {
     .tile b{font-size:18px;display:block} .q{font-size:11.5px;color:#333;border-left:3px solid #2a9d8f;padding-left:6px;margin:3px 0} .muted{color:#666;font-size:11px} .row{display:flex;gap:16px;align-items:center}
     .sign{margin-top:28px;display:flex;gap:40px} .sign div{border-top:1px solid #333;padding-top:3px;min-width:220px} @media print{button{display:none}}</style></head><body>
     <button onclick="print()">Print / save as PDF</button>
-    <div class="row"><div><h1>Nutrition plan sheet</h1><div class="muted">Meridian Anatomy Lab · ${new Date().toLocaleDateString()} · ${P.who === 'athlete' ? 'athlete' : 'everyday'} · goal: ${A.esc(P.goal)} · training: ${A.esc(P.mode)}</div></div>
+    <div class="row"><div><h1>Nutrition plan sheet</h1><div class="muted">PFC.Inzi.4D · ${new Date().toLocaleDateString()} · ${P.who === 'athlete' ? 'athlete' : 'everyday'} · goal: ${A.esc(P.goal)} · training: ${A.esc(P.mode)}</div></div>
       <svg width="120" height="120" viewBox="0 0 120 120">${arcs}<circle cx="60" cy="60" r="26" fill="#fff"/><text x="60" y="64" text-anchor="middle" font-size="12" font-weight="700">${Math.round(T.kcal)}</text></svg>
       <div>${seg.map(([f, c, n]) => `<div><span style="display:inline-block;width:10px;height:10px;background:${c}"></span> ${n} ${Math.round(f * 100)}%</div>`).join('')}</div></div>
     <h2>Daily targets ${T.own ? '(your own numbers)' : ''}</h2><div class="tiles">

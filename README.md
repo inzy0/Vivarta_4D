@@ -1,4 +1,4 @@
-# Meridian Anatomy Lab (static public demo)
+# PFC.Inzi.4D (static public demo)
 
 Live site: https://inzy0.github.io/meridian-4D/
 

@@ -331,7 +331,7 @@ function compose(g, out) {
   if (cv && C.layout !== 'cam') { L.renderer.render(L.scene, L.camera); }
   const order = C.layout === 'campip' ? [[video, C.mirror], [cv], [ov]] : [[cv], [video, C.mirror], [ov]];
   for (const [el, m] of order) if (!(C.layout === 'grid' && el === video)) put(el, m);
-  g.font = `600 ${Math.round(out.height / 45)}px system-ui`; g.fillStyle = 'rgba(230,236,255,.85)'; g.fillText(`Meridian Motion Lab 4D · ${new Date().toLocaleString()}`, 14, out.height - 14);
+  g.font = `600 ${Math.round(out.height / 45)}px system-ui`; g.fillStyle = 'rgba(230,236,255,.85)'; g.fillText(`PFC.Inzi.4D Motion Lab · ${new Date().toLocaleString()}`, 14, out.height - 14);
 }
 function clipsUi() {
   $('#cap-clips').innerHTML = C.clips.map((c, i) => `<li><video src="${c.url}" controls muted playsinline></video><div><b>${esc(c.name)}</b><small>${c.secs.toFixed(1)} s · ${(c.blob.size / 1e6).toFixed(1)} MB</small><span class="btnrow"><a class="ghost-btn" href="${c.url}" download="${esc(c.name)}">Download</a><button class="ghost-btn" data-del="${i}">Delete</button></span></div></li>`).join('');
