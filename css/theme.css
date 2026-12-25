@@ -819,3 +819,16 @@ html body header.hdr.is-floating .brand h1.vv-word { font-size: 23px; }
 .brand .mark.vv-mark { width: 44px; height: 44px; }
 html body header.hdr.is-floating .brand .mark.vv-mark { width: 32px; height: 32px; }
 @media (max-width: 720px) { .brand .mark.vv-mark { width: 38px; height: 38px; } }
+
+/* Vivarta mark on the Home hero (js/home.js .vv-hmark): same mark, larger, white ring and nodes over the hero sky */
+.vv-hmark { width: clamp(64px, 7vw, 112px); height: clamp(64px, 7vw, 112px); margin: 0 0 6px; color: #fff; cursor: default;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, .28)) drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 55%, transparent)); animation: hm-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.vv-hmark > circle:first-child { transform-origin: 24px 24px; animation: vv-spin 22s linear infinite; }
+.vv-hmark .vv-mnode { fill: #fff; }
+.vv-hmark .vv-mv2 { opacity: .7; }
+.vv-hmark:hover { transform: rotate(-8deg) scale(1.06); }
+@keyframes vv-spin { to { transform: rotate(360deg); } }
+@media (max-width: 720px) { .vv-hmark { width: 58px; height: 58px; } }
+.vv-hmark .vv-hdisc { fill: rgba(7, 11, 29, .62); stroke: rgba(255, 255, 255, .14); stroke-width: .6; }
+.vv-hmark { width: clamp(80px, 8.5vw, 128px); height: clamp(80px, 8.5vw, 128px); }
+@media (max-width: 720px) { .vv-hmark { width: 68px; height: 68px; } }

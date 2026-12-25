@@ -43,6 +43,7 @@ function html() {
   return `<section class="hm-hero">
     <canvas class="hm-sky" aria-hidden="true"></canvas>
     <div class="hm-main">
+      <svg class="vv-mark vv-hmark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 3.2" opacity=".8"/><circle class="vv-hdisc" cx="24" cy="24" r="19.2"/><defs><linearGradient id="vv-mgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset=".55" style="stop-color:var(--accent2)"/><stop offset="1" style="stop-color:var(--accent3)"/></linearGradient></defs><rect class="vv-mbar" x="5" y="20.5" width="38" height="5.5" rx="1"/><path class="vv-mv2" d="M17.5 12 24 26 30.5 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="vv-mv" d="M10.5 11 24 38 37.5 11" fill="none" stroke="url(#vv-mgh)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><circle class="vv-mnode" cx="10.5" cy="11" r="3"/><circle class="vv-mnode" cx="37.5" cy="11" r="3"/></svg>
       <div class="vv-hero" role="img" aria-label="Vivarta 4D"><span class="vv-bar" aria-hidden="true"></span><span class="vv-name" data-t="VIVARTA" aria-hidden="true">VIVARTA</span><span class="vv-4d" aria-hidden="true">4D</span></div>
       <p class="hm-kicker vv-tag">Body · Brain · Movement</p>
       <h2 class="hm-h"><span>See the body</span> <span>move, and learn</span> <span>how it works</span></h2>
