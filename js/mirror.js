@@ -13,7 +13,7 @@ import { mirrorRom, mirrorRomFeed, mirrorRomDraw } from './rom_panel.js';
 import { scanner, initScannerUI, setScannerEnabled, updateScanner } from './scanner.js';
 import { initMirrorAR, setMirrorAR } from './mirror_ar.js';
 import { multicam, fusePose, setMulticamModel, removeCamera } from './multicam.js';
-import { skull3dFrame, skull3dClear, skull3dState, S3, LOOKS, saveSkullCfg, applyLook } from './mirror_skull3d.js';
+import { skull3dFrame, skull3dClear, skull3dState, S3, LOOKS, saveSkullCfg, applyLook, sliceInfo, sliceImage, SLICE_NAMES } from './mirror_skull3d.js';
 
 const $ = (s) => document.querySelector(s);
 const HAND_BONES = handBones();
@@ -197,12 +197,21 @@ function skullControls() {
     `<label title="Move the skull up or down on your face">Height <input type="range" data-s3="lift" min="-20" max="20" step="1"></label>` +
     `<label title="Glow strength">Glow <input type="range" data-s3="glow" min="40" max="200" step="5"></label>` +
     `<button type="button" class="ghost-btn" data-s3="reset" title="Size, height and glow back to the start">Reset fit</button>` +
-    `<small class="muted skull3d-note">3D skull and brain: BodyParts3D (CC BY-SA 2.1 JP), one reference skull placed on your face from the face tracker, not your own bones.</small>`;
+    `<div class="skull3d-row"><label title="Cut one plane through the head from a real MRI">MRI slice <select data-s3="slice">${Object.entries(SLICE_NAMES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>` +
+    `<label title="Move the slice through the head">Position <input type="range" data-s3="slicePos" min="0" max="100" step="1"></label>` +
+    `<label title="How the slice is coloured">Colour <select data-s3="sliceCol"><option value="labels">Labelled structures</option><option value="grey">Grey MRI</option><option value="warm">Warm</option></select></label>` +
+    `<label title="Hide the skull and brain on one side of the slice"><input type="checkbox" data-s3="sliceCut"> Cut away</label>` +
+    `<label title="Slice opacity">Opacity <input type="range" data-s3="sliceOp" min="30" max="100" step="5"></label>` +
+    `<span class="muted skull3d-info" aria-live="polite"></span></div>` +
+    `<small class="muted skull3d-note">3D skull and brain: BodyParts3D (CC BY-SA 2.1 JP), one reference skull placed on your face from the face tracker, not your own bones. MRI slice: the MNI-ICBM2009c T1 template (an average of many adult MRI scans, CC0) with CerebrA labels (CC0), fitted inside the skull by the brain's extent, so it is approximate and not your scan.</small>`;
   host.appendChild(el);
   const bl = host.querySelector('[data-layer=brain]')?.parentElement; // the brain is now the 3D BodyParts3D meshes (2D drawing only as fallback)
   if (bl) { const tn = [...bl.childNodes].find((n) => n.nodeType === 3 && /Brain/.test(n.textContent)); if (tn) tn.textContent = ' Brain (3D)'; }
-  const sync = () => el.querySelectorAll('[data-s3]').forEach((c) => { if (c.dataset.s3 !== 'reset') c.value = S3[c.dataset.s3]; });
-  el.addEventListener('input', (e) => { const k = e.target.dataset.s3; if (!k || k === 'reset') return; S3[k] = k === 'look' ? e.target.value : Number(e.target.value); saveSkullCfg(); applyLook(); });
+  const sync = () => el.querySelectorAll('[data-s3]').forEach((c) => { const k = c.dataset.s3; if (k === 'reset') return; if (c.type === 'checkbox') c.checked = !!S3[k]; else c.value = S3[k]; });
+  const TEXT = new Set(['look', 'slice', 'sliceCol']);
+  const set = (e) => { const c = e.target, k = c.dataset.s3; if (!k || k === 'reset') return; S3[k] = c.type === 'checkbox' ? c.checked : TEXT.has(k) ? c.value : Number(c.value); saveSkullCfg(); applyLook(); };
+  el.addEventListener('input', set); el.addEventListener('change', set);
+  const info = el.querySelector('.skull3d-info'); setInterval(() => { if (info.isConnected) info.textContent = sliceInfo(); }, 400);
   el.querySelector('[data-s3=reset]').addEventListener('click', () => { Object.assign(S3, { size: 100, lift: 0, glow: 100 }); saveSkullCfg(); applyLook(); sync(); });
   sync();
 }
@@ -416,6 +425,7 @@ function render(canvas, res, t) {
     const s3 = (state.layers.skull || state.layers.brain) && S3.look !== 'flat' ? skull3dFrame(fsm, W, H, { skull: state.layers.skull, brain: state.layers.brain }) : (skull3dClear(), null);
     if (s3) {
       faceBox = s3.box;
+      const si = sliceImage(); if (si) reserved.push(drawSliceInset(ctx, si, W, H)); // flat view of the slice: readable even when the plane is edge-on
       if (state.layers.labels) labels.push(...s3.labels);
     } else {
       if (state.layers.skull) drawSkull(ctx, f, geo);
@@ -648,6 +658,22 @@ function ring(ctx, p, r, active, t) {
   ctx.beginPath(); ctx.arc(p.x, p.y, r * (active ? 1 + 0.25 * Math.sin(t * 12) : 1), 0, Math.PI * 2);
   ctx.strokeStyle = active ? 'rgba(255,190,80,0.95)' : 'rgba(120,220,255,0.7)'; ctx.lineWidth = active ? 3 : 2; ctx.stroke();
   ctx.restore();
+}
+
+// bottom-right inset: the slice drawn flat with its caption (the 3D plane can be edge-on to the camera)
+function drawSliceInset(ctx, si, W, H) {
+  const c = si.canvas, fs = Math.round(Math.max(11, Math.min(15, W / 100))), side = Math.round(Math.min(H * 0.36, W * 0.26));
+  const k = side / Math.max(c.width, c.height), w = c.width * k, h = c.height * k, pad = fs * 0.6;
+  ctx.save(); ctx.font = `600 ${fs}px system-ui, sans-serif`; const tw = ctx.measureText(si.caption).width; ctx.restore();
+  const bw = Math.max(w, tw) + pad * 2, bh = h + pad * 2 + fs * 1.5, x = W - bw - fs * 0.8, y = H - bh - fs * 0.8;
+  ctx.save();
+  ctx.fillStyle = 'rgba(4,10,22,.8)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, bw, bh, fs * 0.5) : ctx.rect(x, y, bw, bh); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,230,255,.35)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(c, x + (bw - w) / 2, y + pad, w, h);
+  ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.fillStyle = '#e6f6ff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(si.caption, x + pad, y + pad + h + fs * 0.8, bw - pad * 2);
+  ctx.restore();
+  return [x, y, bw, bh];
 }
 
 const TAGS = [];
