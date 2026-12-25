@@ -11,6 +11,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const SRC = 'OpenStax Anatomy and Physiology (Betts et al.), CC BY 4.0';
+// dendrite-level spines and plasticity: OpenStax Biology 2e; its pages state CC BY-NC-SA 4.0 (checked 2026-12-25), so quoted verbatim, attributed, non-commercial
+const SRC_BIO = 'OpenStax Biology 2e (Clark, Choi, Douglas), CC BY-NC-SA 4.0, access for free at openstax.org/books/biology-2e';
 
 // ------------------------------------------------------------------ quoted text (verbatim, OpenStax A&P)
 const Q = {
@@ -34,7 +36,7 @@ const Q = {
   hillock: ['12.2', 'Where the axon emerges from the cell body, there is a special region referred to as the axon hillock. This is a tapering of the cell body toward the axon fiber. Within the axon hillock, the cytoplasm changes to a solution of limited components called axoplasm. Because the axon hillock represents the beginning of the axon, it is also referred to as the initial segment.'],
   myelin: ['12.2', 'Many axons are wrapped by an insulating substance called myelin, which is actually made from glial cells. Myelin acts as insulation much like the plastic or rubber that is used to insulate electrical wires. A key difference between myelin and the insulation on a wire is that there are gaps in the myelin covering of an axon. Each gap is called a node of Ranvier and is important to the way that electrical signals travel down the axon.'],
   terminal: ['12.2', 'At the end of the axon is the axon terminal, where there are usually several branches extending toward the target cell, each of which ends in an enlargement called a synaptic end bulb. These bulbs are what make the connection with the target cell at the synapse.'],
-  psp: ['12.4', 'Postsynaptic potentials can be depolarizing or hyperpolarizing. Depolarization in a postsynaptic potential is called an excitatory postsynaptic potential (EPSP) because it causes the membrane potential to move toward threshold. Hyperpolarization in a postsynaptic potential is an inhibitory postsynaptic potential (IPSP) because it causes the membrane potential to move away from threshold.'],
+  psp: ['12.5', 'Postsynaptic potentials can be depolarizing or hyperpolarizing. Depolarization in a postsynaptic potential is called an excitatory postsynaptic potential (EPSP) because it causes the membrane potential to move toward threshold. Hyperpolarization in a postsynaptic potential is an inhibitory postsynaptic potential (IPSP) because it causes the membrane potential to move away from threshold.'],
   figA: ['Fig. 12.26', 'The result of summation of postsynaptic potentials is the overall change in the membrane potential. At point A, several different excitatory postsynaptic potentials add up to a large depolarization.'],
   figB: ['Fig. 12.26', 'At point B, a mix of excitatory and inhibitory postsynaptic potentials result in a different end result for the membrane potential.'],
   sum: ['12.4', 'Summation can be spatial or temporal, meaning it can be the result of multiple graded potentials at different locations on the neuron, or all at the same place but separated in time.'],
@@ -65,6 +67,24 @@ const Q = {
   absref: ['12.4', 'Because voltage-gated Na+ channels are inactivated at the peak of the depolarization, they cannot be opened again for a brief time—the absolute refractory period.'],
   relref: ['12.4', 'Once that channel is back to its resting conformation (less than -55 mV), a new action potential could be started, but only by a stronger stimulus than the one that initiated the current action potential. This is because of the flow of K+ out of the cell.'],
   repol: ['12.4', 'As K+ starts to leave the cell, taking a positive charge with it, the membrane potential begins to move back toward its resting voltage. This is called repolarization, meaning that the membrane voltage moves back toward the -70 mV value of the resting membrane potential.'],
+  graded: ['12.5', 'Local changes in the membrane potential are called graded potentials and are usually associated with the dendrites of a neuron. The amount of change in the membrane potential is determined by the size of the stimulus that causes it.'],
+  gradtemp: ['Fig. 12.25', 'Graded potentials are temporary changes in the membrane voltage, the characteristics of which depend on the size of the stimulus. Some types of stimuli cause depolarization of the membrane, whereas others cause hyperpolarization.'],
+  sumst: ['12.5', 'Summation can be spatial or temporal, meaning it can be the result of multiple graded potentials at different locations on the neuron, or all at the same place but separated in time.'],
+  spatial: ['12.5', 'Spatial summation is related to associating the activity of multiple inputs to a neuron with each other.'],
+  temporal: ['12.5', 'Temporal summation is the relationship of multiple action potentials from a single cell resulting in a significant change in the membrane potential.'],
+  initseg: ['12.5', 'Graded potentials summate at a specific location at the beginning of the axon to initiate the action potential, namely the initial segment.'],
+  spines: ['35.1', 'Dendrites can have small protrusions called dendritic spines, which further increase surface area for possible synaptic connections.', 1],
+  spsyn: ['35.2', 'Synapses usually form between axon terminals and dendritic spines, but this is not universally true. There are also axon-to-axon, dendrite-to-dendrite, and axon-to-cell body synapses.', 1],
+  plast: ['35.2', 'Synapses are not static structures. They can be weakened or strengthened. They can be broken, and new synapses can be made. Synaptic plasticity allows for these changes, which are all needed for a functioning nervous system. In fact, synaptic plasticity is the basis of learning and memory.', 1],
+  ltp: ['35.2', 'Long-term potentiation (LTP) is a persistent strengthening of a synaptic connection. LTP is based on the Hebbian principle: cells that fire together wire together.', 1],
+  mg: ['35.2', 'These receptors are normally blocked by magnesium ions; however, when the postsynaptic neuron is depolarized by multiple presynaptic inputs in quick succession (either from one neuron or multiple neurons), the magnesium ions are forced out allowing Ca2+ ions to pass into the postsynaptic cell.', 1],
+  ampa: ['35.2', 'Next, Ca2+ ions entering the cell initiate a signaling cascade that causes a different type of glutamate receptor, called AMPA (α-amino-3-hydroxy-5-methyl-4-isoxazolepropionic acid) receptors, to be inserted into the postsynaptic membrane, since activated AMPA receptors allow positive ions to enter the cell.', 1],
+  stronger: ['35.2', 'The insertion of additional AMPA receptors strengthens the synapse and means that the postsynaptic neuron is more likely to fire in response to presynaptic neurotransmitter release.', 1],
+  f18ltp: ['Fig. 35.18', 'LTP arises when a single synapse is repeatedly stimulated. This stimulation causes a calcium- and CaMKII-dependent cellular cascade, which results in the insertion of more AMPA receptors into the postsynaptic membrane.', 1],
+  ltd: ['35.2', 'Long-term depression (LTD) is essentially the reverse of LTP: it is a long-term weakening of a synaptic connection. One mechanism known to cause LTD also involves AMPA receptors.', 1],
+  f18ltd: ['Fig. 35.18', 'LTD occurs when few glutamate molecules bind to NMDA receptors at a synapse (due to a low firing rate of the presynaptic neuron). The calcium that does flow through NMDA receptors initiates a different calcineurin and protein phosphatase 1-dependent cascade, which results in the endocytosis of AMPA receptors.', 1],
+  weaker: ['35.2', 'The decrease in AMPA receptors in the membrane makes the postsynaptic neuron less responsive to glutamate released from the presynaptic neuron.', 1],
+  prune: ['35.2', 'While it may seem counterintuitive, LTD may be just as important for learning and memory as LTP. The weakening and pruning of unused synapses allows for unimportant connections to be lost and makes the synapses that have undergone LTP that much stronger by comparison.', 1],
   time: ['12.4', 'All of this takes place within approximately 2 milliseconds. While an action potential is in progress, another one cannot be initiated. That effect is referred to as the refractory period.'],
 };
 
@@ -105,7 +125,7 @@ const LEVELS = [
   ['brain', 'Whole brain', 'MRI + 3D tab'], ['cells', 'Cortex & real cells', 'H01 tab'], ['neuron', 'One neuron', 'schematic'],
   ['dend', 'Dendrite & spines', 'schematic'], ['syn', 'One synapse', 'schematic'], ['ion', 'Ion channels', 'schematic'],
 ];
-const CAM = { neuron: [V(-81.5, 9, 37), V(-81.5, 0, 0)], dend: [V(9, 7, 26), V(0, 2.4, 0)], syn: [V(4.2, 5.2, 7.4), V(0, 4.3, 0)], ion: [V(60, 4.2, 17.5), V(60, 0, 0)] };
+const CAM = { spine: [V(3.3, 4.6, 6.6), V(0, 3.85, 0)], neuron: [V(-81.5, 9, 37), V(-81.5, 0, 0)], dend: [V(9, 7, 26), V(0, 2.4, 0)], syn: [V(4.2, 5.2, 7.4), V(0, 4.3, 0)], ion: [V(60, 4.2, 17.5), V(60, 0, 0)] };
 
 export function synapseView(el, studio) {
   if (!document.getElementById('sy-css')) { const st = document.createElement('style'); st.id = 'sy-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -113,6 +133,9 @@ export function synapseView(el, studio) {
     <div class="sy-ladder">${LEVELS.map(([k, n, s], i) => `<button data-lv="${k}">${i ? '<span class="sy-arr">›</span>' : ''}<b>${n}</b><small>${s}</small></button>`).join('')}<button data-lv="all" class="primary small">▶ Zoom all the way</button></div>
     <div class="sy-opts" data-for="neuron" hidden><span class="fine"><b>Inputs:</b></span><button data-nm="A" class="on">A · excitatory inputs add up</button><button data-nm="B">B · excitatory + inhibitory mix</button>
       <span class="fine muted">The textbook's own warning about drawings like this: “${esc(Q.scale[1])}” (${esc(SRC)}, section 12.2)</span></div>
+    <div class="sy-opts" data-for="dend" hidden><span class="fine"><b>Summation:</b></span><button data-dm="one" class="on">One input</button><button data-dm="spatial">Spatial (several spines at once)</button><button data-dm="temporal">Temporal (one input, fast repeats)</button><button data-dm="mix">Excitatory + inhibitory</button>
+      <span class="fine"><b>Plasticity (one spine):</b></span><button data-dm="ltp">LTP · strengthen</button><button data-dm="ltd">LTD · weaken</button>
+      <span class="fine muted"><b style="color:#6fe39a">green = EPSP</b> (toward threshold), <b style="color:#ff6b6b">red = IPSP</b> (away from threshold); rings travel toward the cell body. Sizes and speeds are illustrative; the textbook gives −70 mV rest and −55 mV threshold.</span></div>
     <div class="sy-opts" data-for="syn" hidden><label class="fine"><b>Transmitter</b> <select data-sys>${Object.entries(SYS).map(([k, x]) => `<option value="${k}">${esc(x.pick)}</option>`).join('')}</select></label>
       <span class="fine"><b>Receptor</b></span><button data-rc="iono" class="on">Ionotropic (a channel)</button><button data-rc="meta">Metabotropic (G protein)</button></div>
     <div class="sy-opts" data-for="ion" hidden><label class="fine"><b>Stimulus</b> <select data-stim><option value="weak">weak (below threshold)</option><option value="th" selected>reaches threshold</option><option value="strong">strong (well past threshold)</option></select></label>
@@ -122,8 +145,8 @@ export function synapseView(el, studio) {
       <div class="sy-bar"><button data-fire class="primary small">⚡ Fire</button><button data-pause class="ghost-btn">Pause</button><label class="fine">Speed <select data-spd><option value="0.5">slow</option><option value="1" selected>normal</option><option value="2">fast</option></select></label><span class="fine sy-stage"></span></div>
       <canvas class="sy-trace" width="300" height="120" hidden></canvas></div>
     <blockquote class="sy-q"></blockquote>
-    <div class="sy-card" data-card="syn" hidden></div><div class="sy-card" data-card="ion" hidden></div>
-    <p class="fine muted">Schematic sizes and timing are illustrative: the textbook gives the voltages (−70 mV rest, −55 mV threshold, +30 mV peak) and "approximately 2 milliseconds" for an action potential; the synapse steps here are slowed down so each can be seen. Real cell shapes: the H01 tab. Source: ${esc(SRC)}, quoted verbatim, chapters 3.1, 4.5, 12.2, 12.4 and 12.5, Figures 12.24, 12.26, 12.27, 12.28 and Table 12.3.</p>
+    <div class="sy-card" data-card="dend" hidden></div><div class="sy-card" data-card="syn" hidden></div><div class="sy-card" data-card="ion" hidden></div>
+    <p class="fine muted">Schematic sizes and timing are illustrative: the textbook gives the voltages (−70 mV rest, −55 mV threshold, +30 mV peak) and "approximately 2 milliseconds" for an action potential; the synapse steps here are slowed down so each can be seen. Real cell shapes: the H01 tab. Source: ${esc(SRC)}, quoted verbatim, chapters 3.1, 4.5, 12.2, 12.4 and 12.5, Figures 12.24, 12.25, 12.26, 12.27, 12.28 and Table 12.3; dendritic spines and plasticity from ${esc(SRC_BIO)}, sections 35.1 and 35.2 and Figure 35.18.</p>
     <p class="fine">Keep learning: <a href="#ext">Extensions → Neuroscience learning</a> (open courses such as Neuromatch Academy, free textbooks, and connectome explorers like H01, MICrONS and FlyWire).</p>`;
   const cv = el.querySelector('.sy-3d'), lblHost = el.querySelector('.sy-lbls'), qEl = el.querySelector('.sy-q'), stEl = el.querySelector('.sy-stage'), tr = el.querySelector('.sy-trace');
   const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); ren.setPixelRatio(Math.min(window.__pxCap || 2, devicePixelRatio));
@@ -136,16 +159,17 @@ export function synapseView(el, studio) {
   const rnd = mulberry(7);
 
   // ---------------------------------------------------------- dendrite with spines, an axon with its bouton on one spine
+  const IN_X = [-8, -4.5, 0, 3, 6]; // input spines (and one shaft input at x = 3) used by the summation demos
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, 26, 32), mat(0xd9a7c7)); shaft.rotation.z = Math.PI / 2; scene.add(shaft);
-  label('Dendrite (receives)', V(-9, -1.3, 0), 'dend');
+  label('Dendrite (receives)', V(-11, -1.3, 0), 'dend', () => !plastic());
   const spines = new THREE.Group(); scene.add(spines);
   for (let i = 0; i < 34; i++) {
-    const x = -12 + (i / 33) * 24, a = rnd() * Math.PI * 2; if (Math.abs(x) < 1.2 && Math.sin(a) > 0.3) continue;
+    const x = -12 + (i / 33) * 24, a = rnd() * Math.PI * 2; if (IN_X.some((q) => Math.abs(x - q) < 1.15)) continue;
     const dir = V(0, Math.sin(a), Math.cos(a)), len = 1.1 + rnd() * 0.9;
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, len, 10), mat(0xd9a7c7)); neck.position.copy(dir.clone().multiplyScalar(1 + len / 2)).setX(x); neck.quaternion.setFromUnitVectors(V(0, 1, 0), dir); spines.add(neck);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.42 + rnd() * 0.2, 16, 12), mat(0xe7b6d4)); head.position.copy(dir.clone().multiplyScalar(1 + len + 0.35)).setX(x); spines.add(head);
   }
-  label('Dendritic spines', V(7, 2.6, 1.6), 'dend');
+  label('Dendritic spines', V(9.5, 2.6, 1.6), 'dend', () => !plastic());
   // featured spine at x = 0 pointing up (+y): neck 1 -> 3.1, head centre 3.55
   const fNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 2.2, 14), mat(0xd9a7c7)); fNeck.position.set(0, 2.05, 0); scene.add(fNeck);
   const headR = 0.9, headY = 3.4; const fHead = new THREE.Mesh(new THREE.SphereGeometry(headR, 32, 24), glass(0xe7b6d4, 0.42)); fHead.position.set(0, headY, 0); scene.add(fHead);
@@ -153,7 +177,7 @@ export function synapseView(el, studio) {
   const bouton = new THREE.Mesh(new THREE.SphereGeometry(bR, 36, 28), glass(0x8fd3ff, 0.3)); bouton.position.set(0, bY, 0); scene.add(bouton);
   const axCurve = new THREE.CatmullRomCurve3([V(-14, 9.5, -3), V(-7, 8.5, -1.5), V(-2.2, bY + 0.7, 0), V(0, bY, 0)]);
   const axon = new THREE.Mesh(new THREE.TubeGeometry(axCurve, 60, 0.32, 12), mat(0x8fd3ff)); scene.add(axon);
-  label('Axon of another neuron', V(-9, 9.6, -2), 'dend'); label('Synapse', V(0.6, headY + headR + 0.5, 1.2), 'dend');
+  label('Axon of another neuron', V(-9, 9.6, -2), 'dend', () => !plastic()); label('Synapse', V(0.6, headY + headR + 0.5, 1.2), 'dend', () => !plastic());
   // synapse level parts
   const vesG = new THREE.Group(); scene.add(vesG); const ves = [];
   const vesM = mat(0xfff1b8, { emissive: 0x5a4400, emissiveIntensity: 0.3 });
@@ -200,6 +224,46 @@ export function synapseView(el, studio) {
   label('Second messenger (cAMP)', V(-1.9, headY - 0.45, 0.5), 'syn', () => isMeta() && S.run && S.t > 6.6);
   const enz = []; for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), mat(0x9be37a)); const a = i * 0.9; m.position.set(Math.cos(a) * (0.2 + 0.07 * i), headY + headR + cleft * 0.55, Math.sin(a) * (0.2 + 0.07 * i)); scene.add(m); enz.push(m); }
   const enzLbl = label('Enzyme in the cleft', V(-3.05, headY + headR + cleft * 0.6, 0.3), 'syn', () => X().fate === 'enzyme');
+
+  // ---------------------------------------------------------- dendrite level: more input spines, a shaft input, travelling PSP rings,
+  // NMDA receptors with Mg2+ plugs and spare AMPA receptors for the plasticity demo (schematic, not to scale)
+  const plastic = () => S.lv === 'dend' && (S.dm === 'ltp' || S.dm === 'ltd');
+  const inp = []; // {x, head, bt}
+  const inMat = (c) => mat(c, { emissive: 0x000000 });
+  for (const [x, dy, dz] of [[-8, 0.8, 0.6], [-4.5, 0.95, 0.31], [6, 0.8, 0.6]]) {
+    const dir = V(0, dy, dz).normalize(), len = 1.6, base = V(x, 0, 0);
+    const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, len, 12), mat(0xd9a7c7)); nk.position.copy(base).add(dir.clone().multiplyScalar(1 + len / 2)); nk.quaternion.setFromUnitVectors(V(0, 1, 0), dir); scene.add(nk);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.52, 18, 14), inMat(0xe7b6d4)); hd.position.copy(base).add(dir.clone().multiplyScalar(1 + len + 0.4)); scene.add(hd);
+    const bt = new THREE.Mesh(new THREE.SphereGeometry(0.44, 18, 14), inMat(0x8fd3ff)); bt.position.copy(hd.position).add(dir.clone().multiplyScalar(0.52 + 0.1 + 0.44)); scene.add(bt);
+    const ax = new THREE.CatmullRomCurve3([bt.position.clone(), bt.position.clone().add(dir.clone().multiplyScalar(1.4)).add(V(0.7, 0.4, 0)), bt.position.clone().add(dir.clone().multiplyScalar(3.6)).add(V(2.2, 1.4, -0.6))]);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(ax, 24, 0.12, 8), mat(0x8fd3ff))); inp.push({ x, head: hd, bt });
+  }
+  inp.splice(2, 0, { x: 0, head: fHead, bt: bouton });
+  { const dir = V(0, 0.55, 0.835).normalize(), bt = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), inMat(0x8fd3ff)); bt.position.set(3, 0, 0).add(dir.clone().multiplyScalar(1.05 + 0.42)); scene.add(bt);
+    const ax = new THREE.CatmullRomCurve3([bt.position.clone(), bt.position.clone().add(V(0.9, 1.5, 1.2)), bt.position.clone().add(V(3.2, 3.6, 2.4))]); scene.add(new THREE.Mesh(new THREE.TubeGeometry(ax, 24, 0.12, 8), mat(0x8fd3ff)));
+    inp.push({ x: 3, head: null, bt, shaft: true }); label('Input on the shaft (not every synapse is on a spine)', bt.position.clone().add(V(0.4, -0.1, 0.4)), 'dend', () => !plastic()); }
+  const IN = (x) => inp.find((q) => q.x === x);
+  const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.4, 18), mat(0xd9a7c7)); arrow.rotation.z = -Math.PI / 2; arrow.position.set(13.7, 0, 0); scene.add(arrow);
+  label('Toward the cell body and initial segment', V(12.2, -1.6, 0.6), 'dend', () => !plastic());
+  const RING = 12, rings = Array.from({ length: RING }, () => { const r = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.1, 8, 40), new THREE.MeshBasicMaterial({ color: 0x6fe39a, transparent: true, opacity: 0, depthWrite: false })); r.rotation.y = Math.PI / 2; r.visible = false; scene.add(r); return r; });
+  const recHome = rec.map((r) => r.position.clone());
+  const nmda = [], mg = [];
+  for (const a of [0.55, 2.65, 4.75]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.24, 10), mat(0x2fc9a8)); n.position.set(Math.cos(a) * 0.36, headY + headR + 0.03, Math.sin(a) * 0.36); scene.add(n); nmda.push(n);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(0xdfe6ff, { emissive: 0x404a7a, emissiveIntensity: 0.6 })); m.position.copy(n.position).add(V(0, 0.15, 0)); scene.add(m); mg.push({ m, home: m.position.clone() }); }
+  const spare = [0.2, 1.8, 3.4, 5.0].map((a, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 8), recM.clone()); const home = V(Math.cos(a) * 0.32, headY - 0.05 + (i % 2) * 0.18, Math.sin(a) * 0.32), to = V(Math.cos(a + 0.6) * 0.52, headY + headR + 0.02, Math.sin(a + 0.6) * 0.52); m.position.copy(home); scene.add(m); return { m, home, to }; });
+  const LTD_OUT = [1, 4, 7, 10];
+  const GL = 40, glPos = new Float32Array(GL * 3), glG = new THREE.BufferGeometry(); glG.setAttribute('position', new THREE.BufferAttribute(glPos, 3));
+  const glPts = new THREE.Points(glG, new THREE.PointsMaterial({ color: 0xffe066, size: 0.06 })); glPts.visible = false; scene.add(glPts);
+  const CC = 30, ccPos = new Float32Array(CC * 3), ccG = new THREE.BufferGeometry(); ccG.setAttribute('position', new THREE.BufferAttribute(ccPos, 3));
+  const ccPts = new THREE.Points(ccG, new THREE.PointsMaterial({ color: 0x6fe39a, size: 0.07 })); ccPts.visible = false; scene.add(ccPts);
+  const glD = Array.from({ length: GL }, (_, i) => ({ a: V((rnd() - 0.5) * 1.1, bY - bR + 0.03, (rnd() - 0.5) * 1.1), b: (i % 3 ? rec[i % rec.length].position : nmda[i % 3].position).clone().add(V(0, 0.1, 0)) }));
+  const ccD = Array.from({ length: CC }, (_, i) => ({ a: nmda[i % 3].position.clone(), b: V((rnd() - 0.5) * 1.0, headY - 0.1 + (rnd() - 0.5) * 0.8, (rnd() - 0.5) * 1.0) }));
+  const pv = () => S.lv === 'dend' && plastic();
+  label('NMDA receptor (Mg²⁺ block)', nmda[1].position.clone().add(V(-1.25, 0.32, 0.25)), 'dend', pv);
+  label('AMPA receptors', V(0.75, headY + headR + 0.05, 0.6), 'dend', pv);
+  label('Spare AMPA receptors (inside the spine)', V(0.5, headY - 0.35, 0.5), 'dend', () => pv() && S.dm === 'ltp' && S.t < 5.4);
+  label('Ca²⁺ entering', V(-0.95, headY - 0.05, 0.6), 'dend', () => pv() && S.run && S.t > (S.dm === 'ltp' ? 3.2 : 1.6) && S.t < (S.dm === 'ltp' ? 4.8 : 3.0));
+  label('Presynaptic terminal (glutamate)', V(-2.6, bY + 0.1, 0.5), 'dend', pv);
 
   // ---------------------------------------------------------- ion-channel membrane patch (placed at x = 60)
   // leakage, voltage-gated Na+ (two gates), voltage-gated K+, ligand-gated, mechanically gated, Na+/K+ pump; the head groups of
@@ -293,16 +357,16 @@ export function synapseView(el, studio) {
   if (matchMedia('(max-width: 640px)').matches) LB.forEach((l, i) => { if (i !== enzLbl) lblEls[i].textContent = l.name.split(' (')[0]; }); // phones: short names
 
   // ---------------------------------------------------------- state, camera glides, timelines
-  const S = { lv: 'syn', run: null, t: 0, pause: false, spd: 1, glide: null, tour: null, mode: 'A', sys: 'glu', rc: 'iono', moved: {}, stim: 'th', press: null, marks: [], v: -70 };
-  const quote = (k) => { const [ch, t] = Q[k]; qEl.innerHTML = `“${esc(t)}”<cite>${esc(SRC)}, ${ch.startsWith('Fig') ? ch : 'section ' + ch}</cite>`; };
+  const S = { lv: 'syn', dm: 'one', run: null, t: 0, pause: false, spd: 1, glide: null, tour: null, mode: 'A', sys: 'glu', rc: 'iono', moved: {}, stim: 'th', press: null, marks: [], v: -70 };
+  const quote = (k) => { const [ch, t, bio] = Q[k]; qEl.innerHTML = `“${esc(t)}”<cite>${esc(bio ? SRC_BIO : SRC)}, ${ch.startsWith('Fig') ? ch : 'section ' + ch}</cite>`; };
   const go = (lv, instant) => {
     if (lv === 'brain' || lv === 'cells') { studio?.tab?.(lv === 'brain' ? 'view' : 'cells'); return; }
     S.lv = lv; el.querySelectorAll('[data-lv]').forEach((b) => b.classList.toggle('on', b.dataset.lv === lv));
-    const [p0, t] = CAM[lv], asp = cam.aspect || 1.6, p = t.clone().add(p0.clone().sub(t).multiplyScalar(Math.max(1, 1.45 / asp))); // tall phone screens: step back so the width fits
+    const [p0, t] = CAM[lv === 'dend' && (S.dm === 'ltp' || S.dm === 'ltd') ? 'spine' : lv], asp = cam.aspect || 1.6, p = t.clone().add(p0.clone().sub(t).multiplyScalar(Math.max(1, 1.45 / asp))); // tall phone screens: step back so the width fits
     if (instant) { cam.position.copy(p); oc.target.copy(t); } else S.glide = { p0: cam.position.clone(), t0: oc.target.clone(), p, t, s: 0 };
-    tr.hidden = lv !== 'ion' && lv !== 'neuron'; stop(); quote(lv === 'neuron' ? 'soma' : lv === 'dend' ? 'neuron' : lv === 'syn' ? 'synapse' : 'rest'); stEl.textContent = lv === 'ion' ? 'At rest: −70 mV' : '';
-    el.querySelectorAll('.sy-opts').forEach((o) => (o.hidden = o.dataset.for !== lv)); card.hidden = lv !== 'syn'; icard.hidden = stateEl.hidden = lv !== 'ion'; applySyn();
-    if (lv === 'ion') drawTrace(0, vIon(), 9.6, ION_NOTE); if (lv === 'neuron') drawTrace(0, vNeuF(), neuEnd(), NEU_NOTE);
+    tr.hidden = !['ion', 'neuron', 'dend'].includes(lv); stop(); quote(lv === 'neuron' ? 'soma' : lv === 'dend' ? DM_Q[S.dm] : lv === 'syn' ? 'synapse' : 'rest'); stEl.textContent = lv === 'ion' ? 'At rest: −70 mV' : '';
+    el.querySelectorAll('.sy-opts').forEach((o) => (o.hidden = o.dataset.for !== lv)); card.hidden = lv !== 'syn'; dcard.hidden = lv !== 'dend'; icard.hidden = stateEl.hidden = lv !== 'ion'; applySyn();
+    if (lv === 'ion') drawTrace(0, vIon(), 9.6, ION_NOTE); if (lv === 'neuron') drawTrace(0, vNeuF(), neuEnd(), NEU_NOTE); if (lv === 'dend') { const r = dendRun(); drawTrace(0, vDend, r[r.length - 1][1], dendNote()); }
   };
   // synapse: [start, end, quote key, stage text]; step 5 and 6 follow the chosen transmitter system and receptor class
   const postOf = () => X().post;
@@ -313,6 +377,31 @@ export function synapseView(el, studio) {
     return [[0, 1.4, 'synapse', '1 · An action potential travels down the axon'], [1.4, 2.8, 'ca', '2 · Ca²⁺ channels open, Ca²⁺ enters'], [2.8, 4.2, 'fuse', '3 · Vesicles fuse: transmitter released'],
       [4.2, 6.0, 'bind', '4 · Transmitter crosses the cleft and binds receptors'], s5, [7.4, 9.6, X().q, `6 · Cleared: ${X().elim.toLowerCase()}`]];
   };
+  // dendrite: summation of postsynaptic potentials (OpenStax A&P 12.5) and spine plasticity (OpenStax Biology 2e 35.2).
+  // Each input makes an EPSP/IPSP that travels to the initial segment; the trace adds them there. Sizes illustrative.
+  const DM_Q = { one: 'graded', spatial: 'sumst', temporal: 'sumst', mix: 'figB', ltp: 'ltp', ltd: 'ltd' };
+  const DEV = { one: [[0, 0.5, 8]], spatial: [[-8, 0.5, 8], [-4.5, 0.55, 8], [0, 0.6, 8], [6, 0.65, 8]], temporal: [0, 1, 2, 3, 4].map((i) => [0, 0.4 + 0.3 * i, 8]), mix: [[-8, 0.5, 8], [0, 0.55, 8], [6, 0.6, 8], [-4.5, 0.55, -8], [3, 0.6, -8]] };
+  const PSPK = (s) => (s < 0 ? 0 : (1 - Math.exp(-s / 0.12)) * Math.exp(-s));
+  const ARR = 16, arrive = (x, t0) => t0 + (13 - x) / ARR;
+  const sumAt = (t) => -70 + DEV[S.dm].reduce((v, [x, t0, a]) => v + a * PSPK(t - arrive(x, t0)), 0);
+  const TC = {}, crossT = () => { if (!(S.dm in TC)) { TC[S.dm] = null; for (let t = 0; t < 7; t += 0.01) if (sumAt(t) >= -55) { TC[S.dm] = t; break; } } return TC[S.dm]; };
+  const PL = { ltp: { pulses: [0.2, 0.6, 1.0, 1.4], test: 6.6, before: 4, after: 7 }, ltd: { pulses: [0.3], test: 5.2, before: 4, after: 2 } };
+  const vPl = (t) => { const P = PL[S.dm]; return -70 + P.pulses.reduce((v, p) => v + P.before * PSPK(t - p - 0.15), 0) + P.after * PSPK(t - P.test - 0.15); };
+  const vDend = (t) => { if (plastic()) return vPl(t); const tc = S.dm === 'spatial' || S.dm === 'temporal' ? crossT() : null; if (tc == null || t < tc) return sumAt(t);
+    const s = t - tc; return s < 0.4 ? -55 + 85 * sm(s / 0.4) : s < 1.0 ? 30 - 108 * sm((s - 0.4) / 0.6) : s < 1.8 ? -78 + 8 * sm((s - 1.0) / 0.8) : -70; };
+  const dendNote = () => (plastic() ? 'mV in this spine · EPSP sizes illustrative' : 'mV at the initial segment · summed sizes illustrative');
+  function dendRun() {
+    const m = S.dm;
+    if (m === 'ltp') return [[0, 1.8, 'plast', '1 · Repeated input: glutamate is released again and again'], [1.8, 3.2, 'mg', '2 · The spine depolarizes: Mg²⁺ is forced out of the NMDA receptors'], [3.2, 4.8, 'f18ltp', '3 · Ca²⁺ enters through the NMDA receptors (CaMKII cascade)'],
+      [4.8, 6.4, 'ampa', '4 · More AMPA receptors are inserted into the membrane'], [6.4, 8.2, 'stronger', '5 · Next release: more AMPA receptors, a larger EPSP']];
+    if (m === 'ltd') return [[0, 1.6, 'f18ltd', '1 · Low-rate input: few glutamate molecules bind'], [1.6, 3.0, 'f18ltd', '2 · A little Ca²⁺ flows in through the NMDA receptors'], [3.0, 5.0, 'ltd', '3 · A different cascade: AMPA receptors are removed (endocytosis)'],
+      [5.0, 6.8, 'weaker', '4 · Next release: fewer AMPA receptors, a smaller EPSP']];
+    if (m === 'one') return [[0, 1.2, 'graded', '1 · One excitatory input on one spine'], [1.2, 2.6, 'gradtemp', '2 · A small, local EPSP spreads toward the cell body and fades'], [2.6, 4.2, 'subth', '3 · Alone it stays below −55 mV: no action potential']];
+    if (m === 'mix') return [[0, 1.2, 'psp', '1 · Excitatory (green) and inhibitory (red) inputs arrive together'], [1.2, 2.8, 'figB', '2 · The IPSPs pull the sum away from threshold'], [2.8, 4.4, 'subth', '3 · −55 mV not reached: no action potential']];
+    const tc = crossT(), first = m === 'spatial' ? ['spatial', '1 · Several inputs on different spines fire together'] : ['temporal', '1 · One input fires again and again, quickly'];
+    return [[0, tc - 0.6, first[0], first[1]], [tc - 0.6, tc, 'sumst', m === 'spatial' ? '2 · Spatial summation: their EPSPs add up' : '2 · Temporal summation: each EPSP lands before the last has faded'],
+      [tc, tc + 0.5, 'initseg', '3 · The sum reaches −55 mV at the initial segment'], [tc + 0.5, tc + 2.0, 'figA', '4 · An action potential starts (all or none)']];
+  }
   // one neuron: OpenStax Fig 12.26 point A (excitatory inputs sum past threshold) or point B (excitatory + inhibitory mix)
   const NEU = {
     A: [[0, 1.6, 'psp', '1 · Inputs arrive on the dendrites: excitatory postsynaptic potentials (green)'], [1.6, 3.0, 'figA', '2 · They add up on the way to the axon hillock (summation)'], [3.0, 4.0, 'hillock', '3 · −55 mV reached at the initial segment: an action potential starts'],
@@ -335,9 +424,9 @@ export function synapseView(el, studio) {
   const vWeak = (t) => (t < 1.6 ? -70 : t < 2.6 ? -70 + 8 * sm((t - 1.6) / 1.0) : -62 - 8 * sm((t - 2.6) / 2.2));
   const vIon = () => (S.stim === 'weak' ? vWeak : S.stim === 'strong' ? (t) => vAt(warp(t)) : vAt);
   const ION_NOTE = 'mV · drawn through the textbook values, not a recording';
-  const stop = () => { S.run = null; S.t = 0; S.marks = []; resetSyn(); resetIon(); resetNeu(); };
-  const fire = () => { if (S.lv === 'dend') go('syn'); resetSyn(); resetNeu(); S.marks = []; if (S.lv === 'ion') resetIon(); S.run = S.lv === 'ion' ? apFor() : S.lv === 'neuron' ? NEU[S.mode] : synSteps(); S.t = 0; S.stage = -1; };
-  const card = el.querySelector('[data-card=syn]'), icard = el.querySelector('[data-card=ion]'), stateEl = el.querySelector('.sy-state');
+  const stop = () => { S.run = null; S.t = 0; S.marks = []; resetSyn(); resetIon(); resetNeu(); resetDend(); };
+  const fire = () => { resetSyn(); resetNeu(); resetDend(); S.marks = []; if (S.lv === 'ion') resetIon(); S.run = S.lv === 'ion' ? apFor() : S.lv === 'neuron' ? NEU[S.mode] : S.lv === 'dend' ? dendRun() : synSteps(); S.t = 0; S.stage = -1; };
+  const dcard = el.querySelector('[data-card=dend]'), card = el.querySelector('[data-card=syn]'), icard = el.querySelector('[data-card=ion]'), stateEl = el.querySelector('.sy-state');
   function applySyn() {
     const x = X(), meta = S.rc === 'meta'; gp.visible = eff.visible = meta; enz.forEach((m) => (m.visible = x.fate === 'enzyme'));
     lblEls[enzLbl].textContent = `Enzyme in the cleft (${x.enz || 'none'})`; LB[enzLbl].w = 0;
@@ -368,12 +457,43 @@ export function synapseView(el, studio) {
     for (const hit of ray.intersectObjects([...Object.values(ch), pump], true)) { let o = hit.object; while (o && !o.userData.key) o = o.parent; if (o) { showCh(o.userData.key); return; } }
   });
   el.querySelectorAll('[data-nm]').forEach((b) => (b.onclick = () => { S.mode = b.dataset.nm; el.querySelectorAll('[data-nm]').forEach((c) => c.classList.toggle('on', c === b)); stop(); quote(S.mode === 'A' ? 'figA' : 'figB'); stEl.textContent = ''; drawTrace(0, vNeuF(), neuEnd(), NEU_NOTE); }));
+  el.querySelectorAll('[data-dm]').forEach((b) => (b.onclick = () => { S.dm = b.dataset.dm; el.querySelectorAll('[data-dm]').forEach((c) => c.classList.toggle('on', c === b)); go('dend'); }));
+  dcard.innerHTML = `<b>Inputs on a dendrite</b> <small>what the textbooks say</small>${['spines', 'spsyn', 'graded', 'sumst', 'initseg', 'plast'].map((k) => `<p class="fine">“${esc(Q[k][1])}” <cite>${Q[k][2] ? 'Biology 2e' : 'A&amp;P'} ${Q[k][0]}</cite></p>`).join('')}<cite>${esc(SRC)}; ${esc(SRC_BIO)}</cite>`;
   el.querySelector('[data-fire]').onclick = fire;
   el.querySelector('[data-pause]').onclick = (e) => { S.pause = !S.pause; e.target.textContent = S.pause ? 'Resume' : 'Pause'; };
   el.querySelector('[data-spd]').onchange = (e) => (S.spd = +e.target.value);
   el.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => (b.dataset.lv === 'all' ? tour() : go(b.dataset.lv))));
   function tour() { S.mode = 'A'; go('neuron'); S.tour = [[2.2, fire], [12.2, () => go('dend')], [15.0, () => go('syn')], [17.4, fire], [27.6, () => go('ion')], [30.2, fire]]; S.tourT = 0; }
 
+  function resetDend() {
+    rings.forEach((r) => (r.visible = false)); inp.forEach((q) => { q.bt.material.emissive.setHex(0x000000); if (q.head && q.head !== fHead) q.head.material.emissive.setHex(0x000000); });
+    bouton.material.emissive.setHex(0x000000); fHead.material.emissive?.setHex(0x000000);
+    rec.forEach((r, i) => { r.position.copy(recHome[i]); r.scale.setScalar(1); r.visible = true; }); mg.forEach((g) => { g.m.position.copy(g.home); g.m.visible = true; });
+    spare.forEach((q) => q.m.position.copy(q.home)); glPts.visible = ccPts.visible = false;
+  }
+  function dendStep(t) {
+    if (plastic()) {
+      const P = PL[S.dm], ltp = S.dm === 'ltp', pulses = [...P.pulses, P.test];
+      bouton.material.emissive.setHex(pulses.some((p) => t > p && t < p + 0.35) ? 0x2a6a9a : 0x000000);
+      glPts.visible = pulses.some((p) => t > p && t < p + 0.6);
+      glD.forEach((d, i) => { const n = ltp ? GL : 14, k = i < n ? pulses.findIndex((p) => t > p && t < p + 0.6) : -1; const f = k < 0 ? 0 : sm((t - pulses[k] - (i % 8) * 0.02) / 0.4); const q = k < 0 ? V(0, -99, 0) : d.a.clone().lerp(d.b, f); glPos.set([q.x, q.y, q.z], i * 3); }); glG.attributes.position.needsUpdate = true;
+      const out = ltp ? sm((t - 1.8) / 1.0) : sm((t - 1.6) / 0.8); mg.forEach((g, i) => { const go2 = ltp || i === 0; g.m.position.copy(g.home).add(V(0, go2 ? 0.25 * out : 0, go2 ? 0.5 * out : 0)); g.m.visible = !go2 || out < 0.97; });
+      const c0 = ltp ? 3.2 : 1.6, c1 = ltp ? 4.8 : 3.0, nCa = ltp ? CC : 8; ccPts.visible = t > c0 && t < c1 + 0.4;
+      ccD.forEach((d, i) => { const f = sm((t - c0 - (i % 10) * 0.06) / 1.1), q = i < nCa ? d.a.clone().lerp(d.b, f) : V(0, -99, 0); ccPos.set([q.x, q.y, q.z], i * 3); }); ccG.attributes.position.needsUpdate = true;
+      fHead.material.color.setHex(t > c0 && t < c1 + 0.6 ? 0xc8f0d4 : 0xe7b6d4);
+      if (ltp) spare.forEach((q, i) => q.m.position.lerpVectors(q.home, q.to, sm((t - 4.8 - i * 0.2) / 1.0)));
+      else LTD_OUT.forEach((k, i) => { const f = sm((t - 3.0 - i * 0.25) / 1.2); rec[k].position.copy(recHome[k]).lerp(V(recHome[k].x * 0.6, headY + 0.1, recHome[k].z * 0.6), f); rec[k].scale.setScalar(1 - 0.4 * f); });
+      const tp = P.test; rec.forEach((r, i) => { if (!ltp && LTD_OUT.includes(i)) return; r.material.emissive.setHex(0xff9a3d); r.material.emissiveIntensity = t > tp + 0.2 && t < tp + 1.0 ? 1.4 : 0.3; });
+      if (ltp) spare.forEach((q) => { q.m.material.emissive.setHex(0xff9a3d); q.m.material.emissiveIntensity = t > tp + 0.2 && t < tp + 1.0 ? 1.4 : 0.3; });
+      return;
+    }
+    const ev = DEV[S.dm];
+    inp.forEach((q) => { const hit = ev.find(([x, t0]) => x === q.x && t > t0 - 0.25 && t < t0 + 0.15) || ev.find(([x, t0]) => x === q.x && Math.abs(t - t0) < 0.2); const inh = hit && hit[2] < 0;
+      q.bt.material.emissive.setHex(hit ? (inh ? 0x8a1f1f : 0x2a6a9a) : 0x000000); if (q.head && q.head !== fHead) q.head.material.emissive.setHex(hit ? (inh ? 0x7a1010 : 0x1c6a34) : 0x000000); });
+    let ri = 0; rings.forEach((r) => (r.visible = false));
+    ev.forEach(([x, t0, a]) => { const s = t - t0; if (s < 0 || ri >= RING) return; const px = x + s * ARR; if (px > 13.3) return; const r = rings[ri++]; r.visible = true; r.position.set(px, 0, 0);
+      r.material.color.setHex(a < 0 ? 0xff6b6b : 0x6fe39a); r.material.opacity = 0.85 * Math.exp(-s * 0.9); r.scale.setScalar(1 + 0.08 * Math.sin(s * 9)); });
+  }
   function resetSyn() { ves.forEach((v) => { v.m.position.copy(v.home); v.m.scale.setScalar(1); v.m.visible = true; }); nt.visible = caPts.visible = naPts.visible = spike.visible = false; rec.forEach((r) => { r.material.emissive.setHex(0x2a1060); r.material.emissiveIntensity = 0.3; }); fHead.material.color.setHex(0xe7b6d4); gp.position.copy(gp0); eff.material.emissive.setHex(0x000000); cmPts.visible = false; enz.forEach((m) => m.scale.setScalar(1)); }
   function resetNeu() { inputs.forEach((x) => { x.b.material.emissive.setHex(0x000000); x.g.visible = false; }); [hill, iseg, ...nodes, ...bulbs].forEach((m) => (m.material.emissiveIntensity = 0)); apS.visible = false; }
   function resetIon() { S.moved = {}; mG.rotation.z = 0; finger.visible = false; S.press = null; dimple(0); S.v = -70; actG.position.y = 1.12; actG.rotation.z = 0; inG.position.set(0, -1.6, 0.9); kG.rotation.z = 0; [...naS, ...kS].forEach((q) => { q.mv = null; q.p.copy(q.p0); }); /* every run starts from the resting layout */ ligSite.visible = false; }
@@ -475,21 +595,22 @@ export function synapseView(el, studio) {
     if (S.run) {
       S.t += dt; const end = S.run[S.run.length - 1][1]; const k = S.run.findIndex((s) => S.t >= s[0] && S.t < s[1]);
       if (k >= 0 && k !== S.stage) { S.stage = k; quote(S.run[k][2]); stEl.textContent = S.run[k][3] + ' (slowed down)'; }
-      if (S.lv === 'syn') synStep(S.t); else if (S.lv === 'neuron') { neuStep(S.t); drawTrace(S.t, vNeuF(), end, NEU_NOTE); } else { ionStep(S.stim === 'weak' ? S.t : baseT(), dt, S.stim === 'weak' ? 'weak' : 'ap'); drawTrace(S.t, vIon(), S.stim === 'strong' ? 8.8 : S.stim === 'weak' ? 4.8 : 9.6, ION_NOTE); }
-      if (S.t >= end) { if (S.lv === 'ion') quote(S.stim === 'weak' ? 'noap' : S.stim === 'strong' ? 'allnone' : 'time'); else if (S.lv === 'syn' && S.rc === 'meta') quote('second'); S.run = null; stEl.textContent += ' · done, press Fire again'; }
+      if (S.lv === 'syn') synStep(S.t); else if (S.lv === 'dend') { dendStep(S.t); drawTrace(S.t, vDend, end, dendNote()); } else if (S.lv === 'neuron') { neuStep(S.t); drawTrace(S.t, vNeuF(), end, NEU_NOTE); } else { ionStep(S.stim === 'weak' ? S.t : baseT(), dt, S.stim === 'weak' ? 'weak' : 'ap'); drawTrace(S.t, vIon(), S.stim === 'strong' ? 8.8 : S.stim === 'weak' ? 4.8 : 9.6, ION_NOTE); }
+      if (S.t >= end) { if (S.lv === 'ion') quote(S.stim === 'weak' ? 'noap' : S.stim === 'strong' ? 'allnone' : 'time'); else if (S.lv === 'dend' && plastic()) quote(S.dm === 'ltp' ? 'f18ltp' : 'prune'); else if (S.lv === 'syn' && S.rc === 'meta') quote('second'); S.run = null; stEl.textContent += ' · done, press Fire again'; }
     } else if (S.lv === 'ion') ionStep(0, dt, 'idle');
-    oc.update(); ren.render(scene, cam);
+    glia.visible = !plastic(); oc.update(); ren.render(scene, cam);
     const r = cv.getBoundingClientRect();
     const placed = []; // greedy: a label that would overlap one already drawn waits until the view turns
     LB.forEach((l, i) => { const e = lblEls[i]; if (l.lv !== S.lv || (l.vis && !l.vis())) { e.style.display = 'none'; return; }
       const p = l.p.clone().project(cam); if (p.z > 1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05) { e.style.display = 'none'; return; }
-      const x = ((p.x + 1) / 2) * r.width + 6, y = ((1 - p.y) / 2) * r.height - 10;
+      let x = ((p.x + 1) / 2) * r.width + 6; const y = ((1 - p.y) / 2) * r.height - 10;
       if (!l.w) { e.style.display = ''; l.w = e.offsetWidth || 120; l.h = e.offsetHeight || 18; }
+      x = Math.max(6, Math.min(x, r.width - l.w)); // keep the whole label inside the frame
       if (placed.some((q) => x < q[0] + q[2] && q[0] < x + l.w && y < q[1] + q[3] && q[1] < y + l.h)) { e.style.display = 'none'; return; }
       placed.push([x, y, l.w, l.h]); e.style.display = ''; e.style.transform = `translate(${x - 6}px, ${y + 10}px)`; });
   };
   resize(); go('syn', true); requestAnimationFrame(loop);
-  return { go, fire, setSys: (k) => { const sel = el.querySelector('[data-sys]'); sel.value = k; sel.onchange({ target: sel }); }, setRc: (k) => el.querySelector(`[data-rc=${k}]`).click(), setMode: (k) => el.querySelector(`[data-nm=${k}]`).click(), get state() { return S; }, labels: () => LB.map((l, i) => ({ name: l.name, lv: l.lv, shown: lblEls[i].style.display !== 'none', at: (() => { const p = l.p.clone().project(cam), r = cv.getBoundingClientRect(); return [Math.round(((p.x + 1) / 2) * r.width), Math.round(((1 - p.y) / 2) * r.height)]; })(), w: l.w })), dispose: () => { alive = false; ren.dispose(); } };
+  return { go, fire, setSys: (k) => { const sel = el.querySelector('[data-sys]'); sel.value = k; sel.onchange({ target: sel }); }, setRc: (k) => el.querySelector(`[data-rc=${k}]`).click(), setMode: (k) => el.querySelector(`[data-nm=${k}]`).click(), setDend: (k) => el.querySelector(`[data-dm=${k}]`).click(), get state() { return S; }, labels: () => LB.map((l, i) => ({ name: l.name, lv: l.lv, shown: lblEls[i].style.display !== 'none', at: (() => { const p = l.p.clone().project(cam), r = cv.getBoundingClientRect(); return [Math.round(((p.x + 1) / 2) * r.width), Math.round(((1 - p.y) / 2) * r.height)]; })(), w: l.w })), dispose: () => { alive = false; ren.dispose(); } };
 }
 
 function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
