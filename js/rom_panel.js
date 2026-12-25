@@ -236,22 +236,28 @@ export function drawRomOverlay(ctx, panel, sm, scale) {
   if (!at0) return;
   const seg = ([a, b]) => { const A = tok(a), B = tok(b); return A && B ? [B.x - A.x, B.y - A.y] : null; };
   const ref = seg(d.ref), cur = seg(d.cur); if (!ref || !cur) return;
-  const col = PLANES[m.plane].colour, R = scale * 0.45;
+  const H = ctx.canvas.height, col = PLANES[m.plane].colour, R = Math.min(scale * 0.45, H * 0.11); // arc stays a sensible size up close
   ctx.save();
   const a1 = Math.atan2(ref[1], ref[0]), a2 = Math.atan2(cur[1], cur[0]); let da = a2 - a1; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-  ctx.lineWidth = Math.max(2, scale * 0.04); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.setLineDash([6, 5]);
+  ctx.lineWidth = Math.max(2, Math.min(4, scale * 0.04)); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.setLineDash([6, 5]);
   ctx.beginPath(); ctx.moveTo(at0.x, at0.y); ctx.lineTo(at0.x + Math.cos(a1) * R * 1.6, at0.y + Math.sin(a1) * R * 1.6); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, scale * 0.06);
+  ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, Math.min(6, scale * 0.06));
   ctx.beginPath(); ctx.moveTo(at0.x, at0.y); ctx.lineTo(at0.x + Math.cos(a2) * R * 1.6, at0.y + Math.sin(a2) * R * 1.6); ctx.stroke();
   ctx.globalAlpha = 0.35; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(at0.x, at0.y); ctx.arc(at0.x, at0.y, R, a1, a1 + da, da < 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
   ctx.beginPath(); ctx.arc(at0.x, at0.y, R, a1, a1 + da, da < 0); ctx.stroke();
   const txt = `${t.k ? t.k.toUpperCase() + ' ' : ''}${m.label.split(' / ')[0].split(' (')[0]} ${offPlane(t) ? 'off plane' : `${Math.abs(t.v).toFixed(1)}${m.unit === '°' ? '°' : ' cm'} ${t.v >= 0 ? m.pos : m.neg}`}`;
   const sub2 = `${PLANES[m.plane].name} plane · held ${Number.isFinite(t.v >= 0 ? t.heldP : t.heldN) ? Math.abs(t.v >= 0 ? t.heldP : t.heldN).toFixed(1) : '—'}${t.ok ? '' : ' · not counted'}`;
-  const fs = Math.max(12, scale * 0.16); ctx.font = `600 ${fs}px system-ui, sans-serif`;
-  const w = Math.max(ctx.measureText(txt).width, ctx.measureText(sub2).width * 0.8) + 16, x = Math.min(ctx.canvas.width - w - 4, at0.x + R + 8), y = Math.max(4, at0.y - R - fs * 2.4);
-  ctx.fillStyle = 'rgba(5,12,24,.82)'; ctx.fillRect(x, y, w, fs * 2.5); ctx.fillStyle = t.ok ? col : '#ffb347'; ctx.fillRect(x, y, 4, fs * 2.5);
-  ctx.fillStyle = '#fff'; ctx.fillText(txt, x + 10, y + fs * 1.05); ctx.font = `${fs * 0.78}px system-ui, sans-serif`; ctx.fillStyle = t.ok ? '#cfe' : '#ffcf99'; ctx.fillText(sub2, x + 10, y + fs * 2.1);
+  // read-out: a compact card pinned to the top-left corner (no longer a banner over the face that grew with closeness)
+  const fs = Math.round(Math.max(12, Math.min(18, ctx.canvas.width / 90))), pad = fs * 0.7;
+  ctx.font = `600 ${fs}px system-ui, sans-serif`; const w1 = ctx.measureText(txt).width;
+  ctx.font = `${fs * 0.8}px system-ui, sans-serif`; const w2 = ctx.measureText(sub2).width;
+  const w = Math.max(w1, w2) + pad * 2 + 4, h = fs * 2.6, x = Math.round(fs * 0.8), y = Math.round(fs * 0.8);
+  ctx.fillStyle = 'rgba(5,12,24,.78)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, fs * 0.45) : ctx.rect(x, y, w, h); ctx.fill();
+  ctx.fillStyle = t.ok ? col : '#ffb347'; ctx.fillRect(x, y + fs * 0.35, 3, h - fs * 0.7);
+  ctx.textBaseline = 'alphabetic'; ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText(txt, x + pad + 4, y + fs * 1.15);
+  ctx.font = `${fs * 0.8}px system-ui, sans-serif`; ctx.fillStyle = t.ok ? '#cfe' : '#ffcf99'; ctx.fillText(sub2, x + pad + 4, y + fs * 2.15);
   ctx.restore();
+  return [x, y, w, h];
 }
 
 // ------------------------------------------------------------------ Live mirror glue (camera world: y down, z away from the camera)
@@ -269,4 +275,4 @@ export function mirrorRomFeed(world, raw, t) {
   R.E.feed(world, vis, t, { down: [0, 1, 0], view: [0, 0, 1], camX: [1, 0, 0] });
   R.panel.tick(t);
 }
-export function mirrorRomDraw(ctx, sm, scale) { if (MIRROR) drawRomOverlay(ctx, MIRROR.panel, sm, scale); }
+export function mirrorRomDraw(ctx, sm, scale) { return MIRROR ? drawRomOverlay(ctx, MIRROR.panel, sm, scale) : null; } // returns the read-out box

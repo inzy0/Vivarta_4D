@@ -13,6 +13,7 @@ import { mirrorRom, mirrorRomFeed, mirrorRomDraw } from './rom_panel.js';
 import { scanner, initScannerUI, setScannerEnabled, updateScanner } from './scanner.js';
 import { initMirrorAR, setMirrorAR } from './mirror_ar.js';
 import { multicam, fusePose, setMulticamModel, removeCamera } from './multicam.js';
+import { skull3dFrame, skull3dClear, skull3dState, S3, LOOKS, saveSkullCfg, applyLook } from './mirror_skull3d.js';
 
 const $ = (s) => document.querySelector(s);
 const HAND_BONES = handBones();
@@ -171,6 +172,7 @@ export function initMirrorUI() {
   });
   initScannerUI();
   initMirrorAR();
+  skullControls();
   mirrorRom(); // builds the ROM tracker panel (fed from render())
   document.body.classList.toggle('xray-tint', state.layers.tint);
   $('#rom-reset').addEventListener('click', () => state.joints.forEach((j) => j.resetRom()));
@@ -183,6 +185,26 @@ export function initMirrorUI() {
   });
   $('#accuracy-list').innerHTML = MODEL_ACCURACY.map((a) => `
     <li><b>${a.model}</b><span class="mono">${a.value}</span><small>${a.metric}. ${a.note} <i>${a.src}</i></small></li>`).join('');
+}
+
+// 3D skull look and fit (saved in this browser): built here so the page markup stays as it is
+function skullControls() {
+  const host = document.querySelector('#mode-mirror .layers'); if (!host || host.querySelector('.skull3d-ctl')) return;
+  const el = document.createElement('div'); el.className = 'skull3d-ctl';
+  const opts = [...Object.entries(LOOKS).map(([k, v]) => [k, v.label]), ['flat', '2D outline']];
+  el.innerHTML = `<label title="How the skull is drawn on the video">Skull look <select data-s3="look">${opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>` +
+    `<label title="Skull size against your face">Size <input type="range" data-s3="size" min="80" max="125" step="1"></label>` +
+    `<label title="Move the skull up or down on your face">Height <input type="range" data-s3="lift" min="-20" max="20" step="1"></label>` +
+    `<label title="Glow strength">Glow <input type="range" data-s3="glow" min="40" max="200" step="5"></label>` +
+    `<button type="button" class="ghost-btn" data-s3="reset" title="Size, height and glow back to the start">Reset fit</button>` +
+    `<small class="muted skull3d-note">3D skull and brain: BodyParts3D (CC BY-SA 2.1 JP), one reference skull placed on your face from the face tracker, not your own bones.</small>`;
+  host.appendChild(el);
+  const bl = host.querySelector('[data-layer=brain]')?.parentElement; // the brain is now the 3D BodyParts3D meshes (2D drawing only as fallback)
+  if (bl) { const tn = [...bl.childNodes].find((n) => n.nodeType === 3 && /Brain/.test(n.textContent)); if (tn) tn.textContent = ' Brain (3D)'; }
+  const sync = () => el.querySelectorAll('[data-s3]').forEach((c) => { if (c.dataset.s3 !== 'reset') c.value = S3[c.dataset.s3]; });
+  el.addEventListener('input', (e) => { const k = e.target.dataset.s3; if (!k || k === 'reset') return; S3[k] = k === 'look' ? e.target.value : Number(e.target.value); saveSkullCfg(); applyLook(); });
+  el.querySelector('[data-s3=reset]').addEventListener('click', () => { Object.assign(S3, { size: 100, lift: 0, glow: 100 }); saveSkullCfg(); applyLook(); sync(); });
+  sync();
 }
 
 // ------------------------------------------------------------------ detection worker
@@ -338,7 +360,9 @@ function render(canvas, res, t) {
   const W = canvas.width, H = canvas.height;
   ctx.clearRect(0, 0, W, H);
   const toScreen = (p) => ({ x: (1 - p.x) * W, y: p.y * H, vx: -(p.vx ?? 0) * W, vy: (p.vy ?? 0) * H });
-  const labels = [];
+  const labels = [], reserved = []; // reserved: boxes labels must not cover (the angle read-out)
+  TAGS.length = 0; // angle tags drawn this frame (labels keep clear of them too)
+  let faceBox = null;
   const frame = { W, H, pose: null, face: null, hands: [] }; // handed to the scanner lens
 
   // ---- body (pose)
@@ -380,21 +404,29 @@ function render(canvas, res, t) {
       if (state.layers.angles) tag(ctx, p.x, p.y - shoulderW * 0.14, `${Math.round(j.angle)}°`, shoulderW * 0.11, active);
     }
     if (state.layers.ghost && state.layers.body) drawGhost(ctx, extrapolate(sm, GHOST_S), POSE_BONES, raw);
-    try { mirrorRomDraw(ctx, sm, shoulderW); } catch (e) { console.error('ROM overlay', e); }
+    try { const r = mirrorRomDraw(ctx, sm, shoulderW); if (r) reserved.push(r); } catch (e) { console.error('ROM overlay', e); }
   }
 
   // ---- face / skull / brain
   if (res.face?.faceLandmarks?.length) {
-    const f = smooth(state.smoothers.face, res.face.faceLandmarks[0], t).map(toScreen);
+    const fsm = smooth(state.smoothers.face, res.face.faceLandmarks[0], t), f = fsm.map(toScreen);
     frame.face = f;
     const geo = faceGeometry(f);
-    if (state.layers.skull) drawSkull(ctx, f, geo);
-    if (state.layers.brain) drawBrain(ctx, f, geo);
-    if (state.layers.labels) {
-      if (state.layers.skull) for (const l of SKULL_LABELS) labels.push({ text: l.name, ...lift(f[l.lm], geo, l.lift), group: 'face' });
-      if (state.layers.brain) for (const l of BRAIN_LABELS) labels.push({ text: l.name, ...lift(f[l.lm], geo, l.lift), group: 'face' });
+    // 3D skull (BodyParts3D meshes turning with the head); the 2D outline while it loads or if WebGL is missing
+    const s3 = (state.layers.skull || state.layers.brain) && S3.look !== 'flat' ? skull3dFrame(fsm, W, H, { skull: state.layers.skull, brain: state.layers.brain }) : (skull3dClear(), null);
+    if (s3) {
+      faceBox = s3.box;
+      if (state.layers.labels) labels.push(...s3.labels);
+    } else {
+      if (state.layers.skull) drawSkull(ctx, f, geo);
+      if (state.layers.brain) drawBrain(ctx, f, geo);
+      faceBox = { x0: geo.center.x - geo.faceW * 0.62, x1: geo.center.x + geo.faceW * 0.62 };
+      if (state.layers.labels) {
+        if (state.layers.skull) for (const l of SKULL_LABELS) labels.push({ text: l.name, ...lift(f[l.lm], geo, l.lift), group: 'face' });
+        if (state.layers.brain) for (const l of BRAIN_LABELS) labels.push({ text: l.name, ...lift(f[l.lm], geo, l.lift), group: 'face' });
+      }
     }
-  }
+  } else skull3dClear();
 
   // ---- hands
   const seen = new Set();
@@ -419,7 +451,7 @@ function render(canvas, res, t) {
     if (state.layers.ghost) drawGhost(ctx, extrapolate(sm, GHOST_S), HAND_BONES.map((b) => ({ from: b.from, to: b.to })), null);
   });
 
-  if (state.layers.labels) layoutLabels(ctx, labels, W, H);
+  if (state.layers.labels) layoutLabels(ctx, labels, W, H, { faceBox, reserved: [...reserved, ...TAGS] });
   return frame;
 }
 
@@ -618,10 +650,12 @@ function ring(ctx, p, r, active, t) {
   ctx.restore();
 }
 
+const TAGS = [];
 function tag(ctx, x, y, text, size, hot) {
   const fs = Math.max(11, Math.min(22, size));
   ctx.save(); ctx.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const w = ctx.measureText(text).width + fs * 0.8;
+  TAGS.push([x - w / 2, y - fs * 0.75, w, fs * 1.5]);
   ctx.fillStyle = hot ? 'rgba(60,35,0,0.8)' : 'rgba(4,16,32,0.75)'; roundRect(ctx, x - w / 2, y - fs * 0.75, w, fs * 1.5, fs * 0.4); ctx.fill();
   ctx.fillStyle = hot ? '#ffd27a' : '#bfe8ff'; ctx.fillText(text, x, y);
   ctx.restore();
@@ -634,24 +668,34 @@ function roundRect(ctx, x, y, w, h, r) {
 
 // Labels go into a column on the outer side of their group, then are pushed
 // apart vertically so they never overlap; a leader line joins label to anchor.
-function layoutLabels(ctx, labels, W, H) {
+const LABEL_SIDE = new Map(); // face label -> 'left' | 'right', kept until its point clearly crosses the middle (no flicker)
+function layoutLabels(ctx, labels, W, H, { faceBox = null, reserved = [] } = {}) {
   const fs = Math.round(Math.max(11, Math.min(16, W / 85)));
   ctx.save(); ctx.font = `500 ${fs}px Inter, system-ui, sans-serif`; ctx.textBaseline = 'middle';
   const groups = {};
   labels.forEach((l) => (groups[l.group] ||= []).push(l));
-  const placed = []; // label boxes already drawn, across all groups
+  const placed = reserved.slice(); // label boxes already drawn, across all groups (plus reserved read-outs)
   const hits = (x0, y0, w, h) => placed.some((r) => x0 < r[0] + r[2] && x0 + w > r[0] && y0 < r[1] + r[3] && y0 + h > r[1]);
   const faceCx = groups.face ? groups.face.reduce((s, l) => s + l.x, 0) / groups.face.length : null;
   // face first so its two columns are stable; hands then body fit around it
   const order = Object.keys(groups).sort((a, b) => (a === 'face' ? -1 : b === 'face' ? 1 : a.localeCompare(b)));
   for (const g of order) {
     const items = groups[g];
-    const xs = items.map((l) => l.x); const minX = Math.min(...xs), maxX = Math.max(...xs); const cx = (minX + maxX) / 2;
-    const pad = fs * 2.2;
+    const xs = items.map((l) => l.x); let minX = Math.min(...xs), maxX = Math.max(...xs); const cx = (minX + maxX) / 2;
+    let pad = fs * 2.2;
+    // face labels: two tidy columns just outside the skull, not over it
+    if (g === 'face' && faceBox) { minX = Math.min(minX, faceBox.x0); maxX = Math.max(maxX, faceBox.x1); pad = fs * 1.2; }
     // A hand's labels all go on the side away from the face.
     const oneSide = g.startsWith('hand') && faceCx !== null ? (cx < faceCx ? 'left' : 'right') : null;
     for (const sideLeft of [true, false]) {
-      const col = items.filter((l) => (oneSide ? oneSide === 'left' : (l.x < cx)) === sideLeft).sort((a, b) => a.y - b.y);
+      const sideOf = (l) => {
+        if (oneSide) return oneSide === 'left';
+        if (g !== 'face' || !faceBox) return l.x < cx;
+        const mid = (faceBox.x0 + faceBox.x1) / 2, band = (faceBox.x1 - faceBox.x0) * 0.08, was = LABEL_SIDE.get(l.text);
+        const left = was && Math.abs(l.x - mid) < band ? was === 'left' : l.x < mid;
+        LABEL_SIDE.set(l.text, left ? 'left' : 'right'); return left;
+      };
+      const col = items.filter((l) => sideOf(l) === sideLeft).sort((a, b) => a.y - b.y);
       let lastY = -Infinity;
       for (const l of col) {
         const tw = ctx.measureText(l.text).width;

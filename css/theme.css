@@ -881,3 +881,10 @@ html body header.hdr.is-floating .brand .mark.vv-mark { width: 32px; height: 32p
 .about-share-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 .about-share-acts .vv-share-btn { margin-top: 0; text-decoration: none; }
 @media (max-width: 640px) { .about-share { grid-template-columns: 1fr; justify-items: center; text-align: center; } .about-share-acts { justify-content: center; } }
+
+/* ---- Live Mirror 3D skull controls (js/mirror.js skullControls) ---- */
+.skull3d-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--line, rgba(255,255,255,.1)); }
+.skull3d-ctl label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.skull3d-ctl input[type=range] { width: 92px; accent-color: var(--accent, #7cc4ff); }
+.skull3d-ctl select { font: inherit; font-size: 12.5px; }
+.skull3d-ctl .skull3d-note { flex-basis: 100%; font-size: 11px; line-height: 1.35; }
