@@ -7,6 +7,7 @@
 //   mx-grad   base gradient  glow · horizon · diagonal · mesh · flat
 //   mx-motion                full · calm · off   (prefers-reduced-motion = still by default, until the visitor picks Calm or Full)
 // The canvas runs at ~30 fps, pauses while the tab is hidden, and is pointer-events:none.
+import './share_card.js'; // every page: clicking the Vivarta mark opens the share QR
 
 const THEMES = [ // famous open colour schemes, each under its own licence (credited in About -> Credits)
   { id: 'aurora', label: 'Vivarta', scene: 'tesseract', grad: 'glow', sw: ['#03050d', '#5ee7ff', '#8b7bff', '#ff5ecf'] },
