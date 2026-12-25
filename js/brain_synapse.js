@@ -50,6 +50,21 @@ const Q = {
   mixed: ['12.5', 'The biogenic amines have mixed effects. For example, the dopamine receptors that are classified as D1 receptors are excitatory whereas D2-type receptors are inhibitory. Biogenic amine receptors and neuropeptide receptors can have even more complex effects because some may not directly affect the membrane potential, but rather have an effect on gene transcription or other metabolic processes in the neuron.'],
   peptide: ['12.5', 'A neuropeptide is a neurotransmitter molecule made up of chains of amino acids connected by peptide bonds. Neuropeptides are often released at synapses in combination with another neurotransmitter, and they often act as hormones in other systems of the body, such as vasoactive intestinal peptide (VIP) or substance P.'],
   scale: ['12.2', 'If the myelin sheath were drawn to scale, the neuron would have to be immense—possibly covering an entire wall of the room in which you are sitting.'],
+  bilayer: ['12.4', 'The cell membrane is a phospholipid bilayer, so only substances that can pass directly through the hydrophobic core can diffuse through unaided. Charged particles, which are hydrophilic by definition, cannot pass through the cell membrane without assistance. Transmembrane proteins, specifically channel proteins, make this possible.'],
+  select: ['12.4', 'Ion channels are pores that allow specific charged particles to cross the membrane in response to an existing concentration gradient. Channels for cations (positive ions) will have negatively charged side chains in the pore. Channels for anions (negative ions) will have positively charged side chains in the pore.'],
+  sizeex: ['12.4', 'Ion channels can also be specified by the diameter of the pore. The distance between the amino acids will be specific for the diameter of the ion when it dissociates from the water molecules surrounding it. This is called size exclusion.'],
+  mech: ['12.4', 'A mechanically gated channel opens because of a physical distortion of the cell membrane. Many channels associated with the sense of touch (somatosensation) are mechanically gated. For example, as pressure is applied to the skin, these channels open and allow ions to enter the cell.'],
+  vg: ['12.4', 'A voltage-gated channel is a channel that responds to changes in the electrical properties of the membrane in which it is embedded. Normally, the inner portion of the membrane is at a negative voltage. When that voltage becomes less negative, the channel begins to allow ions to cross the membrane.'],
+  leakch: ['12.4', 'A leakage channel is randomly gated, meaning that it opens and closes at random, hence the reference to leaking. There is no actual event that opens the channel; instead, it has an intrinsic rate of switching between the open and closed states. Leakage channels contribute to the resting transmembrane voltage of the excitable membrane.'],
+  pumpatp: ['12.4', 'The sodium/potassium pump requires energy in the form of adenosine triphosphate (ATP), so it is also referred to as an ATPase. As was explained in the cell chapter, the concentration of Na+ is higher outside the cell than inside, and the concentration of K+ is higher inside the cell than outside. That means that this pump is moving the ions against the concentration gradients for sodium and potassium, which is why it requires energy.'],
+  surface: ['12.4', 'The concentration of ions in extracellular and intracellular fluids is largely balanced, with a net neutral charge. However, a slight difference in charge occurs right at the membrane surface, both internally and externally. It is the difference in this very limited region that has all the power in neurons (and muscle cells) to generate electrical signals, including action potentials.'],
+  anions: ['12.4', 'The concentration of Na+ outside the cell is 10 times greater than the concentration inside. Also, the concentration of K+ inside the cell is greater than outside. The cytosol contains a high concentration of anions, in the form of phosphate ions and negatively charged proteins.'],
+  pore: ['12.4', 'The concentration gradient for Na+ is so strong that it will continue to enter the cell even after the membrane potential has become zero, so that the voltage immediately around the pore begins to become positive. The electrical gradient also plays a role, as negative proteins below the membrane attract the sodium ion.'],
+  subth: ['12.4', 'Any depolarization that does not change the membrane potential to -55 mV or higher will not reach threshold and thus will not result in an action potential.'],
+  allnone: ['12.4', 'A stronger stimulus, which might depolarize the membrane well past threshold, will not make a “bigger” action potential. Action potentials are “all or none.”'],
+  absref: ['12.4', 'Because voltage-gated Na+ channels are inactivated at the peak of the depolarization, they cannot be opened again for a brief time—the absolute refractory period.'],
+  relref: ['12.4', 'Once that channel is back to its resting conformation (less than -55 mV), a new action potential could be started, but only by a stronger stimulus than the one that initiated the current action potential. This is because of the flow of K+ out of the cell.'],
+  repol: ['12.4', 'As K+ starts to leave the cell, taking a positive charge with it, the membrane potential begins to move back toward its resting voltage. This is called repolarization, meaning that the membrane voltage moves back toward the -70 mV value of the resting membrane potential.'],
   time: ['12.4', 'All of this takes place within approximately 2 milliseconds. While an action potential is in progress, another one cannot be initiated. That effect is referred to as the refractory period.'],
 };
 
@@ -68,6 +83,10 @@ const CSS = `.sy-ladder{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;
 .sy-card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px}.sy-card small{color:var(--muted)}.sy-card dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 4px}
 .sy-card dt{color:var(--muted);font-size:12.5px}.sy-card dd{margin:0;font-size:13.5px}.sy-card cite{font-size:11.5px;color:var(--muted);font-style:normal}
 @media (max-width:640px){.sy-card dl{grid-template-columns:1fr}}
+.sy-state{position:absolute;left:8px;top:8px;max-width:min(430px,56%);font-size:11.5px;line-height:1.45;color:#dfe6f5;background:rgba(6,12,24,.72);border-radius:8px;padding:6px 9px;pointer-events:none}
+.sy-state[hidden]{display:none}.sy-state .op{color:#7dffa8}.sy-state .cl{color:#ff8a8a}.sy-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sy-chips button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:12.5px}
+@media (max-width:640px){.sy-state{font-size:10px;max-width:none;right:8px;top:106px}.sy-state .sy-x{display:none}}
 .sy-q cite{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);font-style:normal}
 @media (max-width:640px){.sy-ladder .sy-arr{display:none}.sy-wrap{height:62vh}.sy-lbl{font-size:10px}.sy-trace{width:200px;height:90px}}`;
 
@@ -86,7 +105,7 @@ const LEVELS = [
   ['brain', 'Whole brain', 'MRI + 3D tab'], ['cells', 'Cortex & real cells', 'H01 tab'], ['neuron', 'One neuron', 'schematic'],
   ['dend', 'Dendrite & spines', 'schematic'], ['syn', 'One synapse', 'schematic'], ['ion', 'Ion channels', 'schematic'],
 ];
-const CAM = { neuron: [V(-81.5, 9, 37), V(-81.5, 0, 0)], dend: [V(9, 7, 26), V(0, 2.4, 0)], syn: [V(4.2, 5.2, 7.4), V(0, 4.3, 0)], ion: [V(60, 3.2, 14), V(60, 0, 0)] };
+const CAM = { neuron: [V(-81.5, 9, 37), V(-81.5, 0, 0)], dend: [V(9, 7, 26), V(0, 2.4, 0)], syn: [V(4.2, 5.2, 7.4), V(0, 4.3, 0)], ion: [V(60, 4.2, 17.5), V(60, 0, 0)] };
 
 export function synapseView(el, studio) {
   if (!document.getElementById('sy-css')) { const st = document.createElement('style'); st.id = 'sy-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -96,11 +115,14 @@ export function synapseView(el, studio) {
       <span class="fine muted">The textbook's own warning about drawings like this: “${esc(Q.scale[1])}” (${esc(SRC)}, section 12.2)</span></div>
     <div class="sy-opts" data-for="syn" hidden><label class="fine"><b>Transmitter</b> <select data-sys>${Object.entries(SYS).map(([k, x]) => `<option value="${k}">${esc(x.pick)}</option>`).join('')}</select></label>
       <span class="fine"><b>Receptor</b></span><button data-rc="iono" class="on">Ionotropic (a channel)</button><button data-rc="meta">Metabotropic (G protein)</button></div>
-    <div class="sy-wrap"><canvas class="sy-3d"></canvas><div class="sy-lbls"></div>
+    <div class="sy-opts" data-for="ion" hidden><label class="fine"><b>Stimulus</b> <select data-stim><option value="weak">weak (below threshold)</option><option value="th" selected>reaches threshold</option><option value="strong">strong (well past threshold)</option></select></label>
+      <button data-again>⚡ Stimulate again (refractory test)</button><button data-press>👆 Press the membrane (mechanical channel)</button>
+      <span class="fine muted">Membrane faces are coloured by charge: <b style="color:#6aa8ff">blue = negative</b>, <b style="color:#ff7a7a">red = positive</b> (inside measured relative to outside). Click any channel for what it does.</span></div>
+    <div class="sy-wrap"><canvas class="sy-3d"></canvas><div class="sy-state" hidden></div><div class="sy-lbls"></div>
       <div class="sy-bar"><button data-fire class="primary small">⚡ Fire</button><button data-pause class="ghost-btn">Pause</button><label class="fine">Speed <select data-spd><option value="0.5">slow</option><option value="1" selected>normal</option><option value="2">fast</option></select></label><span class="fine sy-stage"></span></div>
       <canvas class="sy-trace" width="300" height="120" hidden></canvas></div>
     <blockquote class="sy-q"></blockquote>
-    <div class="sy-card" hidden></div>
+    <div class="sy-card" data-card="syn" hidden></div><div class="sy-card" data-card="ion" hidden></div>
     <p class="fine muted">Schematic sizes and timing are illustrative: the textbook gives the voltages (−70 mV rest, −55 mV threshold, +30 mV peak) and "approximately 2 milliseconds" for an action potential; the synapse steps here are slowed down so each can be seen. Real cell shapes: the H01 tab. Source: ${esc(SRC)}, quoted verbatim, chapters 3.1, 4.5, 12.2, 12.4 and 12.5, Figures 12.24, 12.26, 12.27, 12.28 and Table 12.3.</p>
     <p class="fine">Keep learning: <a href="#ext">Extensions → Neuroscience learning</a> (open courses such as Neuromatch Academy, free textbooks, and connectome explorers like H01, MICrONS and FlyWire).</p>`;
   const cv = el.querySelector('.sy-3d'), lblHost = el.querySelector('.sy-lbls'), qEl = el.querySelector('.sy-q'), stEl = el.querySelector('.sy-stage'), tr = el.querySelector('.sy-trace');
@@ -180,30 +202,40 @@ export function synapseView(el, studio) {
   const enzLbl = label('Enzyme in the cleft', V(-3.05, headY + headR + cleft * 0.6, 0.3), 'syn', () => X().fate === 'enzyme');
 
   // ---------------------------------------------------------- ion-channel membrane patch (placed at x = 60)
+  // leakage, voltage-gated Na+ (two gates), voltage-gated K+, ligand-gated, mechanically gated, Na+/K+ pump; the head groups of
+  // each leaflet are coloured by the local charge (inside relative to outside); large anions sit in the cytosol
   const IX = 60, ion = new THREE.Group(); ion.position.set(IX, 0, 0); scene.add(ion);
-  const W = 16, Dp = 7, lip = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8), mat(0xc9d3e6), 2 * 48 * 20), m4 = new THREE.Matrix4(); let li = 0;
-  const holes = [-6, -3, 0, 3, 6];
-  for (const y of [0.75, -0.75]) for (let i = 0; i < 48; i++) for (let k = 0; k < 20; k++) { const x = -W / 2 + (i + 0.5) * W / 48, z = -Dp / 2 + (k + 0.5) * Dp / 20; if (holes.some((h) => Math.hypot(x - h, z) < 0.85)) continue; m4.makeTranslation(x, y, z); lip.setMatrixAt(li++, m4); }
+  const CX = { leak: -7.5, na: -4.5, k: -1.5, lig: 1.5, mech: 4.5, pump: 7.5 };
+  const W = 19, Dp = 7, NI = 56, NK = 20, lip = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8), mat(0xffffff), 2 * NI * NK), m4 = new THREE.Matrix4(); let li = 0;
+  const lipAt = []; const holes = Object.values(CX);
+  for (const y of [0.75, -0.75]) for (let i = 0; i < NI; i++) for (let k = 0; k < NK; k++) { const x = -W / 2 + (i + 0.5) * W / NI, z = -Dp / 2 + (k + 0.5) * Dp / NK; if (holes.some((h) => Math.hypot(x - h, z) < 0.85)) continue; m4.makeTranslation(x, y, z); lip.setMatrixAt(li, m4); lip.setColorAt(li, new THREE.Color(0xc9d3e6)); lipAt.push([x, y, z]); li++; }
   lip.count = li; ion.add(lip);
   const core = new THREE.Mesh(new THREE.BoxGeometry(W, 1.3, Dp), glass(0xe8d9a8, 0.35)); ion.add(core);
   const ch = {};
-  const chan = (key, x, col, name) => { const g = new THREE.Group(); g.position.set(x, 0, 0); for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 2.1, 12), mat(col)); s.position.set(Math.cos(i * Math.PI / 2 + 0.78) * 0.45, 0, Math.sin(i * Math.PI / 2 + 0.78) * 0.45); g.add(s); } ion.add(g); ch[key] = g; label(name, V(IX + x, 1.55, 0.2), 'ion'); return g; };
-  chan('leak', -6, 0x9aa7b8, 'Leakage channel');
-  const na = chan('na', -3, 0xffa94d, 'Voltage-gated Na⁺ channel');
+  const chan = (key, x, col, name) => { const g = new THREE.Group(); g.position.set(x, 0, 0); g.userData.key = key; for (let i = 0; i < 4; i++) { const sv = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 2.1, 12), mat(col)); sv.position.set(Math.cos(i * Math.PI / 2 + 0.78) * 0.45, 0, Math.sin(i * Math.PI / 2 + 0.78) * 0.45); g.add(sv); } ion.add(g); ch[key] = g; label(name, V(IX + x, ['na', 'lig'].includes(key) ? 2.35 : 1.55, 0.2), 'ion'); return g; };
+  chan('leak', CX.leak, 0x9aa7b8, 'Leakage channel');
+  const na = chan('na', CX.na, 0xffa94d, 'Voltage-gated Na⁺ channel');
   const actG = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 0.85), mat(0xff6b3d)); actG.position.set(0, 1.12, 0); na.add(actG);
   const inG = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), mat(0x7a2e8a)); inG.position.set(0, -1.6, 0.9); na.add(inG);
-  label('activation gate', V(IX - 2.2, 1.0, 0.9), 'ion'); label('inactivation gate', V(IX - 2.2, -1.75, 1.1), 'ion');
-  const kc = chan('k', 0, 0xb48cff, 'Voltage-gated K⁺ channel');
+  label('activation gate', V(IX + CX.na + 0.8, 1.0, 0.9), 'ion'); label('inactivation gate', V(IX + CX.na + 0.8, -1.75, 1.1), 'ion');
+  const kc = chan('k', CX.k, 0xb48cff, 'Voltage-gated K⁺ channel');
   const kG = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 0.85), mat(0x7b4fd6)); kG.position.set(0, -1.12, 0); kc.add(kG);
-  chan('lig', 3, 0x6fd6e3, 'Ligand-gated channel');
+  chan('lig', CX.lig, 0x6fd6e3, 'Ligand-gated channel');
   const ligSite = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(0xffe066)); ligSite.position.set(0.6, 1.45, 0); ch.lig.add(ligSite); ligSite.visible = false;
-  const pump = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 1.4), mat(0x58c08a)); pump.position.set(6, 0, 0); ion.add(pump); label('Na⁺/K⁺ pump (uses ATP)', V(IX + 6, 1.7, 0.2), 'ion');
-  label('Outside the cell', V(IX - 7.5, 3.6, 0), 'ion'); label('Inside the cell', V(IX - 7.5, -3.6, 0), 'ion'); label('Membrane (lipid bilayer)', V(IX + 7.4, 0.3, 3.2), 'ion');
+  const mc = chan('mech', CX.mech, 0xd6a06f, 'Mechanically gated channel');
+  const mG = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 0.85), mat(0xa86a3a)); mG.position.set(0, 1.12, 0); mc.add(mG);
+  const finger = new THREE.Mesh(new THREE.SphereGeometry(0.9, 20, 16), glass(0xffd9b0, 0.55)); finger.position.set(CX.mech, 4.6, 0); finger.visible = false; ion.add(finger);
+  const pump = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 1.4), mat(0x58c08a, { emissive: 0x000000 })); pump.position.set(CX.pump, 0, 0); pump.userData.key = 'pump'; ion.add(pump); label('Na⁺/K⁺ pump (uses ATP)', V(IX + CX.pump, 2.45, 0.2), 'ion');
+  label('Outside the cell', V(IX - 9.2, 3.6, 0), 'ion'); label('Inside the cell', V(IX - 9.2, -3.6, 0), 'ion'); label('Membrane (lipid bilayer)', V(IX + 8.6, 0.3, 3.2), 'ion');
   const ionM = (c) => new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 10, 8), mat(c, { emissive: c, emissiveIntensity: 0.25 }), 90);
   const naI = ionM(0xffa94d), kI = ionM(0xb48cff); ion.add(naI); ion.add(kI);
-  const naS = Array.from({ length: 90 }, (_, i) => ({ p: V(-W / 2 + rnd() * W, i < 78 ? 1.6 + rnd() * 2.4 : -1.6 - rnd() * 2.2, -Dp / 2 + rnd() * Dp), v: V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.6), mv: null }));
-  const kS = Array.from({ length: 90 }, (_, i) => ({ p: V(-W / 2 + rnd() * W, i < 78 ? -1.6 - rnd() * 2.4 : 1.6 + rnd() * 2.2, -Dp / 2 + rnd() * Dp), v: V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.6), mv: null }));
-  label('Na⁺ (mostly outside)', V(IX - 4.8, 3.9, -2.4), 'ion'); label('K⁺ (mostly inside)', V(IX + 1.5, -3.9, -2.4), 'ion');
+  const naS = Array.from({ length: 90 }, (_, i) => ({ p: V(-W / 2 + rnd() * W, i < 80 ? 1.6 + rnd() * 2.4 : -1.6 - rnd() * 2.2, -Dp / 2 + rnd() * Dp), v: V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.6), mv: null }));
+  const kS = Array.from({ length: 90 }, (_, i) => ({ p: V(-W / 2 + rnd() * W, i < 80 ? -1.6 - rnd() * 2.4 : 1.6 + rnd() * 2.2, -Dp / 2 + rnd() * Dp), v: V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.6), mv: null }));
+  const anI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.3, 1), mat(0x3a4a8a, { roughness: 0.8 }), 14); ion.add(anI);
+  for (let i = 0; i < 14; i++) { m4.makeTranslation(-W / 2 + 0.8 + rnd() * (W - 1.6), -2.2 - rnd() * 1.9, -Dp / 2 + 0.6 + rnd() * (Dp - 1.2)); anI.setMatrixAt(i, m4); }
+  [...naS, ...kS].forEach((q) => (q.p0 = q.p.clone()));
+  label('Na⁺ (mostly outside)', V(IX - 6, 3.9, -2.4), 'ion'); label('K⁺ (mostly inside)', V(IX + 1.5, -3.9, -2.4), 'ion'); label('Large anions (negative proteins, phosphate)', V(IX - 6.5, -4.3, 1.8), 'ion');
+  const CH_Q = { leak: ['leakch', 'Leakage channel'], na: ['vg', 'Voltage-gated Na⁺ channel'], k: ['k', 'Voltage-gated K⁺ channel'], lig: ['ligand', 'Ligand-gated channel'], mech: ['mech', 'Mechanically gated channel'], pump: ['pumpatp', 'Na⁺/K⁺ pump'] };
 
   // ---------------------------------------------------------- one whole neuron (placed at x = NX): soma, dendrites with inputs,
   // axon hillock / initial segment, myelinated axon segments with nodes of Ranvier, an oligodendrocyte, axon terminal and end bulbs
@@ -261,7 +293,7 @@ export function synapseView(el, studio) {
   if (matchMedia('(max-width: 640px)').matches) LB.forEach((l, i) => { if (i !== enzLbl) lblEls[i].textContent = l.name.split(' (')[0]; }); // phones: short names
 
   // ---------------------------------------------------------- state, camera glides, timelines
-  const S = { lv: 'syn', run: null, t: 0, pause: false, spd: 1, glide: null, tour: null, mode: 'A', sys: 'glu', rc: 'iono' };
+  const S = { lv: 'syn', run: null, t: 0, pause: false, spd: 1, glide: null, tour: null, mode: 'A', sys: 'glu', rc: 'iono', moved: {}, stim: 'th', press: null, marks: [], v: -70 };
   const quote = (k) => { const [ch, t] = Q[k]; qEl.innerHTML = `“${esc(t)}”<cite>${esc(SRC)}, ${ch.startsWith('Fig') ? ch : 'section ' + ch}</cite>`; };
   const go = (lv, instant) => {
     if (lv === 'brain' || lv === 'cells') { studio?.tab?.(lv === 'brain' ? 'view' : 'cells'); return; }
@@ -269,8 +301,8 @@ export function synapseView(el, studio) {
     const [p0, t] = CAM[lv], asp = cam.aspect || 1.6, p = t.clone().add(p0.clone().sub(t).multiplyScalar(Math.max(1, 1.45 / asp))); // tall phone screens: step back so the width fits
     if (instant) { cam.position.copy(p); oc.target.copy(t); } else S.glide = { p0: cam.position.clone(), t0: oc.target.clone(), p, t, s: 0 };
     tr.hidden = lv !== 'ion' && lv !== 'neuron'; stop(); quote(lv === 'neuron' ? 'soma' : lv === 'dend' ? 'neuron' : lv === 'syn' ? 'synapse' : 'rest'); stEl.textContent = lv === 'ion' ? 'At rest: −70 mV' : '';
-    el.querySelectorAll('.sy-opts').forEach((o) => (o.hidden = o.dataset.for !== lv)); card.hidden = lv !== 'syn'; applySyn();
-    if (lv === 'ion') drawTrace(0); if (lv === 'neuron') drawTrace(0, vNeuF(), neuEnd(), NEU_NOTE);
+    el.querySelectorAll('.sy-opts').forEach((o) => (o.hidden = o.dataset.for !== lv)); card.hidden = lv !== 'syn'; icard.hidden = stateEl.hidden = lv !== 'ion'; applySyn();
+    if (lv === 'ion') drawTrace(0, vIon(), 9.6, ION_NOTE); if (lv === 'neuron') drawTrace(0, vNeuF(), neuEnd(), NEU_NOTE);
   };
   // synapse: [start, end, quote key, stage text]; step 5 and 6 follow the chosen transmitter system and receptor class
   const postOf = () => X().post;
@@ -295,9 +327,17 @@ export function synapseView(el, studio) {
   // action potential, OpenStax Fig 12.24 stages; voltages only where the text gives them
   const AP = [[0, 1.6, 'rest', '1 · At rest −70 mV', -70, -70], [1.6, 3.2, 'thresh', '2 · Stimulus: depolarizes to −55 mV (threshold)', -70, -55], [3.2, 4.8, 'nagates', '3 · Na⁺ channels open: rapid rise toward +30 mV', -55, 30],
     [4.8, 6.4, 'k', '4 · Na⁺ inactivation gate closes, K⁺ channels open: repolarization', 30, -70], [6.4, 8.0, 'hyper', '5 · K⁺ keeps leaving: hyperpolarization', -70, null], [8.0, 9.6, 'pump', '6 · Back to rest; the Na⁺/K⁺ pump restores the gradients', null, -70]];
-  const stop = () => { S.run = null; S.t = 0; resetSyn(); resetIon(); resetNeu(); };
-  const fire = () => { if (S.lv === 'dend') go('syn'); resetSyn(); resetNeu(); S.run = S.lv === 'ion' ? AP : S.lv === 'neuron' ? NEU[S.mode] : synSteps(); S.t = 0; S.stage = -1; };
-  const card = el.querySelector('.sy-card');
+  // stimulus strength: strong reaches threshold sooner (time-warped stage 2), the rest of the action potential is identical (all or none)
+  const warp = (t) => (t < 1.6 ? t : t < 2.4 ? 1.6 + (t - 1.6) * 2 : t + 0.8), unwarp = (T) => (T <= 1.6 ? T : T <= 3.2 ? 1.6 + (T - 1.6) / 2 : T - 0.8);
+  const WEAK = [[0, 1.6, 'rest', '1 · At rest −70 mV'], [1.6, 2.8, 'subth', '2 · Weak stimulus: depolarizes, but stays below −55 mV'], [2.8, 4.8, 'noap', '3 · Threshold not reached: no action potential, back to rest']];
+  const apFor = () => S.stim === 'weak' ? WEAK : S.stim === 'strong' ? AP.map((st, i) => [unwarp(st[0]), unwarp(st[1]), i === 1 ? 'allnone' : st[2], i === 1 ? '2 · Strong stimulus: well past −55 mV, quickly' : st[3]]) : AP;
+  const baseT = () => (S.stim === 'strong' ? warp(S.t) : S.t);
+  const vWeak = (t) => (t < 1.6 ? -70 : t < 2.6 ? -70 + 8 * sm((t - 1.6) / 1.0) : -62 - 8 * sm((t - 2.6) / 2.2));
+  const vIon = () => (S.stim === 'weak' ? vWeak : S.stim === 'strong' ? (t) => vAt(warp(t)) : vAt);
+  const ION_NOTE = 'mV · drawn through the textbook values, not a recording';
+  const stop = () => { S.run = null; S.t = 0; S.marks = []; resetSyn(); resetIon(); resetNeu(); };
+  const fire = () => { if (S.lv === 'dend') go('syn'); resetSyn(); resetNeu(); S.marks = []; if (S.lv === 'ion') resetIon(); S.run = S.lv === 'ion' ? apFor() : S.lv === 'neuron' ? NEU[S.mode] : synSteps(); S.t = 0; S.stage = -1; };
+  const card = el.querySelector('[data-card=syn]'), icard = el.querySelector('[data-card=ion]'), stateEl = el.querySelector('.sy-state');
   function applySyn() {
     const x = X(), meta = S.rc === 'meta'; gp.visible = eff.visible = meta; enz.forEach((m) => (m.visible = x.fate === 'enzyme'));
     lblEls[enzLbl].textContent = `Enzyme in the cleft (${x.enz || 'none'})`; LB[enzLbl].w = 0;
@@ -306,6 +346,27 @@ export function synapseView(el, studio) {
   el.querySelector('[data-sys]').value = S.sys;
   el.querySelector('[data-sys]').onchange = (e) => { S.sys = e.target.value; stop(); applySyn(); quote(X().q); stEl.textContent = ''; };
   el.querySelectorAll('[data-rc]').forEach((b) => (b.onclick = () => { S.rc = b.dataset.rc; el.querySelectorAll('[data-rc]').forEach((c) => c.classList.toggle('on', c === b)); stop(); applySyn(); quote(S.rc === 'meta' ? 'meta' : 'iono'); stEl.textContent = ''; }));
+  el.querySelector('[data-stim]').onchange = (e) => { S.stim = e.target.value; stop(); quote(S.stim === 'weak' ? 'subth' : S.stim === 'strong' ? 'allnone' : 'thresh'); stEl.textContent = ''; drawTrace(0, vIon(), 9.6, ION_NOTE); };
+  el.querySelector('[data-again]').onclick = () => {
+    if (S.lv !== 'ion') return; const b = baseT();
+    if (!S.run || S.stim === 'weak' || b >= 8.0) { fire(); return; }
+    if (b < 3.2) { S.marks.push([S.t, '#9aa7b8']); quote('allnone'); stEl.textContent = 'Second stimulus: already on the way to threshold, and the action potential is all or none'; return; }
+    if (b < 6.4) { S.marks.push([S.t, '#ff6b6b']); quote('absref'); stEl.textContent = 'Second stimulus ignored: absolute refractory period (Na⁺ inactivation gate is closed)'; return; }
+    if (S.stim === 'strong') { S.marks = []; S.moved = {}; S.t = unwarp(1.6); S.stage = -1; quote('relref'); stEl.textContent = 'Relative refractory period: a strong second stimulus starts a new action potential'; return; }
+    S.marks.push([S.t, '#ffb347']); quote('relref'); stEl.textContent = 'Second stimulus too weak: relative refractory period (K⁺ still leaving). Try the strong stimulus.';
+  };
+  el.querySelector('[data-press]').onclick = () => { if (S.lv !== 'ion') return; S.press = 0; S.moved.mech = 0; quote('mech'); };
+  const showCh = (k) => { const [q, n] = CH_Q[k]; quote(q); stEl.textContent = n; };
+  icard.innerHTML = `<b>How the membrane controls ions</b> <small>click a channel in 3D, or here</small><div class="sy-chips">${Object.entries(CH_Q).map(([k, [, n]]) => `<button data-ch="${k}">${n}</button>`).join('')}</div>
+    ${['bilayer', 'select', 'sizeex', 'surface', 'anions'].map((k) => `<p class="fine">“${esc(Q[k][1])}”</p>`).join('')}<cite>${esc(SRC)}, section 12.4</cite>`;
+  icard.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => showCh(b.dataset.ch)));
+  const ray = new THREE.Raycaster(); let down = null;
+  cv.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
+  cv.addEventListener('pointerup', (e) => {
+    if (S.lv !== 'ion' || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
+    for (const hit of ray.intersectObjects([...Object.values(ch), pump], true)) { let o = hit.object; while (o && !o.userData.key) o = o.parent; if (o) { showCh(o.userData.key); return; } }
+  });
   el.querySelectorAll('[data-nm]').forEach((b) => (b.onclick = () => { S.mode = b.dataset.nm; el.querySelectorAll('[data-nm]').forEach((c) => c.classList.toggle('on', c === b)); stop(); quote(S.mode === 'A' ? 'figA' : 'figB'); stEl.textContent = ''; drawTrace(0, vNeuF(), neuEnd(), NEU_NOTE); }));
   el.querySelector('[data-fire]').onclick = fire;
   el.querySelector('[data-pause]').onclick = (e) => { S.pause = !S.pause; e.target.textContent = S.pause ? 'Resume' : 'Pause'; };
@@ -315,7 +376,7 @@ export function synapseView(el, studio) {
 
   function resetSyn() { ves.forEach((v) => { v.m.position.copy(v.home); v.m.scale.setScalar(1); v.m.visible = true; }); nt.visible = caPts.visible = naPts.visible = spike.visible = false; rec.forEach((r) => { r.material.emissive.setHex(0x2a1060); r.material.emissiveIntensity = 0.3; }); fHead.material.color.setHex(0xe7b6d4); gp.position.copy(gp0); eff.material.emissive.setHex(0x000000); cmPts.visible = false; enz.forEach((m) => m.scale.setScalar(1)); }
   function resetNeu() { inputs.forEach((x) => { x.b.material.emissive.setHex(0x000000); x.g.visible = false; }); [hill, iseg, ...nodes, ...bulbs].forEach((m) => (m.material.emissiveIntensity = 0)); apS.visible = false; }
-  function resetIon() { actG.position.y = 1.12; actG.rotation.z = 0; inG.position.set(0, -1.6, 0.9); kG.rotation.z = 0; naS.forEach((s) => (s.mv = null)); kS.forEach((s) => (s.mv = null)); ligSite.visible = false; }
+  function resetIon() { S.moved = {}; mG.rotation.z = 0; finger.visible = false; S.press = null; dimple(0); S.v = -70; actG.position.y = 1.12; actG.rotation.z = 0; inG.position.set(0, -1.6, 0.9); kG.rotation.z = 0; [...naS, ...kS].forEach((q) => { q.mv = null; q.p.copy(q.p0); }); /* every run starts from the resting layout */ ligSite.visible = false; }
   const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   function synStep(t) {
     const x = X(), post = postOf(), meta = S.rc === 'meta';
@@ -342,22 +403,41 @@ export function synapseView(el, studio) {
     for (let i = 0; i < NA; i++) { const r = rec[i % rec.length].position, f = sm((t - 6 - (i % 12) * 0.05) / 1.6); naPos.set([r.x * (1 - 0.4 * f), r.y + 0.2 - f * 1.3, r.z * (1 - 0.4 * f)], i * 3); }
     naG.attributes.position.needsUpdate = true;
   }
-  function ionStep(t, dt) {
-    const naOpen = t > 3.2 && t < 4.8, inact = t > 4.6 && t < 8.0, kOpen = t > 4.9 && t < 7.9, pumpOn = t > 8.0;
+  let dimpled = 0;
+  function dimple(f) { if (Math.abs(f - dimpled) < 0.01) return; dimpled = f; lipAt.forEach(([x, y, z], i) => { const d = Math.hypot(x - CX.mech, z); m4.makeTranslation(x, y - (d < 2.2 ? 0.45 * f * (1 - d / 2.2) : 0), z); lip.setMatrixAt(i, m4); }); lip.instanceMatrix.needsUpdate = true; }
+  const cGrey = new THREE.Color(0xc9d3e6), cNeg = new THREE.Color(0x4f8dff), cPos = new THREE.Color(0xff5c5c), cTmp = new THREE.Color();
+  function paintCharge(v, mech) {
+    lipAt.forEach(([x, y], i) => {
+      const near = Math.exp(-Math.abs(x - CX.na) / 3), loc = -70 + (v + 70) * (0.55 + 0.45 * near) + mech * 40 * Math.exp(-Math.abs(x - CX.mech) / 1.6);
+      const f = Math.max(-1, Math.min(1, (y < 0 ? loc : -loc * 0.7) / 70)); cTmp.copy(cGrey).lerp(f < 0 ? cNeg : cPos, Math.min(1, Math.abs(f) * (f < 0 ? 0.9 : 1.8))); lip.setColorAt(i, cTmp);
+    }); lip.instanceColor.needsUpdate = true;
+  }
+  const PH = (t, weak) => weak ? (t < 1.6 ? 'at rest, −70 mV' : t < 2.8 ? 'depolarizing (below threshold)' : 'back toward rest') : t < 1.6 ? 'at rest, −70 mV' : t < 3.2 ? 'depolarizing toward −55 mV' : t < 4.8 ? 'rising toward +30 mV' : t < 6.4 ? 'repolarizing' : t < 8.0 ? 'hyperpolarized' : 'back at rest, −70 mV';
+  function ionStep(t, dt, kind) {
+    const weak = kind === 'weak', ap = !weak && S.run;
+    const naOpen = ap && t > 3.2 && t < 4.8, inact = ap && t > 4.6 && t < 6.4, kOpen = ap && t > 4.9 && t < 7.9, pumpOn = !S.run || t > 8.0 || weak;
+    if (S.press != null) { S.press += dt; const f = sm(S.press / 0.8) * (1 - sm((S.press - 2.4) / 0.6)); finger.visible = S.press < 3; finger.position.y = 4.6 - 2.2 * f; dimple(f); mG.rotation.z = f > 0.5 ? -1.2 : 0; if (S.press > 3) { S.press = null; finger.visible = false; dimple(0); mG.rotation.z = 0; } }
+    const pressing = S.press != null && S.press > 0.8 && S.press < 2.4;
     actG.rotation.z = naOpen || inact ? -1.2 : 0; actG.position.y = naOpen || inact ? 1.35 : 1.12;
     inG.position.lerp(inact ? V(0, -1.05, 0) : V(0, -1.6, 0.9), 0.15);
-    kG.rotation.z = kOpen ? 1.2 : 0; ligSite.visible = t > 1.6 && t < 3.4;
-    const flow = (arr, x, down, n, tag) => { let c = arr.filter((s) => s.mv === tag).length; for (const s of arr) { if (c >= n) break; if (s.mv || (down ? s.p.y < 1 : s.p.y > -1)) continue; s.mv = tag; s.f = 0; s.a = s.p.clone(); s.b = V(x, down ? -2.3 : 2.3, (rnd() - 0.5) * 0.4); c++; } };
-    if (t > 1.6 && t < 3.2) flow(naS, 3, true, 6, 'lig');
-    if (naOpen) flow(naS, -3, true, 22, 'na');
-    if (kOpen) flow(kS, 0, false, 24, 'k');
-    if (pumpOn) { flow(naS, 6, false, 9, 'pumpNa'); flow(kS, 6, true, 6, 'pumpK'); }
-    flow(naS, -6, true, 1, 'leakNa'); flow(kS, -6, false, 1, 'leakK');
+    kG.rotation.z = kOpen ? 1.2 : 0; ligSite.visible = !!S.run && t > 1.6 && t < (weak ? 2.8 : 3.4);
+    // gated openings move a fixed number per opening (S.moved); the pump and leaks keep a small steady number moving
+    const flow = (arr, x, down, n, tag, once) => { let c = once ? S.moved[tag] || 0 : arr.filter((s) => s.mv === tag).length; for (const s of arr) { if (c >= n) break; if (s.mv || (down ? s.p.y < 1 : s.p.y > -1)) continue; s.mv = tag; s.f = 0; s.a = s.p.clone(); s.b = V(x, down ? -2.3 : 2.3, (rnd() - 0.5) * 0.4); c++; } if (once) S.moved[tag] = c; };
+    if (S.run && t > 1.6 && t < (weak ? 2.8 : 3.2)) flow(naS, CX.lig, true, weak ? 2 : 4, 'lig', 1);
+    if (naOpen) flow(naS, CX.na, true, 9, 'na', 1);
+    if (kOpen) flow(kS, CX.k, false, 9, 'k', 1);
+    if (pressing) flow(naS, CX.mech, true, 4, 'mech', 1);
+    if (pumpOn) { flow(naS, CX.pump, false, 9, 'pumpNa'); flow(kS, CX.pump, true, 6, 'pumpK'); }
+    pump.material.emissive.setHex(pumpOn ? 0x1d5a3a : 0x000000);
+    flow(naS, CX.leak, true, 1, 'leakNa'); flow(kS, CX.leak, false, 1, 'leakK');
     const upd = (arr, im) => { arr.forEach((s, i) => {
       if (s.mv) { s.f += dt * (s.mv.startsWith('leak') ? 0.25 : 0.9); const f = sm(s.f), mid = V(s.b.x, 0, 0); s.p.copy(f < 0.5 ? s.a.clone().lerp(mid.clone().setY(s.a.y > 0 ? 1.2 : -1.2), f * 2) : mid.clone().setY(s.b.y > 0 ? -1.2 : 1.2).lerp(s.b, (f - 0.5) * 2)); if (s.f >= 1) { s.mv = null; s.v.set(rnd() - 0.5, (s.b.y > 0 ? 1 : -1) * 0.4, rnd() - 0.5); } }
       else { s.p.addScaledVector(s.v, dt); const up = s.p.y > 0; if (Math.abs(s.p.y) < 1.5) { s.p.y = up ? 1.5 : -1.5; s.v.y *= -1; } if (Math.abs(s.p.y) > 4.4) { s.p.y = up ? 4.4 : -4.4; s.v.y *= -1; } if (Math.abs(s.p.x) > W / 2) s.v.x *= -1; if (Math.abs(s.p.z) > Dp / 2) s.v.z *= -1; }
       m4.makeTranslation(s.p.x, s.p.y, s.p.z); im.setMatrixAt(i, m4); }); im.instanceMatrix.needsUpdate = true; };
     upd(naS, naI); upd(kS, kI);
+    S.v = S.run ? (weak ? vWeak(t) : vAt(t)) : -70; paintCharge(S.v, pressing ? 1 : 0);
+    const o = (b) => (b ? '<b class="op">open</b>' : 'closed');
+    stateEl.innerHTML = `<b>Membrane:</b> ${PH(S.run ? t : 0, weak)}<br>Na⁺ voltage-gated: activation gate ${o(naOpen || inact)} · inactivation gate ${inact ? '<b class="cl">closed</b>' : 'open'}<br>K⁺ voltage-gated: ${o(kOpen)}<br>Ligand-gated: ${o(ligSite.visible)} · Mechanical: ${o(pressing)}<span class="sy-x"><br>Leakage: opens and closes at random<br>Na⁺/K⁺ pump: ${pumpOn ? 'working (uses ATP)' : 'working in the background'}</span>`;
   }
   function neuStep(t) {
     const B = S.mode === 'B';
@@ -378,6 +458,7 @@ export function synapseView(el, studio) {
     g.clearRect(0, 0, w, h); g.font = '10px system-ui'; g.fillStyle = 'rgba(200,210,230,.8)'; g.strokeStyle = 'rgba(200,210,230,.25)';
     for (const [v, n] of [[30, '+30'], [-55, '−55'], [-70, '−70']]) { g.beginPath(); g.moveTo(30, y(v)); g.lineTo(w - 8, y(v)); g.stroke(); g.fillText(n, 2, y(v) + 3); }
     g.fillText(note, 30, 10, w - 36);
+    if (S.lv === 'ion') S.marks.forEach(([mt, c]) => { g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(x(mt), 16); g.lineTo(x(mt), h - 6); g.stroke(); g.fillStyle = c; g.fillText('2nd', x(mt) + 2, 24); });
     g.strokeStyle = '#ffd166'; g.lineWidth = 2; g.beginPath(); for (let s = 0; s <= t; s += 0.02) { const px = x(s), py = y(vf(s)); s ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
   }
 
@@ -394,9 +475,9 @@ export function synapseView(el, studio) {
     if (S.run) {
       S.t += dt; const end = S.run[S.run.length - 1][1]; const k = S.run.findIndex((s) => S.t >= s[0] && S.t < s[1]);
       if (k >= 0 && k !== S.stage) { S.stage = k; quote(S.run[k][2]); stEl.textContent = S.run[k][3] + ' (slowed down)'; }
-      if (S.lv === 'syn') synStep(S.t); else if (S.lv === 'neuron') { neuStep(S.t); drawTrace(S.t, vNeuF(), end, NEU_NOTE); } else { ionStep(S.t, dt); drawTrace(S.t); }
-      if (S.t >= end) { if (S.run === AP) quote('time'); else if (S.lv === 'syn' && S.rc === 'meta') quote('second'); S.run = null; stEl.textContent += ' · done, press Fire again'; }
-    } else if (S.lv === 'ion') ionStep(0, dt);
+      if (S.lv === 'syn') synStep(S.t); else if (S.lv === 'neuron') { neuStep(S.t); drawTrace(S.t, vNeuF(), end, NEU_NOTE); } else { ionStep(S.stim === 'weak' ? S.t : baseT(), dt, S.stim === 'weak' ? 'weak' : 'ap'); drawTrace(S.t, vIon(), S.stim === 'strong' ? 8.8 : S.stim === 'weak' ? 4.8 : 9.6, ION_NOTE); }
+      if (S.t >= end) { if (S.lv === 'ion') quote(S.stim === 'weak' ? 'noap' : S.stim === 'strong' ? 'allnone' : 'time'); else if (S.lv === 'syn' && S.rc === 'meta') quote('second'); S.run = null; stEl.textContent += ' · done, press Fire again'; }
+    } else if (S.lv === 'ion') ionStep(0, dt, 'idle');
     oc.update(); ren.render(scene, cam);
     const r = cv.getBoundingClientRect();
     const placed = []; // greedy: a label that would overlap one already drawn waits until the view turns
