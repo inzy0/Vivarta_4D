@@ -803,3 +803,19 @@ html body header.hdr.is-floating .brand h1.vv-word { font-size: 23px; }
 :root[data-word="modern"] .vv-hero .vv-4d { font-size: .26em; }
 :root[data-word="modern"] .vv-hero .vv-name { background: linear-gradient(110deg, #fff 0%, color-mix(in srgb, var(--accent) 45%, #fff) 35%, #fff 55%, color-mix(in srgb, var(--accent3) 40%, #fff) 80%, #fff 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 .1em color-mix(in srgb, var(--accent) 50%, transparent)) drop-shadow(0 .03em .06em rgba(0, 0, 0, .25)); }
 :root:not([data-word="retro"]):not([data-word="modern"]) .vv-hero .vv-name { -webkit-mask-size: 1.6em; mask-size: 1.6em; }
+
+/* Vivarta mark (header .vv-mark): V in the theme gradient over the wordmark's red bar, inner V, two nodes, spinning dashed ring */
+.vv-mark { overflow: visible; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.brand:hover .vv-mark { transform: rotate(-8deg) scale(1.06); }
+.vv-mark .vv-mbar { fill: var(--vv-red); opacity: .9; transform-box: fill-box; transform-origin: left; animation: vv-bar-in .8s .1s cubic-bezier(.2, .7, .2, 1) both; }
+:root[data-word="retro"] .vv-mark .vv-mbar, :root[data-word="modern"] .vv-mark .vv-mbar { fill: var(--accent3); opacity: .55; }
+.vv-mark .vv-mv { stroke-dasharray: 64; animation: vv-draw 1.1s .2s cubic-bezier(.6, 0, .2, 1) both; }
+.vv-mark .vv-mv2 { opacity: .5; stroke-dasharray: 34; animation: vv-draw 1.1s .45s cubic-bezier(.6, 0, .2, 1) both; }
+.vv-mark .vv-mnode { fill: var(--text); transform-box: fill-box; transform-origin: center; animation: vv-node 2.8s ease-in-out infinite; }
+.vv-mark .vv-mnode + .vv-mnode { animation-delay: 1.4s; }
+@keyframes vv-draw { from { stroke-dashoffset: 64; } to { stroke-dashoffset: 0; } }
+@keyframes vv-node { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+:root[data-motion="off"] .vv-mark *, :root[data-motion="off"] .vv-mark { animation: none !important; transition: none; }
+.brand .mark.vv-mark { width: 44px; height: 44px; }
+html body header.hdr.is-floating .brand .mark.vv-mark { width: 32px; height: 32px; }
+@media (max-width: 720px) { .brand .mark.vv-mark { width: 38px; height: 38px; } }
