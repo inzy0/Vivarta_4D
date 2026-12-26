@@ -8,7 +8,6 @@ const sci = async (route, params = {}) => { const u = new URL(`/api/ath/sci/${ro
 const roster = async () => { const r = await fetch(new URL('/api/ath/list', location.origin)); const j = await r.json(); return j.athletes || []; };
 const LV = { act: ['bad', 'Act'], watch: ['warn', 'Watch'], info: ['', 'Info'] };
 const src = (t) => `<span class="mini" title="Source">⟶ ${esc(t)}</span>`;
-const list = (xs) => (xs && xs.length ? xs.map((x) => `<span class="pill">${esc(x)}</span>`).join(' ') : '<span class="mini">—</span>');
 const today = () => new Date().toISOString().slice(0, 10);
 const ago = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 
@@ -66,18 +65,119 @@ async function sportBio(main, args) {
 }
 
 // ================================================================= SPORT -> SPORT
+// Every explanation below is a workbook row; the page only groups and orders them. Linked rows come from the app's
+// reviewable word maps (QUAL_LINKS / INJ_LINKS / PRE_LINKS in sport_science.py), shown under "How items are linked".
+const ANAT = [['Prime movers (agonists)', 'Prime movers'], ['Synergists', 'Synergists'], ['Stabilisers / co-contractors', 'Stabilisers'], ['Tendons loaded', 'Tendons loaded'], ['Ligaments / capsule / fascia stressed', 'Ligaments / capsule stressed'], ['Joint angles & range', 'Joint angles & range'], ['Body position & line of force', 'Line of force']];
+const BUCKET = {
+  shared: ['Carries over', 'ok', (a, b) => `Already in ${a} and also asked for in ${b}: the athlete arrives with it. Keep it trained.`],
+  related_in_b: ['Related in', 'acc', (a, b) => `${b} asks for something close to what ${a} trained (the two items share a word). Adapt it rather than start from zero.`],
+  new_in_b: ['New for', 'warn', (a, b) => `${b} asks for it and ${a} did not: build it from the bottom of its progression.`],
+  only_in_a: ['Less needed in', '', (a, b) => `Trained in ${a} but not listed for ${b}: it can drop to maintenance or fade.`],
+};
+function tfCard(c) {
+  const link = c.kind === 'atlas' ? href('atlas', c.id) : c.kind === 'prog' ? href('programs', c.id) : null;
+  return `<div class="tf-card tf-${c.kind}"><div class="tf-card-h"><span class="pill">${esc(c.kind_label)}</span><b>${esc(c.id)} · ${esc(c.title)}</b>${link ? `<a class="mini" href="${link}">open →</a>` : ''}<span class="mini tf-src">⟶ ${esc(c.table)}</span></div>
+    <dl class="tf-dl">${c.fields.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+}
+function moveBody(m, a, b) {
+  const x = m.anatomy;
+  return `<p class="mini">${m.word_a ? `Found in the ${esc(a)} text as “${esc(m.word_a)}”` : `Not in the ${esc(a)} text`} · ${m.word_b ? `in the ${esc(b)} text as “${esc(m.word_b)}”` : `not in the ${esc(b)} text`}.</p>
+    <dl class="tf-dl">${ANAT.map(([k, l]) => (x[k] ? `<dt>${l}</dt><dd>${esc(x[k])}</dd>` : '')).join('')}</dl>
+    <button class="ghost-btn" data-ms="${esc(x.base)}">Play in Motion Lab</button> <a class="mini" href="${href('anatomy', x.base)}">Anatomy map →</a>`;
+}
+function itemList(kind, items, E, a, b, open = false) {
+  if (!items || !items.length) return '<p class="mini">— none</p>';
+  return items.map((it) => {
+    const e = E[kind][it];
+    if (kind === 'moves') return `<details class="tf-it" ${open ? 'open' : ''}><summary><span class="pill">${esc(it)}</span><span class="mini">what it loads</span></summary>${e ? moveBody(e, a, b) : '<p class="mini">No Anatomy_Map row.</p>'}</details>`;
+    const n = e?.cards?.length || 0;
+    return `<details class="tf-it" ${open && n ? 'open' : ''}><summary><span class="pill">${esc(it)}</span><span class="mini">${n ? `${n} linked workbook row${n === 1 ? '' : 's'}` : 'no linked workbook row yet'}</span></summary>${n ? e.cards.map(tfCard).join('') : '<p class="mini">The workbook has no program, test, science or atlas row for this item yet; it is listed as written in Sports_Demands.</p>'}</details>`;
+  }).join('');
+}
+function bucketCard(title, kind, x, E, a, b, s, intro) {
+  return `<section class="card s6 tf-bucket"><div class="card-h"><h2>${title}</h2>${src(s)}</div><p class="mini tf-intro">${intro}</p>
+    ${Object.entries(BUCKET).map(([k, [lab, cls, why]]) => `<div class="tf-row"><div class="tf-row-h"><span class="pill ${cls}">${lab}${k === 'shared' ? '' : ` ${esc(b)}`}</span><span class="mini">${(x[k] || []).length}</span></div>${itemList(kind, x[k], E, a, b)}</div>`).join('')}</section>`;
+}
+function stepHtml(n, id, title, why, body, open) {
+  return `<details class="tf-step" id="tf-step-${id}" ${open ? 'open' : ''}><summary><span class="tf-num">${n}</span><span><b>${title}</b><span class="mini tf-step-why">${why}</span></span></summary><div class="tf-step-b">${body}</div></details>`;
+}
+function weekTable(w, label) {
+  return `<div class="tf-week"><div class="card-h"><h3>${esc(label)} · ${esc(w.schedule || '—')}</h3><span class="pill">${fmt(w.total_au)} AU / week</span></div>
+    <table class="tt"><thead><tr><th>Day</th><th>Focus</th><th>AU</th><th>Intensity</th></tr></thead><tbody>${w.days.map((r) => `<tr><td>${esc(r['Day label'] || r.Day)}<div class="mini">${esc(r.Day)}</div></td><td class="mini"><b>${esc(r['Session focus'])}</b><div>${esc(r['Main content (links)'])}</div><div class="tf-reason">${esc(r.Reasoning)}</div></td><td class="num">${esc(r['Base load (AU)'])}</td><td class="mini">${esc(r.Intensity)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No template.</td></tr>'}</tbody></table></div>`;
+}
+const WU_COLS = ['0:00-2:00 Mobility', '2:00-3:30 Activation & strength', '3:30-4:30 Loading hold (isometric)', '4:30-6:30 Dynamic movement', '6:30-8:30 Pre-game movement drills', '8:30-10:00 High-intensity clearance'];
+
 async function transfer(main, args) {
-  const a = args[0] || 'Basketball', b = args[1] || 'Football (soccer)', C = await sci('compare', { a, b });
-  const block = (title, x, s) => `<section class="card s6"><div class="card-h"><h2>${title}</h2>${src(s)}</div>
-    <p><b>Carries over</b> ${list(x.shared)}</p><p><b>Related in ${esc(b)}</b> ${list(x.related_in_b)}</p><p><b>New for ${esc(b)}</b> ${list(x.new_in_b)}</p><p><b>Less needed in ${esc(b)}</b> ${list(x.only_in_a)}</p></section>`;
-  main.innerHTML = `${header('Sport → sport transfer', 'Moving an athlete between sports, or cross-training: which movements and qualities carry over, what is new, what fades, and the injury and prehab picture of the new sport.', 'PERFORMANCE')}
+  const a = args[0] || 'Basketball', b = args[1] || 'Football (soccer)', C = await sci('compare', { a, b }), E = C.explain, P = C.plan;
+  const ct = C.counts, ov = (k, label, j) => `<div class="tf-ov"><b>${label}</b><span class="tf-ovbar"><i style="width:${ct[k].distinct ? (100 * ct[k].shared) / ct[k].distinct : 0}%"></i></span><span class="mini">${ct[k].shared} shared of ${ct[k].distinct} distinct${j != null ? ` = ${j}` : ''}</span></div>`;
+  const sd = Object.fromEntries(C.side_by_side.map((r) => [r.field, r]));
+  const newB = (x) => [...(x.new_in_b || []), ...(x.related_in_b || [])];
+  const steps = [
+    ['screen', `Screen and baseline for ${esc(b)}`, `Test the athlete against ${esc(b)}'s own targets first, so every later step starts from a measured number.`,
+      `<p><b>${esc(b)} test targets</b> ${src('Sports_Demands · Elite KPI / Test Targets')}</p>
+       ${P.kpis.map((k) => `<details class="tf-it"><summary><span class="pill ${k.code ? 'acc' : ''}">${esc(k.target)}</span><span class="mini">${k.code ? `feeds gate metric ${esc(k.code)}${k.protocol ? ' · protocol below' : ''}` : 'no matching gate metric'}</span></summary>${k.protocol ? tfCard(k.protocol) : '<p class="mini">No Testing_Protocols row feeds this target.</p>'}</details>`).join('') || '<p class="mini">—</p>'}
+       ${P.atlas_b.map((x) => `<p class="mini"><b>Key tests (${esc(x.name)}, knowledge atlas):</b> ${esc(x.tests)}</p>`).join('')}`],
+    ['protect', `Protect against ${esc(b)}'s injuries`, `Injuries that are new or different in ${esc(b)}: what causes them, how to test, and the prehab programs the workbook links to them.`,
+      `<h4>Injury exposure new or related in ${esc(b)}</h4>${itemList('injuries', newB(C.injuries), E, a, b)}
+       <h4>Prehab new or related in ${esc(b)}</h4>${itemList('prehab', newB(C.prehab), E, a, b)}
+       ${C.injuries.shared.length ? `<h4>Injury exposure in both sports</h4>${itemList('injuries', C.injuries.shared, E, a, b)}` : ''}`],
+    ['keep', `Keep what carries over from ${esc(a)}`, `These are already trained. The workbook rows below say how little is needed to hold them while new work is added.`,
+      `<h4>Movements</h4>${itemList('moves', C.moves.shared, E, a, b)}<h4>Qualities</h4>${itemList('qualities', C.qualities.shared, E, a, b)}<h4>Prehab</h4>${itemList('prehab', C.prehab.shared, E, a, b)}
+       <h4>How much keeps a quality</h4>${P.maintain.map(tfCard).join('')}
+       ${P.methods_shared.length ? `<p class="mini"><b>Elite methods listed for both sports:</b> ${P.methods_shared.map(esc).join(' · ')}</p>` : ''}`],
+    ['build', `Build the qualities ${esc(b)} needs`, `New and related qualities, each with what it is, how it adapts, the evidence-based dose, its program and its test.`,
+      `${itemList('qualities', newB(C.qualities), E, a, b)}
+       ${P.methods_b.length ? `<h4>Elite methods for ${esc(b)} not listed for ${esc(a)}</h4>${src('Elite_Methods · Best Sports')}${P.methods_b.map((m) => `<details class="tf-it"><summary><span class="pill">${esc(m.Method)}</span><span class="mini">${esc(m.Category)} · evidence ${esc(m.Evidence)}</span></summary><dl class="tf-dl">${['Protocol', 'Dose', 'Mechanism', 'Readiness Criteria', 'Best Phases', 'Risks / Precautions'].map((k) => (m[k] ? `<dt>${k}</dt><dd>${esc(m[k])}</dd>` : '')).join('')}</dl></details>`).join('')}` : ''}`],
+    ['learn', `Learn the new movements, level by level`, `What each new movement loads, then ${esc(b)}'s drill ladder from the easiest level up. Each level has easier and alternative versions and the physio and S&C reason for it.`,
+      `<h4>New movements in ${esc(b)}</h4>${itemList('moves', C.moves.new_in_b, E, a, b)}
+       <h4>${esc(b)} drill ladder</h4>${src('Sport_Drills')}<ol class="tf-ladder">${P.drills.map((r) => `<li style="--c:${STAGE_COL[String(r.Level)] || 'var(--accent)'}"><div class="tf-lv">L${esc(r.Level)}</div><div><b>${esc(r['PRIMARY drill'])}</b><div class="mini">${esc(r['Level name'])} · typical phases ${esc(r['Typical phases'] || '—')}</div>
+         <dl class="tf-dl"><dt>Easier, same goal</dt><dd>${esc(r['Alt A — easier, same goal'])}</dd><dt>Different set-up</dt><dd>${esc(r['Alt B — different set-up, same demand'])}</dd><dt>Variation / perceptual</dt><dd>${esc(r['Alt C — variation / perceptual'])}</dd><dt>Physio reason</dt><dd>${esc(r['Physio justification'])}</dd><dt>S&amp;C reason</dt><dd>${esc(r['S&C justification'])}</dd></dl></div></li>`).join('') || '<li>No ladder for this sport.</li>'}</ol>`],
+    ['week', `Reshape the week`, `${esc(a)}'s weekly load shape against ${esc(b)}'s, day by day with the reason for each day, then ${esc(b)}'s 10-minute warm-up at full training.`,
+      `<p class="mini">${P.week.a.schedule === P.week.b.schedule ? `Both sports use the same schedule type (${esc(P.week.b.schedule)}), so the week keeps its shape; the content changes.` : `The schedule type changes from ${esc(P.week.a.schedule)} to ${esc(P.week.b.schedule)}: ${fmt(P.week.a.total_au)} → ${fmt(P.week.b.total_au)} AU per template week.`} Season: ${esc(sd['Season Structure']?.a || '—')} → ${esc(sd['Season Structure']?.b || '—')}.</p>
+       ${P.week.a.schedule === P.week.b.schedule ? weekTable(P.week.b, `${a} and ${b}`) : `<div class="tf-weeks">${weekTable(P.week.a, a)}${weekTable(P.week.b, b)}</div>`}
+       <h4>${esc(b)} 10-minute warm-up · phase ${esc(P.warmup.phase || '—')} ${esc(P.warmup.phase_name || '')}</h4>${src('Warmup_10min')}
+       ${P.warmup.rows.map((w) => `<details class="tf-it"><summary><span class="pill">${esc(w['Day type'])}</span><span class="mini">${esc(w['Warm-up ID'])}</span></summary><ol class="tf-wu">${WU_COLS.map((k) => `<li><span class="mini">${esc(k)}</span><div>${esc(w[k])}</div></li>`).join('')}</ol><p class="mini"><b>Pass rule:</b> ${esc(w['Clearance pass rule'])}</p><p class="mini"><b>Red flags:</b> ${esc(w["Red flags (don't progress)"])}</p></details>`).join('') || '<p class="mini">No warm-up rows.</p>'}`],
+    ['clear', `Clear for full ${esc(b)} play`, `The hardest action of the new sport is the final test. Clearance drills are those whose "Main sports" names ${esc(b)}'s family or the sport.`,
+      `<p><b>Highest-intensity action:</b> ${esc(P.highest_action.a || '—')} <span class="mini">(${esc(a)})</span> → <b>${esc(P.highest_action.b || '—')}</b> <span class="mini">(${esc(b)}, ${src('Sport_Family_Groups')})</span></p>
+       ${P.clearance.map((c) => `<details class="tf-it"><summary><span class="pill">${esc(c.id)} ${esc(c.title)}</span><span class="mini">matched “${esc(c.matched)}”</span></summary>${tfCard(c)}</details>`).join('') || '<p class="mini">No clearance drill names this sport.</p>'}
+       ${P.atlas_b.map((x) => `<p class="mini"><b>Return-to-sport specifics (${esc(x.name)}):</b> ${esc(x.rts)}</p>`).join('')}`],
+    ['fade', `What can fade`, `Trained for ${esc(a)} but not listed for ${esc(b)}. Keep any that the athlete still needs for health or another role.`,
+      `<h4>Movements</h4>${itemList('moves', C.moves.only_in_a, E, a, b)}<h4>Qualities</h4>${itemList('qualities', C.qualities.only_in_a, E, a, b)}<h4>Injury exposure that drops</h4>${itemList('injuries', C.injuries.only_in_a, E, a, b)}<h4>Prehab that drops</h4>${itemList('prehab', C.prehab.only_in_a, E, a, b)}`],
+  ];
+  main.innerHTML = `${header('Sport → sport transfer', 'Moving an athlete between sports, or cross-training: which movements and qualities carry over, what is new, what fades, and the injury and prehab picture of the new sport. Open any item for its workbook detail; the step plan below turns it into an order of work.', 'PERFORMANCE')}
     <section class="card"><div class="bar">From ${await sportSelect('tf-a', a)} to ${await sportSelect('tf-b', b)}<span class="pill ${C.family.same ? 'ok' : ''}">${C.family.same ? 'same family' : `${esc(C.family.a)} → ${esc(C.family.b)}`}</span>
-      <span class="pill acc">movement overlap ${C.overlap.base_movements ?? '—'}</span><span class="pill acc">quality overlap ${C.overlap.qualities ?? '—'}</span></div><p class="fine">${esc(C.method)}</p></section>
-    <div class="tr-grid">${block('Base movements', C.moves, 'Anatomy_Map via movement words')}${block('Physical qualities', C.qualities, 'Sports_Demands')}${block('Injury exposure', C.injuries, 'Sports_Demands')}${block('Prehab priorities', C.prehab, 'Sports_Demands')}
-      <section class="card s12"><div class="card-h"><h2>New movements in ${esc(b)}: what they load</h2>${src('Anatomy_Map')}</div><table class="tt"><thead><tr><th>Movement</th><th>Prime movers</th><th>Tendons</th><th>Joint angles</th></tr></thead><tbody>${C.new_movement_detail.map((m) => `<tr><td><b>${esc(m.base)}</b></td><td class="mini">${esc(m['Prime movers (agonists)'])}</td><td class="mini">${esc(m['Tendons loaded'])}</td><td class="mini">${esc(m['Joint angles & range'])}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">None.</td></tr>'}</tbody></table></section>
-      <section class="card s12"><div class="card-h"><h2>Side by side</h2></div><table class="tt"><thead><tr><th></th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${C.side_by_side.map((r) => `<tr><td class="mini">${esc(r.field)}</td><td class="mini">${esc(r.a)}</td><td class="mini">${esc(r.b)}</td></tr>`).join('')}</tbody></table></section>
-      <section class="card s12"><div class="card-h"><h2>Entry ladder for ${esc(b)}</h2>${src('Sport_Drills')}</div>${C.b_drills.map((r) => `<span class="pill">L${esc(r.Level)} ${esc(r['PRIMARY drill'])}</span>`).join(' ')}</section></div>`;
+      <span class="pill acc">movement overlap ${C.overlap.base_movements ?? '—'}</span><span class="pill acc">quality overlap ${C.overlap.qualities ?? '—'}</span><a class="ghost-btn" href="#tf-plan">Step-by-step plan ↓</a></div><p class="fine">${esc(C.method)}</p></section>
+    <div class="tr-grid">
+      <section class="card s12"><div class="card-h"><h2>At a glance</h2>${src('Sports_Demands · Sport_Family')}</div>
+        <div class="tf-glance">
+          <table class="tt"><thead><tr><th></th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>
+            <tr><td class="mini">Type</td><td>${esc(sd.Type?.a)}</td><td>${esc(sd.Type?.b)}</td></tr>
+            <tr><td class="mini">Energy systems</td><td>${esc(sd['Energy Systems (approx.)']?.a)}</td><td>${esc(sd['Energy Systems (approx.)']?.b)}</td></tr>
+            <tr><td class="mini">Family · week</td><td>${esc(C.family.a)} · ${esc(P.week.a.schedule)}</td><td>${esc(C.family.b)} · ${esc(P.week.b.schedule)}</td></tr>
+            <tr><td class="mini">Performer focus</td><td>${esc(sd['Ultimate-Performer Focus']?.a)}</td><td>${esc(sd['Ultimate-Performer Focus']?.b)}</td></tr></tbody></table>
+          <div>${ov('moves', 'Movements', C.overlap.base_movements)}${ov('qualities', 'Qualities', C.overlap.qualities)}${ov('injuries', 'Injuries')}${ov('prehab', 'Prehab')}
+            <p class="mini">Overlap is the share of all distinct items the two sports have in common. 1 = identical lists, 0 = nothing shared. It compares the workbook's lists, not performance.</p></div>
+        </div>
+        <div class="tf-legend">${Object.values(BUCKET).map(([lab, cls, why]) => `<div><span class="pill ${cls}">${lab}${lab === 'Carries over' ? '' : ' …'}</span><span class="mini">${esc(why(a, b))}</span></div>`).join('')}</div></section>
+      ${bucketCard('Base movements', 'moves', C.moves, E, a, b, 'Anatomy_Map via movement words', 'Movements are found from words in each sport\'s Key Movements and Unique Skills text. Open one to see the muscles, tendons, ligaments, joint angles and line of force it loads.')}
+      ${bucketCard('Physical qualities', 'qualities', C.qualities, E, a, b, 'Sports_Demands', 'Open a quality for what it is, how it adapts, the evidence-based dose, the program that trains it and the test that measures it.')}
+      ${bucketCard('Injury exposure', 'injuries', C.injuries, E, a, b, 'Sports_Demands', 'Open an injury for its mechanism, how it is assessed, the prevention or rehab program and the clearance test.')}
+      ${bucketCard('Prehab priorities', 'prehab', C.prehab, E, a, b, 'Sports_Demands', 'Open a prehab item for the program, its progression, when to advance or stop, and its evidence.')}
+      <section class="card s12" id="tf-plan"><div class="card-h"><h2>Step-by-step: ${esc(a)} → ${esc(b)}</h2><span class="mini">8 steps · open each step, then each item</span></div>
+        <div class="tf-stepnav">${steps.map(([id, t], i) => `<a href="#tf-step-${id}" data-step="${id}"><span class="tf-num">${i + 1}</span>${t}</a>`).join('')}</div>
+        ${steps.map(([id, t, w, body], i) => stepHtml(i + 1, id, t, w, body, i === 0)).join('')}
+        <details class="tf-it" style="margin-top:10px"><summary><span class="mini">How items are linked (app word map, reviewable)</span></summary><p class="mini">Each quality, injury or prehab word is matched against these patterns; every match adds its workbook rows. A missing link means no pattern matched, not that nothing exists.</p>${Object.entries(C.link_rules).map(([k, v]) => `<p class="mini"><b>${k}:</b> ${v.map((r) => `<code>${esc(r)}</code>`).join(' · ')}</p>`).join('')}</details></section>
+      <section class="card s12"><div class="card-h"><h2>Side by side</h2>${src('Sports_Demands')}</div><table class="tt"><thead><tr><th></th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${C.side_by_side.map((r) => `<tr><td class="mini">${esc(r.field)}</td><td class="mini">${esc(r.a)}</td><td class="mini">${esc(r.b)}</td></tr>`).join('')}</tbody></table></section></div>`;
   $('#tf-a').onchange = (e) => go('transfer', e.target.value, b); $('#tf-b').onchange = (e) => go('transfer', a, e.target.value);
+  main.querySelector('.bar a[href="#tf-plan"]').onclick = (e) => { e.preventDefault(); $('#tf-plan').scrollIntoView({ behavior: 'smooth' }); };
+  main.querySelectorAll('.tf-stepnav a').forEach((x) => (x.onclick = (e) => { e.preventDefault(); const d = $(`#tf-step-${x.dataset.step}`); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  main.querySelectorAll('[data-ms]').forEach((btn) => (btn.onclick = () => {
+    const name = btn.dataset.ms; location.hash = '#lab';
+    let n = 0; const t = setInterval(() => {
+      if (window.__studio?.start && window.__studio.moves().includes(name)) { clearInterval(t); window.__studio.start(name); document.querySelector('#ms-move')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      else if (++n > 120) clearInterval(t);
+    }, 500);
+  }));
 }
 
 // ================================================================= PLAYER DEVELOPMENT

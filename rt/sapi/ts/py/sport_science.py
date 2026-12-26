@@ -51,9 +51,108 @@ ATLAS_OF = {"Field Hockey": ["Field hockey"], "Rugby (union/league)": ["Rugby"],
             "Distance running": ["Athletics — distance running"], "Combat sports (MMA/Boxing)": ["Boxing", "Judo / MMA"], "Wrestling / Kushti": ["Wrestling"],
             "Baseball/Softball (throwing)": ["Baseball / softball"], "Weightlifting / Powerlifting": ["Weightlifting & powerlifting"],
             "Jumps (long/triple/high)": ["Athletics — jumps"], "Cricket": ["Cricket — fast bowling", "Cricket — batting & fielding"]}
-KPI_CODE = [(r"\bcmj\b|counter.?movement|vertical jump", "CMJ"), (r"\brsi\b|reactive strength|drop jump", "RSI"), (r"sprint|\b\d+\s?m\b.*\bs\b|\b10.?m|\b20.?m|\b30.?m|\b40", "SPR"),
-            (r"agility|505|t.?test|lane|pro.?agility|illinois", "COD"), (r"yo.?yo|vo2|beep|cooper|aerobic|6mwt|time.?trial|km", "AER"),
-            (r"hop", "HOP"), (r"1rm|squat|deadlift|bench|strength|× ?bw|x ?bw|pull.?up|grip", "STR"), (r"balance|y.?balance", "BAL")]
+KPI_CODE = [(r"max speed", "SPR"), (r"km/h|gait speed", None),  # implement / ball speeds and walking speed feed no gate metric
+            (r"\bcmj\b|counter.?movement|vertical jump", "CMJ"), (r"\brsi\b|reactive strength|drop jump", "RSI"), (r"sprint|\b\d+\s?m\b.*\bs\b|\b10.?m|\b20.?m|\b30.?m|\b40", "SPR"),
+            (r"agility|505|5-10-5|t.?test|lane|pro.?agility|illinois", "COD"), (r"yo.?yo|vo2|beep|cooper|aerobic|6mwt|time.?trial|km", "AER"),
+            (r"hop", "HOP"), (r"1rm|squat|deadlift|\bbench\b|strength|× ?bw|x ?bw|pull.?up|grip", "STR"), (r"balance|y.?balance", "BAL")]
+
+
+# Sports_Demands item (quality / injury / prehab word) -> workbook rows that explain, train, test or clear it.
+# App mapping, reviewable, shown in the UI as "linked by the app". Keys: sci = Training_Science ID, prog = Program_Library ID,
+# test = Testing_Protocols ID, clr = Clearance_Drills ID, atlas = Atlas_Topics ID. Every regex that matches adds its rows.
+QUAL_LINKS = [
+    (r"aerobic|vo2max|work capacity|running economy|\bftp\b", {"sci": ["E3", "E1", "T11"], "prog": ["CO01", "CO02"], "test": ["T13"]}),
+    (r"\brsa\b|anaerobic capacity", {"sci": ["T12", "X7"], "prog": ["CO04", "CO03"], "test": ["T13"]}),
+    (r"max speed|^sprint$", {"sci": ["T9"], "prog": ["SP02"], "test": ["T14"], "clr": ["CL27"]}),
+    (r"acceleration", {"sci": ["T9", "N19"], "prog": ["SP01"], "test": ["T14"]}),
+    (r"hamstring|^eccentric$", {"sci": ["M2", "X3"], "prog": ["PH01"], "clr": ["CL06"]}),
+    (r"reactive strength|^rsi$|tendon stiffness", {"sci": ["P1", "T8"], "prog": ["PW03", "PW06"], "test": ["T11"], "clr": ["CL17"]}),
+    (r"agility|lateral power", {"sci": ["T10", "X11"], "prog": ["SP03", "GS02"], "test": ["T15", "T16"], "clr": ["CL28"]}),
+    (r"^power$|explosive power|peak power|vertical power|take-off power|hip power|lunge power", {"sci": ["P1", "C4", "T2"], "prog": ["PW01", "PW02"], "test": ["T10"]}),
+    (r"rotational power", {"sci": ["T8"], "prog": ["PW05"]}),
+    (r"shoulder power", {"prog": ["PW04"]}),
+    (r"^strength$|max strength|relative strength|contact strength", {"sci": ["R1", "T1", "F1"], "prog": ["ST01", "ST03"], "test": ["T09"]}),
+    (r"endurance", {"sci": ["R3", "T21"], "prog": ["PH05"], "test": ["T07"], "clr": ["CL15"]}),
+    (r"mobility|flexibility|^hip$", {"sci": ["P4", "T17"], "prog": ["MB01", "MB02"], "test": ["T03"]}),
+    (r"balance|landing", {"sci": ["T20", "T22"], "prog": ["PH03", "WU04"], "test": ["T06"], "clr": ["CL10", "CL01"]}),
+    (r"grip", {"sci": ["T24", "P5"]}),
+    (r"neck|contact tolerance", {"sci": ["T25"], "prog": ["PH06"], "clr": ["CL21"]}),
+    (r"^trunk$", {"sci": ["T21"], "prog": ["PH05"], "clr": ["CL15"]}),
+    (r"^shoulder$|elbow capacity", {"prog": ["GS03", "PH04"], "clr": ["CL12"]}),
+    (r"skill|technique|streamline", {"sci": ["F2"]}),
+]
+INJ_LINKS = [
+    (r"\bacl\b|knee ligament", {"atlas": ["ORT04", "SPT07", "ANA06"], "prog": ["WU04", "WU02"], "clr": ["CL01", "CL02", "CL03", "CL25"]}),
+    (r"ankle", {"atlas": ["MSK03", "SPT12"], "prog": ["PH03", "CS07"], "clr": ["CL10", "CL11"]}),
+    (r"hamstring", {"atlas": ["SPT02", "SPT15"], "prog": ["PH01", "CS08"], "clr": ["CL04", "CL05", "CL06"]}),
+    (r"groin", {"atlas": ["MSK04", "SPT10"], "prog": ["PH02", "CS11"], "clr": ["CL07", "CL08"]}),
+    (r"patellar|knee overuse", {"atlas": ["SPT09", "SPM04"], "prog": ["PH09", "CS03"]}),
+    (r"achilles|plantar", {"atlas": ["SPM04", "SPT08"], "prog": ["PH07", "CS13"], "clr": ["CL09"]}),
+    (r"concussion|crashes|falls", {"atlas": ["SPM03", "SPT14"], "prog": ["CS15"], "clr": ["CL20"]}),
+    (r"bone stress|stress fracture|spondylolysis", {"atlas": ["SPT06", "SPT13"]}),
+    (r"dislocation|labrum", {"atlas": ["SPT17", "ORT05"], "prog": ["PH04", "WU03"], "clr": ["CL12", "CL14"]}),
+    (r"rotator cuff|swimmer|^shoulder$", {"atlas": ["ORT05", "SPT11"], "prog": ["WU03", "PH04", "CS05"], "clr": ["CL12", "CL13"]}),
+    (r"\bucl\b|elbow", {"atlas": ["SPT11", "MSK06"], "prog": ["PH04"], "clr": ["CL13"]}),
+    (r"jones|^foot$", {"atlas": ["SPT06", "SSU11"]}),
+    (r"^pfp$|^knee$|breaststroke", {"atlas": ["MSK02"], "prog": ["CS12", "PH08"], "clr": ["CL26"]}),
+    (r"back|\blbp\b", {"atlas": ["ORT03", "MSK05"], "prog": ["CS09", "PH05"], "clr": ["CL15"]}),
+    (r"^hip$", {"atlas": ["MSK04"], "prog": ["PH08"]}),
+    (r"neck", {"atlas": ["MSK05"], "prog": ["PH06"], "clr": ["CL21"]}),
+    (r"^oa$", {"atlas": ["PAT07", "GPT02"], "prog": ["CS10"]}),
+    (r"\bitb\b", {"prog": ["PH08"]}),
+    (r"oblique|side strain", {"atlas": ["SPT15"], "clr": ["CL15"]}),
+]
+PRE_LINKS = [
+    (r"nordic|^hamstring$", {"prog": ["PH01"], "sci": ["X3"], "clr": ["CL06"]}),
+    (r"copenhagen", {"prog": ["PH02"], "sci": ["X3"], "clr": ["CL08", "CL07"]}),
+    (r"fifa", {"prog": ["WU02"], "sci": ["T22"]}),
+    (r"ankle|^balance$", {"prog": ["PH03"], "clr": ["CL10"]}),
+    (r"landing|knee control", {"prog": ["WU04"], "sci": ["T22"], "clr": ["CL01", "CL26"]}),
+    (r"patellar|^knee$", {"prog": ["PH09", "CS03"], "sci": ["T23"]}),
+    (r"achilles|calf|soleus", {"prog": ["PH07"], "sci": ["T23"], "clr": ["CL09"]}),
+    (r"neck", {"prog": ["PH06"], "sci": ["T25"], "clr": ["CL21"]}),
+    (r"cuff|shoulder er|thrower|^shoulder$", {"prog": ["PH04", "WU03"], "clr": ["CL12"]}),
+    (r"scapular|shoulder stability", {"prog": ["PH10"], "clr": ["CL14"]}),
+    (r"trunk|lumbar|back extensors|^spine$|^ql$|oblique", {"prog": ["PH05"], "sci": ["T21"], "clr": ["CL15"]}),
+    (r"hip strength|^hip$", {"prog": ["PH08"]}),
+    (r"mobility|thoracic rotation|hip ir", {"prog": ["MB01"], "sci": ["P4"]}),
+    (r"knee strength", {"prog": ["CS12"], "clr": ["CL02"]}),
+    (r"red-s", {"atlas": ["OBG04", "WPT03"]}),
+    (r"workload|volume control", {"prog": ["GS05"], "atlas": ["SPM01"], "clr": ["CL18"]}),
+    (r"tackle", {"prog": ["WU06"], "clr": ["CL21"]}),
+    (r"wrist", {"sci": ["T24"]}),
+    (r"bone loading", {"atlas": ["SPT06"]}),
+]
+CARD_COLS = {  # which workbook columns each linked row shows (labels as in the sheet)
+    "sci": ("Training_Science", "ID", "Concept", ["What it is", "What it trains / adapts", "How it works (mechanism)", "Evidence-based dose", "How to use in this system", "Common mistakes", "Evidence level", "Key references"]),
+    "prog": ("Program_Library", "ID", "Program", ["Target / condition / sport", "Duration × frequency", "Progression structure", "Session template", "Advance when", "Regress / stop when", "Evidence source", "Evidence level"]),
+    "test": ("Testing_Protocols", "ID", "Test", ["Quality", "Equipment", "Protocol (step by step)", "Scoring / Calculation", "Threshold / Norm", "Reliability", "Phases Used"]),
+    "clr": ("Clearance_Drills", "ID", "Clearance drill / test", ["Region / quality", "How to do it", "Pass criterion", "When to re-test", "Red flag", "Evidence"]),
+    "atlas": ("Atlas_Topics", "ID", "Topic", ["Must remember (basics)", "Mechanism chain (cause → effect)", "Physio & sport correlation", "Assess / test / investigation", "Key numbers", "Pitfall / misconception", "Evidence / core source"]),
+}
+CARD_KIND = {"sci": "Training science", "prog": "Program", "test": "Test protocol", "clr": "Clearance test", "atlas": "Knowledge atlas"}
+
+
+def _card(kind, rid):
+    tab, key, title, cols = CARD_COLS[kind]
+    r = next((x for x in _t(tab) if str(x.get(key)) == rid), None)
+    if not r:
+        return None
+    return {"kind": kind, "kind_label": CARD_KIND[kind], "table": tab, "id": rid, "title": r.get(title, ""),
+            "fields": [[c, r[c]] for c in cols if str(r.get(c, "") or "").strip() not in ("", "—", "-")]}
+
+
+def _linked(item, rules):
+    ids, why = {}, []
+    for rx, links in rules:
+        if re.search(rx, item, re.I):
+            why.append(rx)
+            for k, v in links.items():
+                for i in v:
+                    if i not in ids.setdefault(k, []):
+                        ids[k].append(i)
+    cards = [c for k in ("atlas", "sci", "prog", "test", "clr") for i in ids.get(k, []) if (c := _card(k, i))]
+    return {"cards": cards, "rules": why}
 
 
 def _t(name):
@@ -65,7 +164,12 @@ def _words(s):
 
 
 def _items(s):
-    return [x.strip() for x in re.split(r"[,;/]|\band\b|\+", str(s or "")) if x.strip() and x.strip() not in ("—", "-")]
+    # split a Sports_Demands list; separators inside (...) stay ("balls/week"), "+" splits only with spaces ("FIFA 11+" stays whole)
+    keep = []
+    s = re.sub(r"\([^)]*\)", lambda m: keep.append(m.group(0)) or f"\x00{len(keep) - 1}\x00", str(s or ""))
+    parts = re.split(r"[,;/]|\band\b|\s\+\s", s)
+    parts = [re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], x).strip() for x in parts]
+    return [x for x in parts if x and x not in ("—", "-")]
 
 
 def _num(x):
@@ -160,14 +264,49 @@ def compare(a, b):
     fields = ["Type", "Energy Systems (approx.)", "Key Movements", "Key Physical Qualities", "Positions / Roles", "Common Injuries", "Elite KPI / Test Targets",
               "Unique Skills to Train", "Ultimate-Performer Focus", "Prehab Priorities", "Season Structure"]
     mv = split("moves")
+    qu, inj, pre = split("qualities"), split("injuries"), split("prehab")
     jac = lambda x, y: round(len(x & y) / len(x | y), 2) if x | y else None  # noqa: E731
+    cnt = lambda x, y: {"shared": len(x & y), "distinct": len(x | y)}  # noqa: E731
+    # per-item explanations: movements from Anatomy_Map (B's row when B has it, else A's), the rest from the reviewable link maps
+    bio = {**{x["base"]: x for x in pa["biomechanics"]}, **{x["base"]: x for x in pb["biomechanics"]}}
+    ma, mb = {x["base"]: x["matched"] for x in pa["biomechanics"]}, {x["base"]: x["matched"] for x in pb["biomechanics"]}
+    explain = {"moves": {m: {"anatomy": bio[m], "word_a": ma.get(m), "word_b": mb.get(m)} for m in sa["moves"] | sb["moves"] if m in bio},
+               "qualities": {q: _linked(q, QUAL_LINKS) for q in sa["qualities"] | sb["qualities"]},
+               "injuries": {q: _linked(q, INJ_LINKS) for q in sa["injuries"] | sb["injuries"]},
+               "prehab": {q: _linked(q, PRE_LINKS) for q in sa["prehab"] | sb["prehab"]}}
+    # step plan inputs, all straight from the workbook
+    tests = {r["Feeds Metric"]: r for r in _t("Testing_Protocols")}
+    kpis = [{**k, "protocol": _card("test", tests[k["code"]]["ID"]) if k["code"] in tests else None} for k in pb["kpis"]]
+    fam_b = str(pb["family"] or "")
+    toks = {t for t in re.split(r"[^a-z]+", fam_b.lower()) if len(t) > 3} | {fam_b.lower()} | {w for w in re.split(r"[^a-z]+", b.lower()) if len(w) > 3}
+    def clr_hit(r):
+        ms = str(r["Main sports"]).lower()
+        if ms == "all" or ms.startswith("all,"):
+            return "all sports"
+        return next((t for t in sorted(toks, key=len, reverse=True) if t and t in ms), None)
+    clearance = [{**_card("clr", r["ID"]), "matched": h} for r in _t("Clearance_Drills") if (h := clr_hit(r))]
+    phase_names = {r["Code"]: r["Phase Name"] for r in _t("Phase_System")}
+    full = next((r["Code"] for r in _t("Phase_System") if str(r["Code"]).startswith("6")), None)  # first phase of the top stage (6A)
+    warm = [r for r in _t("Warmup_10min") if r["Sport"] == b and r["Phase"] == full]
+    def week(p):
+        rows = p["load_template"]
+        return {"schedule": p["schedule"], "days": rows, "total_au": sum(_num(r["Base load (AU)"]) or 0 for r in rows)}
+    plan = {"kpis": kpis, "atlas_b": pb["atlas"], "atlas_a": pa["atlas"], "highest_action": {"a": pa["highest_action"], "b": pb["highest_action"]},
+            "clearance": clearance, "clearance_tokens": sorted(toks), "drills": pb["drills"], "week": {"a": week(pa), "b": week(pb)},
+            "warmup": {"phase": full, "phase_name": phase_names.get(full), "rows": warm}, "maintain": [c for c in (_card("sci", "F9"), _card("prog", "GS07")) if c],
+            "methods_b": [m for m in pb["methods"] if m not in pa["methods"]][:8], "methods_shared": [m["Method"] for m in pb["methods"] if m in pa["methods"]]}
     return {"a": a, "b": b, "side_by_side": [{"field": f, "a": pa["demands"].get(f, ""), "b": pb["demands"].get(f, "")} for f in fields],
             "family": {"a": pa["family"], "b": pb["family"], "same": pa["family"] == pb["family"]},
-            "moves": mv, "qualities": split("qualities"), "injuries": split("injuries"), "prehab": split("prehab"),
+            "moves": mv, "qualities": qu, "injuries": inj, "prehab": pre,
             "overlap": {"base_movements": jac(sa["moves"], sb["moves"]), "qualities": jac(sa["qualities"], sb["qualities"])},
+            "counts": {k: cnt(sa[k], sb[k]) for k in sa},
+            "explain": explain, "plan": plan,
             "new_movement_detail": [x for x in pb["biomechanics"] if x["base"] in mv["new_in_b"]],
             "b_drills": pb["drills"], "method": "Overlap = shared ÷ all distinct items (Jaccard). 'Related' = shares a word with an item of the other sport. "
-                                                 "Movements come from the app's keyword map onto Anatomy_Map; qualities, injuries and prehab are split from the Sports_Demands text."}
+                                                 "Movements come from the app's keyword map onto Anatomy_Map; qualities, injuries and prehab are split from the Sports_Demands text. "
+                                                 "Explanations are workbook rows (Training_Science, Program_Library, Testing_Protocols, Clearance_Drills, Atlas_Topics) "
+                                                 "linked to each item by the app's reviewable word map; the steps order them, they add no new content.",
+            "link_rules": {"qualities": [r for r, _ in QUAL_LINKS], "injuries": [r for r, _ in INJ_LINKS], "prehab": [r for r, _ in PRE_LINKS]}}
 
 
 # ---------------------------------------------------------------- player development
