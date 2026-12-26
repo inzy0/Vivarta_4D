@@ -91,7 +91,8 @@ INJ_LINKS = [
     (r"concussion|crashes|falls", {"atlas": ["SPM03", "SPT14"], "prog": ["CS15"], "clr": ["CL20"]}),
     (r"bone stress|stress fracture|spondylolysis", {"atlas": ["SPT06", "SPT13"]}),
     (r"dislocation|labrum", {"atlas": ["SPT17", "ORT05"], "prog": ["PH04", "WU03"], "clr": ["CL12", "CL14"]}),
-    (r"rotator cuff|swimmer|^shoulder$", {"atlas": ["ORT05", "SPT11"], "prog": ["WU03", "PH04", "CS05"], "clr": ["CL12", "CL13"]}),
+    (r"rotator cuff|swimmer", {"atlas": ["ORT05", "SPT11"], "prog": ["WU03", "PH04", "CS05"], "clr": ["CL12", "CL13"]}),
+    (r"^shoulder$", {"atlas": ["ORT05", "SPT17", "SPT11"], "prog": ["PH04", "WU03", "CS05"], "clr": ["CL12", "CL14"]}),  # bare "shoulder": cuff, instability and overhead
     (r"\bucl\b|elbow", {"atlas": ["SPT11", "MSK06"], "prog": ["PH04"], "clr": ["CL13"]}),
     (r"jones|^foot$", {"atlas": ["SPT06", "SSU11"]}),
     (r"^pfp$|^knee$|breaststroke", {"atlas": ["MSK02"], "prog": ["CS12", "PH08"], "clr": ["CL26"]}),
@@ -246,6 +247,55 @@ def sport_profile(s):
                         "atlas": "Atlas_Sports + Atlas_Topics", "drills": "Sport_Drills", "methods": "Elite_Methods (Best Sports)", "load": "Load_Templates"}}
 
 
+def _kpi_protocols(p):
+    tests = {r["Feeds Metric"]: r for r in _t("Testing_Protocols")}
+    return [{**k, "protocol": _card("test", tests[k["code"]]["ID"]) if k["code"] in tests else None} for k in p["kpis"]]
+
+
+def _clearance_for(sport, family):
+    """Clearance_Drills whose 'Main sports' text names the family or a word of the sport (or is just 'All')."""
+    fam = str(family or "")
+    toks = {t for t in re.split(r"[^a-z]+", fam.lower()) if len(t) > 3} | {fam.lower()} | {w for w in re.split(r"[^a-z]+", sport.lower()) if len(w) > 3}
+    def hit(r):
+        ms = str(r["Main sports"]).lower()
+        if ms == "all" or ms.startswith("all,"):
+            return "all sports"
+        return next((t for t in sorted(toks, key=len, reverse=True) if t and t in ms), None)
+    return [{**_card("clr", r["ID"]), "matched": h} for r in _t("Clearance_Drills") if (h := hit(r))], sorted(t for t in toks if t)
+
+
+def _full_phase():
+    names = {r["Code"]: r["Phase Name"] for r in _t("Phase_System")}
+    return next((c for c in names if str(c).startswith("6")), None), names  # first phase of the top stage (6A)
+
+
+def sport_detail(s):
+    """sport_profile plus per-item workbook explanations for the Sport biomechanics page (no new content)."""
+    p = sport_profile(s)
+    if p.get("error"):
+        return p
+    d = p["demands"]
+    items = {k: [q.lower() for q in _items(d[c])] for k, c in (("qualities", "Key Physical Qualities"), ("injuries", "Common Injuries"), ("prehab", "Prehab Priorities"))}
+    rules = {"qualities": QUAL_LINKS, "injuries": INJ_LINKS, "prehab": PRE_LINKS}
+    clearance, toks = _clearance_for(s, p["family"])
+    full, names = _full_phase()
+    am = {r["Base movement"]: r for r in _t("Anatomy_Map")}
+    for b in p["biomechanics"]:
+        b["Muscles involved (approx., per side)"] = am.get(b["base"], {}).get("Muscles involved (approx., per side)", "")
+        b["Region group"] = am.get(b["base"], {}).get("Region group", "")
+    for a in p["atlas"]:
+        for k in ("injury_topics", "rehab_topics", "performance_topics"):
+            a[k + "_cards"] = [c for t in a[k] if (c := _card("atlas", t["id"]))]
+    return {**p, "items": items, "explain": {k: {q: _linked(q, rules[k]) for q in v} for k, v in items.items()},
+            "kpis": _kpi_protocols(p), "clearance": clearance, "clearance_tokens": toks,
+            "warmup": {"phase": full, "phase_name": names.get(full), "rows": [r for r in _t("Warmup_10min") if r["Sport"] == s and r["Phase"] == full]},
+            "week_total_au": sum(_num(r["Base load (AU)"]) or 0 for r in p["load_template"]),
+            "link_rules": {"qualities": [r for r, _ in QUAL_LINKS], "injuries": [r for r, _ in INJ_LINKS], "prehab": [r for r, _ in PRE_LINKS]},
+            "method": "Movements come from the app's keyword map (MOVE_MAP) onto Anatomy_Map; qualities, injuries and prehab are split from the "
+                      "Sports_Demands text and linked to workbook rows (Training_Science, Program_Library, Testing_Protocols, Clearance_Drills, "
+                      "Atlas_Topics) by the app's reviewable word map. The steps order them; they add no new content."}
+
+
 def compare(a, b):
     pa, pb = sport_profile(a), sport_profile(b)
     if pa.get("error") or pb.get("error"):
@@ -275,18 +325,8 @@ def compare(a, b):
                "injuries": {q: _linked(q, INJ_LINKS) for q in sa["injuries"] | sb["injuries"]},
                "prehab": {q: _linked(q, PRE_LINKS) for q in sa["prehab"] | sb["prehab"]}}
     # step plan inputs, all straight from the workbook
-    tests = {r["Feeds Metric"]: r for r in _t("Testing_Protocols")}
-    kpis = [{**k, "protocol": _card("test", tests[k["code"]]["ID"]) if k["code"] in tests else None} for k in pb["kpis"]]
-    fam_b = str(pb["family"] or "")
-    toks = {t for t in re.split(r"[^a-z]+", fam_b.lower()) if len(t) > 3} | {fam_b.lower()} | {w for w in re.split(r"[^a-z]+", b.lower()) if len(w) > 3}
-    def clr_hit(r):
-        ms = str(r["Main sports"]).lower()
-        if ms == "all" or ms.startswith("all,"):
-            return "all sports"
-        return next((t for t in sorted(toks, key=len, reverse=True) if t and t in ms), None)
-    clearance = [{**_card("clr", r["ID"]), "matched": h} for r in _t("Clearance_Drills") if (h := clr_hit(r))]
-    phase_names = {r["Code"]: r["Phase Name"] for r in _t("Phase_System")}
-    full = next((r["Code"] for r in _t("Phase_System") if str(r["Code"]).startswith("6")), None)  # first phase of the top stage (6A)
+    kpis, clearance, toks = _kpi_protocols(pb), *_clearance_for(b, pb["family"])
+    full, phase_names = _full_phase()
     warm = [r for r in _t("Warmup_10min") if r["Sport"] == b and r["Phase"] == full]
     def week(p):
         rows = p["load_template"]
@@ -540,7 +580,7 @@ def handle_get(path, q):
     if r == "sports":
         return 200, sports()
     if r == "sport":
-        return 200, sport_profile(a("s"))
+        return 200, sport_detail(a("s"))
     if r == "compare":
         return 200, compare(a("a"), a("b"))
     if r == "player":
