@@ -172,6 +172,12 @@ const ATTACH = [
   // range; the short rotators use 1.5, because 2 creases their middle (edges stretched up to 5x at 120 deg flexion).
   [/gluteus (maximus|medius|minimus)|tensor fasciae latae|iliacus/, ['pelvis', 'femur'], 2],
   [/piriformis|gemellus (superior|inferior)|obturator (internus|externus)|quadratus femoris/, ['pelvis', 'femur'], 1.5],
+  // Thigh. Hamstrings (biceps femoris long head, semitendinosus, semimembranosus) and gracilis: ischial tuberosity / pubis
+  // -> tibia or fibula, lying along the femur, so they blend pelvis -> femur -> leg (each vertex follows its two nearest).
+  // Biceps femoris short head: femur (linea aspera) -> fibular head. Adductors and pectineus: pubis / ischium -> femur.
+  [/long head of (left|right) biceps femoris|semitendinosus|semimembranosus|gracilis/, ['pelvis', 'femur', 'leg'], 2],
+  [/short head of (left|right) biceps femoris/, ['femur', 'leg'], 2],
+  [/adductor (brevis|longus|magnus|minimus)|pectineus/, ['pelvis', 'femur'], 2],
   // psoas major: T12-L4 bodies and the L1-L5 transverse processes -> lesser trochanter (it crosses the pelvic brim)
   [/psoas major/, ['v_T12', 'v_L1', 'v_L2', 'v_L3', 'v_L4', 'v_L5', 'pelvis', 'femur'], 2],
 ];
@@ -202,16 +208,17 @@ export function buildSkin(L) {
       const thin = (P, cap) => (P.length <= cap ? P : P.filter((_, i) => i % Math.ceil(P.length / cap) === 0));
       const pts = keys.map((k) => thin(bonePts(k).filter((p) => box.containsPoint(p)), 600)); // ~1 cm spacing is enough for a weight
       if (pts.some((P) => !P.length)) continue;
-      const i1 = new Uint8Array(n), i2 = new Uint8Array(n), w = new Float32Array(n), v = V();
+      // weights over ALL the muscle's bones (inverse distance to the power pw, normalised; the 4 largest kept): with only the
+      // two nearest, a muscle along three bones (hamstrings: pelvis, femur, leg) tore where its second-nearest bone switched.
+      // With two bones this equals the old d2 / (d1 + d2) form (pw 1). pw 2: the ends hold their bone through a large range.
+      const K = Math.min(4, keys.length), ki = new Uint8Array(n * K), kw = new Float32Array(n * K), v = V(), pw = att[2] || 1;
       for (let i = 0; i < n; i++) {
         v.set(rest[3 * i], rest[3 * i + 1], rest[3 * i + 2]);
-        const ds = pts.map((P) => { let b = Infinity; for (const p of P) { const d = p.distanceToSquared(v); if (d < b) b = d; } return Math.sqrt(b); });
-        const ord = ds.map((d, j) => [d, j]).sort((a, b) => a[0] - b[0]), [d1, a] = ord[0], [d2, b] = ord[1];
-        // smooth (inverse-distance) weight: the fibres stretch evenly from origin to insertion instead of tearing near one end
-        const pw = att[2] || 1, q1 = d1 ** pw, q2 = d2 ** pw; // pw 2 (hip): the ends hold their bone more firmly through a large range
-        i1[i] = a; i2[i] = b; w[i] = q1 + q2 > 1e-12 ? q2 / (q1 + q2) : 1;
+        const ws = pts.map((P, j) => { let b = Infinity; for (const p of P) { const d = p.distanceToSquared(v); if (d < b) b = d; } return [Math.max(Math.sqrt(b), 1e-5) ** -pw, j]; });
+        ws.sort((x, y) => y[0] - x[0]); let s = 0; for (let k = 0; k < K; k++) s += ws[k][0];
+        for (let k = 0; k < K; k++) { ki[i * K + k] = ws[k][1]; kw[i * K + k] = ws[k][0] / s; }
       }
-      list.push({ m, key, orig: m.geometry, geo: m.geometry.clone(), rest, i1, i2, w, cand: keys, attach: true }); verts += n;
+      list.push({ m, key, orig: m.geometry, geo: m.geometry.clone(), rest, K, ki, kw, cand: keys, attach: true }); verts += n;
     }
   });
   const done = new Set(list.map((d) => d.m));
@@ -248,7 +255,14 @@ export function applySkin(M) {
     if (!d.m.visible) { d.stale = true; continue; }
     if (d.m.geometry !== d.geo) d.m.geometry = d.geo;
     const inv = gm.clone().invert(), rel = d.cand.map((k) => inv.clone().multiply(M.get(k) || gm)), pos = d.geo.attributes.position.array, r = d.rest;
-    for (let i = 0, n = d.w.length; i < n; i++) {
+    if (d.K) { // attachment blend: up to K bones per vertex
+      const K = d.K, ki = d.ki, kw = d.kw;
+      for (let i = 0, n = r.length / 3; i < n; i++) {
+        v.set(r[3 * i], r[3 * i + 1], r[3 * i + 2]); let x = 0, y = 0, z = 0;
+        for (let k = 0; k < K; k++) { const w = kw[i * K + k]; if (!w) continue; a.copy(v).applyMatrix4(rel[ki[i * K + k]]); x += a.x * w; y += a.y * w; z += a.z * w; }
+        pos[3 * i] = x; pos[3 * i + 1] = y; pos[3 * i + 2] = z;
+      }
+    } else for (let i = 0, n = d.w.length; i < n; i++) {
       v.set(r[3 * i], r[3 * i + 1], r[3 * i + 2]);
       a.copy(v).applyMatrix4(rel[d.i1[i]]); b.copy(v).applyMatrix4(rel[d.i2[i]]);
       const w = d.w[i]; pos[3 * i] = a.x * w + b.x * (1 - w); pos[3 * i + 1] = a.y * w + b.y * (1 - w); pos[3 * i + 2] = a.z * w + b.z * (1 - w);
