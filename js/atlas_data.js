@@ -32,7 +32,7 @@ async function load(onStatus) {
     const buf = await (await fetch(`/Vivarta_4D/rt/atlas/${L.file}`)).arrayBuffer();
     for (const p of index.parts.filter((q) => q.layer === L.key)) parts.push({ part: p, geometry: decode(buf, p) });
   }
-  // extra pack: muscles BodyParts3D 4.0 lacks (temporalis, masseter, pterygoids, rectus abdominis), from Z-Anatomy,
+  // extra pack: muscles BodyParts3D 4.0 lacks (temporalis, masseter, pterygoids, rectus abdominis, quadratus lumborum, quadratus plantae), from Z-Anatomy,
   // CC BY-SA 4.0; built by tools/z_anatomy_jaw_muscles_build.py in the same quantised frame, stored losslessly
   // compressed (see that file). Optional: the atlas works without it.
   try {
@@ -43,6 +43,17 @@ async function load(onStatus) {
       if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
       const pl = (off, n) => { const o = new Int32Array(n); for (let i = 0; i < n; i++) { const u = b[off + i] | (b[off + n + i] << 8); o[i] = u >= 32768 ? u - 65536 : u; } return o; };
       const und = (off, n) => { const d = pl(off, n), o = new Uint16Array(n); let t = 0; for (let i = 0; i < n; i++) { t = (t + d[i]) & 0xffff; o[i] = t; } return o; };
+      // 'tri1': triangles (a <= b, c; winding kept), sorted; a = running sum, b = previous b + delta when a repeats,
+      // else a + delta; c = a + delta. Three streams (each low bytes, then high bytes).
+      const tri1 = (off, t) => {
+        const da = pl(off, t), db = pl(off + 2 * t, t), dc = pl(off + 4 * t, t), o = new Uint16Array(t * 3);
+        let a = 0, pa = -1, pb = 0;
+        for (let i = 0; i < t; i++) {
+          a = (a + da[i]) & 0xffff; const bb = ((i > 0 && a === pa ? pb : a) + db[i]) & 0xffff;
+          o[i * 3] = a; o[i * 3 + 1] = bb; o[i * 3 + 2] = (a + dc[i]) & 0xffff; pa = a; pb = bb;
+        }
+        return o;
+      };
       const qOf = new Map(), idxOf = new Map();
       for (const p of x.parts) {
         const n = p.vCount, q = new Uint16Array(n * 3);
@@ -51,7 +62,7 @@ async function load(onStatus) {
           for (let a = 0; a < 3; a++) { const r = pl(p.vOff + a * 2 * n, n); for (let i = 0; i < n; i++) q[i * 3 + a] = (a === 0 ? p.cx - base[i * 3] : base[i * 3 + a]) + r[i]; }
         } else for (let a = 0; a < 3; a++) { const v = und(p.vOff + a * 2 * n, n); for (let i = 0; i < n; i++) q[i * 3 + a] = v[i]; }
         qOf.set(p.id, q);
-        if (!idxOf.has(p.iOff)) idxOf.set(p.iOff, und(p.iOff, p.iCount));
+        if (!idxOf.has(p.iOff)) idxOf.set(p.iOff, p.iCodec === 'tri1' ? tri1(p.iOff, p.iCount / 3) : und(p.iOff, p.iCount));
         if (SKIP.has(p.layer)) continue;
         p.attribution = x.attribution; p.licence = x.licence; index.parts.push(p);
         parts.push({ part: p, geometry: geom(q, idxOf.get(p.iOff)) });

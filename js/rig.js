@@ -225,6 +225,7 @@ function buildSegments(atlas, J) {
     if (!key && part.layer !== 'skeleton') {
       const sd = /left/.test(n) ? 'l' : /right/.test(n) ? 'r' : null, c = geometry.boundingSphere.center;
       if (/\b(temporalis|masseter|pterygoid)\b/.test(n)) key = 'head'; // jaw muscles ride the skull (no separate jaw joint)
+      else if (/\bquadratus plantae\b/.test(n) && sd) key = `${sd}_foot`; // sole muscle: calcaneus -> flexor digitorum longus tendon, all within the foot
       else if (/serratus|intercostal|subcostal|transversus thoracis|levator(es)? costa|pectoralis major|bronch|lung|pleura|pulmonary|lingula|trachea|thymus|mammary|breast/.test(n)) key = 'ribs';
       else if (/pectoralis minor|subscapularis|supraspinatus|infraspinatus|teres (major|minor)|subclavius|rhomboid|levator scapulae/.test(n)) key = `${sd || (c.x * atlas.anchors.leftX > 0 ? 'l' : 'r')}_girdle`;
     }
