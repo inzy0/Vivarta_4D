@@ -227,11 +227,15 @@ export function buildSkin(L) {
   return X.skin;
 }
 let skinTick = 0;
+// Cost control (measured 2026-12-27: 144 meshes, 460k vertices, 13-38 ms per call plus a 157 ms spike when every normal
+// was recomputed at once): hidden meshes are skipped and marked stale (re-blended the moment they show), and normals
+// are recomputed round-robin, a sixth of the blended meshes per call, so no single frame pays for all of them.
 export function applySkin(M) {
   if (!X?.skin) return;
-  const v = V(), a = V(), b = V();
+  const v = V(), a = V(), b = V(), done = [];
   for (const d of X.skin.list) {
     const gm = M.get(d.key); if (!gm) continue;
+    if (!d.m.visible) { d.stale = true; continue; }
     if (d.m.geometry !== d.geo) d.m.geometry = d.geo;
     const inv = gm.clone().invert(), rel = d.cand.map((k) => inv.clone().multiply(M.get(k) || gm)), pos = d.geo.attributes.position.array, r = d.rest;
     for (let i = 0, n = d.w.length; i < n; i++) {
@@ -240,6 +244,8 @@ export function applySkin(M) {
       const w = d.w[i]; pos[3 * i] = a.x * w + b.x * (1 - w); pos[3 * i + 1] = a.y * w + b.y * (1 - w); pos[3 * i + 2] = a.z * w + b.z * (1 - w);
     }
     d.geo.attributes.position.needsUpdate = true;
+    if (d.stale) { d.stale = false; d.geo.computeVertexNormals(); d.geo.computeBoundingSphere(); } // just became visible: full refresh now
+    else done.push(d);
   }
-  if (++skinTick % 6 === 0) X.skin.list.forEach((d) => { d.geo.computeVertexNormals(); d.geo.computeBoundingSphere(); });
+  const k = ++skinTick % 6; done.forEach((d, i) => { if (i % 6 === k) { d.geo.computeVertexNormals(); d.geo.computeBoundingSphere(); } });
 }

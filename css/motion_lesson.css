@@ -63,3 +63,13 @@ html[data-perf="lite"] .ml-ov { backdrop-filter: none; background: rgba(8, 12, 2
   .ml-tags > span { font-size: 10.5px; padding: 2px 6px; }
   .ml-tag em { display: none; }
 }
+
+/* combined & complex movements (js/motion_combos.js) */
+.mc-angles { min-width: 240px; max-height: 210px; overflow: auto; }
+.mc-tab { width: 100%; border-collapse: collapse; font-size: 12px; }
+.mc-tab td { padding: 2px 6px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.mc-tab tr.mv td { color: var(--text); }
+.mc-tab td:nth-child(2) { text-align: right; }
+.mc-j { font-size: 12px; margin: 0 0 8px; }
+.mc-l { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; color: var(--muted); margin-top: 2px; }
+.mc-l .ml-k { flex: none; }

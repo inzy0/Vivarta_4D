@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { labState, onLabFrame, labHooks, labDrive, commanded, labLandmarksFor, biomechState } from './motion_lab.js';
 import { poseMatrices } from './rig.js';
 import { segments, SOURCE as BSP_SOURCE } from './biomech.js';
+import { initCombos } from './motion_combos.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,13 +28,20 @@ const AG = '#ff8a3d', AN = '#4cc9f0';
 // p: commanded() key ('#' = side letter); range: [from, to] degrees; norm: rom_norms id (quoted ranges); seg: a segment the
 // movement turns (axis is read from it); J: joint centre key; jl: Joint close-up id; dist: de Leva segments carried; load: where a load sits
 const LESSONS = [
-  { id: 'sh_flex', Rj: 0.1, region: 'Arm', name: 'Shoulder flexion', p: '#ShFlex', range: [0, 150], pos: 'flexion', neg: 'extension', seg: '#_humerus', J: '#_shoulder', dj: '#_elbow', jl: 'shoulder', dist: ['upperarm', 'forearm', 'hand'], load: 'hand' },
+  { id: 'sh_flex', Rj: 0.1, region: 'Arm', name: 'Shoulder flexion / extension', p: '#ShFlex', range: [-50, 150], pos: 'flexion', neg: 'extension', seg: '#_humerus', J: '#_shoulder', dj: '#_elbow', jl: 'shoulder', dist: ['upperarm', 'forearm', 'hand'], load: 'hand' },
   { id: 'sh_abd', Rj: 0.1, region: 'Arm', name: 'Shoulder abduction', p: '#ShAbd', range: [0, 160], pos: 'abduction', neg: 'adduction', seg: '#_humerus', J: '#_shoulder', dj: '#_elbow', jl: 'shoulder', dist: ['upperarm', 'forearm', 'hand'], load: 'hand' },
+  // base: the start position the movement is measured from ('#' = side): rotation at 90° abduction with the elbow bent
+  // (the 90/90 position), horizontal abduction from 90° abduction (0 = arm out to the side, + = backward, - = across
+  // the front); measuring it from the arm pointing forward put the posterior deltoid's insertion opposite its wrap side and
+  // flipped its sign. comboOffset: combined movements drive this key from the arm pointing forward (lesson angle = value - 90)
+  { id: 'sh_rot', Rj: 0.1, region: 'Arm', name: 'Shoulder internal / external rotation', p: '#ShRot', range: [-90, 70], base: { '#ShAbd': 90, '#Elbow': 90 }, pos: 'internal rotation', neg: 'external rotation', seg: '#_humerus', J: '#_shoulder', dj: '#_elbow', jl: 'shoulder', dist: ['upperarm', 'forearm', 'hand'], load: 'hand' },
+  { id: 'sh_hz', Rj: 0.1, region: 'Arm', name: 'Shoulder horizontal abduction / adduction', p: '#ShHAbd', range: [-120, 30], base: { '#ShAbd': 90 }, comboOffset: -90, pos: 'horizontal abduction', neg: 'horizontal adduction', seg: '#_humerus', J: '#_shoulder', dj: '#_elbow', jl: 'shoulder', dist: ['upperarm', 'forearm', 'hand'], load: 'hand' },
   { id: 'elbow', Rj: 0.075, region: 'Arm', name: 'Elbow flexion', p: '#Elbow', range: [0, 130], norm: 'elbow_flex', pos: 'flexion', neg: 'extension', seg: '#_forearm', J: '#_elbow', pj: '#_shoulder', jl: 'elbow', dist: ['forearm', 'hand'], load: 'hand' },
   { id: 'wrist', Rj: 0.05, region: 'Arm', name: 'Wrist flexion / extension', p: '#Wrist', range: [-55, 65], norm: 'wrist_flex', pos: 'flexion', neg: 'extension', seg: '#_hand', J: '#_wrist', pj: '#_elbow', jl: 'wrist', dist: ['hand'], load: 'hand', forearmUp: true },
   { id: 'wrist_dev', Rj: 0.05, region: 'Arm', name: 'Wrist radial / ulnar deviation', p: '#WristDev', range: [-30, 15], norm: 'wrist_dev', pos: 'radial deviation', neg: 'ulnar deviation', seg: '#_hand', J: '#_wrist', pj: '#_elbow', jl: 'wrist', dist: ['hand'], load: 'hand' },
   { id: 'hip_flex', Rj: 0.11, R0: 0.56, region: 'Leg', name: 'Hip flexion', p: '#HipFlex', range: [-20, 90], pos: 'flexion', neg: 'extension', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
-  { id: 'hip_abd', Rj: 0.11, R0: 0.56, region: 'Leg', name: 'Hip abduction', p: '#HipAbd', range: [-10, 40], pos: 'abduction', neg: 'adduction', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
+  { id: 'hip_abd', Rj: 0.11, R0: 0.56, region: 'Leg', name: 'Hip abduction / adduction', p: '#HipAbd', range: [-25, 40], pos: 'abduction', neg: 'adduction', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
+  { id: 'hip_rot', Rj: 0.11, R0: 0.56, region: 'Leg', name: 'Hip internal / external rotation', p: '#HipRot', range: [-45, 40], base: { '#HipFlex': 90, '#Knee': 90 }, pos: 'internal rotation', neg: 'external rotation', seg: '#_femur', J: '#_hip', dj: '#_knee', jl: 'hip', dist: ['thigh', 'shank', 'foot'], load: 'ankle' },
   { id: 'knee', Rj: 0.09, R0: 0.56, region: 'Leg', name: 'Knee flexion', p: '#Knee', range: [0, 140], norm: 'knee_flex', pos: 'flexion', neg: 'extension', seg: '#_leg', J: '#_knee', pj: '#_hip', jl: 'knee', dist: ['shank', 'foot'], load: 'ankle' },
   { id: 'ankle', Rj: 0.08, R0: 0.5, region: 'Leg', name: 'Ankle dorsiflexion / plantarflexion', p: '#Ankle', range: [-45, 20], pos: 'dorsiflexion', neg: 'plantarflexion', seg: '#_foot', J: '#_ankle', pj: '#_knee', jl: 'ankle', dist: ['foot'], load: null },
   { id: 'trunk_flex', region: 'Spine', name: 'Trunk flexion / extension', p: 'trunkFlex', range: [-30, 90], norm: 'trunk_flex', pos: 'flexion', neg: 'extension', seg: 'ribs', root: 'v_L3', J: 'v_L3', jl: 'trunk', dist: ['trunk', 'head', 'upperarm', 'forearm', 'hand'], mid: true },
@@ -60,12 +68,12 @@ export function initMotionLessons() {
     <div class="ml-row"><span class="jl-seg" role="group" aria-label="Side"><button data-mlside="l">Left</button><button data-mlside="r" class="on">Right</button></span>
       <label class="ml-load">Load in the hand / at the ankle <input type="range" id="ml-load" min="0" max="20" step="0.5" value="0"> <b id="ml-loadv">0 kg</b></label></div>
     ${regions.map((rg) => `<div class="ml-grp"><b>${rg}</b><div class="ml-grid">${LESSONS.filter((x) => x.region === rg).map((x) => `<button class="ml-tile" data-ml="${x.id}"><span>${esc(x.name)}</span><small>${x.range[0]}° → ${x.range[1]}°</small></button>`).join('')}</div></div>`).join('')}
-    <div class="ml-grp"><b>Fingers &amp; forearm</b><p class="fine muted">Finger joints (MCP / PIP / DIP) move with sliders in <a href="#lab/joint-r-index" data-mljl="index">Joint close-up → Index finger</a>; forearm rotation is not a degree of freedom of this twin yet.</p></div>
+    <div class="ml-grp"><b>Fingers &amp; forearm</b><p class="fine muted">Single finger joints (MCP / PIP / DIP) move with sliders in <a href="#lab/joint-r-index" data-mljl="index">Joint close-up → Index finger</a>; forearm rotation, the shoulder blade, the foot and the whole hand are below.</p></div>
     <div class="ml-grp"><b>Find a muscle</b><div class="ml-row"><input id="ml-q" list="ml-ql" placeholder="e.g. biceps, soleus, gluteus medius"><datalist id="ml-ql"></datalist><button class="ghost-btn" id="ml-find">Show its movements</button></div><div id="ml-found" class="fine"></div></div>
     <button class="ghost-btn" id="ml-exit" hidden>✕ End lesson</button>
     <p class="fine muted" id="ml-note"></p>`;
   host.querySelectorAll('[data-ml]').forEach((b) => (b.onclick = () => start(b.dataset.ml)));
-  host.querySelectorAll('[data-mlside]').forEach((b) => (b.onclick = () => { S.side = b.dataset.mlside; host.querySelectorAll('[data-mlside]').forEach((x) => x.classList.toggle('on', x === b)); if (S.on) start(S.on.id, true); }));
+  host.querySelectorAll('[data-mlside]').forEach((b) => (b.onclick = () => { S.side = b.dataset.mlside; host.querySelectorAll('[data-mlside]').forEach((x) => x.classList.toggle('on', x === b)); if (S.on) start(S.on.id, true); const C = window.__motionCombos; if (C?.P.on) C.start(C.P.on.id); }));
   $('#ml-load').oninput = (e) => { S.load = +e.target.value; $('#ml-loadv').textContent = `${S.load} kg`; if (S.D) { computeLoad(S.D); drawAll(); } };
   $('#ml-exit').onclick = () => stop();
   $('#ml-find').onclick = () => findMuscle($('#ml-q').value);
@@ -80,17 +88,22 @@ export function initMotionLessons() {
   }
   fetch('/Vivarta_4D/rt/biomech/rom_norms.json').then((r) => (r.ok ? r.json() : null)).then((d) => { NORMS = d?.norms || {}; }).catch(() => { NORMS = {}; });
   fillMuscleList();
+  initCombos(host, { side: () => S.side, stopLesson: () => stop(), build: (Ls, k) => build(Ls, k),
+    lessonFor: (key) => { const base = /^[lr][A-Z]/.test(key) ? '#' + key.slice(1) : key; return LESSONS.find((x) => x.p === base) || null; } });
   onLabFrame(frame);
   window.__motionLesson = { S, start, stop, lessons: LESSONS, build: (id, k) => build(LESSONS.find((x) => x.id === id), k) };
   const hm = location.hash.match(/^#lab\/lesson-([a-z_]+)(?:-([lr]))?/);
   if (hm && LESSONS.some((x) => x.id === hm[1])) { if (hm[2]) S.side = hm[2]; setTimeout(() => start(hm[1]), 600); }
+  const mm = location.hash.match(/^#lab\/move-([a-z_]+)/); if (mm) setTimeout(() => window.__motionCombos?.start(mm[1]), 600);
 }
 
 const key = (s, k) => s.replace('#', k);
 const rg = (a) => (a[0] === a[1] ? `${a[0]}°` : `${a[0]}–${a[1]}°`);
 const pk = (Ls, k) => (Ls.p.startsWith('#') ? Ls.p.replace('#', k) : Ls.p);
 function poseOf(Ls, k, th) {
-  const p = { [pk(Ls, k)]: th };
+  const p = {};
+  for (const [kk, v] of Object.entries(Ls.base || {})) p[kk.replace('#', k)] = v;
+  p[pk(Ls, k)] = th;
   if (Ls.forearmUp) p[`${k}Elbow`] = 90; // wrist lessons: forearm horizontal, palm up, so gravity loads the wrist
   return p;
 }

@@ -18,13 +18,15 @@ import { buildJointMap } from './joint_map.js';
 import { MUSCLE_ACTIONS, handJoints } from './anatomy_maps.js';
 import { initExtras, applyExtras, clearExtras } from './rig_extras.js';
 import { analyse, interpret, GROUPS, SOURCE as BSP_SOURCE } from './biomech.js';
+import { initHands, setHandTarget, displayHands, clearHands, handsActive } from './hand_retarget.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const L = {
   rig: null, atlas: null, scene: null, camera: null, controls: null, renderer: null, groups: new Map(), ghost: null,
   Fref: null, FrefRest: null, calibrated: false, R: {}, M: null, W: null, src: 'none', sx: 0, sz: 0,
-  smoother: new LandmarkSmoother(33, 1.0, 1.5), depth: 2, showJ: true, showLM: true, showLabels: true,
+  // world landmarks in metres: beta 8 opens the filter during real movement (little lag), min cut-off 1 Hz holds still poses steady
+  smoother: new LandmarkSmoother(33, 1.0, 8), handSmooth: { l: new LandmarkSmoother(21, 1.5, 12), r: new LandmarkSmoother(21, 1.5, 12) }, depth: 2, showJ: true, showLM: true, showLabels: true,
   test: null, results: [], demo: null, hover: null, labelEls: [], lastFrameT: 0,
 };
 
@@ -79,14 +81,21 @@ const RENDER_HOOKS = new Set();
 export function onLabRender(fn) { RENDER_HOOKS.add(fn); return () => RENDER_HOOKS.delete(fn); }
 // js/bio_studio.js drives the twin from joint angles (the same commanded() pose model as Demo), exactly: no solver
 // round trip, so locked joints hold their angle. `lift` (cm) raises the body for flight phases.
+// Keys of js/rig_extras.js (shoulder girdle, forearm rotation, fingers, toes, subtalar joint, arch, breathing): when a pose
+// carries any of them (or _rhythm, the scapulohumeral rhythm), they are applied on top of the segment pose.
+const EXTRA_KEY = /^[lr](ScapUp|ScapElev|ScapProt|ForeRot|Grip|Fingers|Toe|FootInv|Arch)$|^(breath|pelvicFloor|_rhythm)$/;
 export function labDrive(p, t, lift = 0) {
   const R = commanded(p); const { W, M } = landmarksFrom(R);
   L.W = W; L.vis = null; L.src = 'studio'; L.R = R; L.Fref = L.FrefRest;
   L.jumpLift = lift > 0 ? { l: lift, r: lift } : null;
-  L.M = ground(M); applyMatrices(); L.meas = measure(W, R); L.lastFrameT = t;
+  L.M = ground(M);
+  const ex = Object.keys(p).some((k) => EXTRA_KEY.test(k) && p[k]);
+  if (ex) { initExtras(L); applyExtras(L.M, p, !!p._rhythm); L.driveExtras = true; } else if (L.driveExtras) { L.driveExtras = false; clearExtras(); }
+  applyMatrices(); L.meas = measure(W, R); L.lastFrameT = t;
   stepBiomech(t);
 }
 export { commanded, applyLook as labApplyLook };
+export function labClearExtras() { if (L.driveExtras) { L.driveExtras = false; clearExtras(); } }
 // js/lab_rom.js: landmarks of the twin for a commanded pose (the ROM tracker's twin test)
 export function labLandmarksFor(p) { return landmarksFrom(commanded(p)).W; }
 
@@ -205,16 +214,17 @@ function applyLook() {
   }));
   L.markers.forEach((m) => { m.visible = m.userData.marker === 'J' ? L.showJ : L.showLM; });
   if (L.focusLook) L.focusLook(); // js/joint_live.js: joint close-up keeps only that joint's structures
+  if (POSE_HOOK && L.M) { try { POSE_HOOK(L.M); } catch (e) { console.error('pose hook', e); } } // muscles just shown were skipped while hidden: blend them now
 }
 
 // Keep the lowest heel or toe on the floor: the body lowers in a squat instead of the feet lifting.
-function ground(M) {
+function ground(M, lift = L.jumpLift) {
   const keys = ['l_heel', 'r_heel', 'l_toe_tip', 'r_toe_tip', 'l_mt1_head', 'r_mt1_head'];
   const restMin = Math.min(...keys.map((k) => L.rig.LM[k]?.p.y ?? Infinity));
   const nowMin = Math.min(...keys.map((k) => posedPoint(L.rig, M, 'LM', k)?.y ?? Infinity));
   if (!Number.isFinite(restMin) || !Number.isFinite(nowMin)) return M;
   // airborne: both feet measured off the floor in the image (jump) -> raise the whole body by the smaller lift
-  const air = L.jumpLift && L.jumpLift.l > 2 && L.jumpLift.r > 2 ? Math.min(L.jumpLift.l, L.jumpLift.r) / 100 : 0;
+  const air = lift && lift.l > 2 && lift.r > 2 ? Math.min(lift.l, lift.r) / 100 : 0;
   const T = new THREE.Matrix4().makeTranslation(0, restMin - nowMin + air, 0);
   M.forEach((m) => m.premultiply(T));
   return M;
@@ -223,9 +233,15 @@ function ground(M) {
 // js/movement_studio.js: soft-tissue blending after every pose, whatever drives the twin (camera, demo, studios)
 let POSE_HOOK = null;
 export function onLabPose(fn) { POSE_HOOK = fn; }
-function applyMatrices() {
+// throttle (per-frame camera display only): soft-tissue blending runs again only after 3x its own last cost has passed,
+// so it never takes more than about a quarter of the frame time; bones still move every frame
+const HOOK_COST = { ms: 0, at: 0 };
+function applyMatrices(throttle = false) {
   L.groups.forEach((g, key) => { const m = L.M.get(key); if (m) { g.matrix.copy(m); g.matrixWorldNeedsUpdate = true; } });
-  if (POSE_HOOK) { try { POSE_HOOK(L.M); } catch (e) { console.error('pose hook', e); POSE_HOOK = null; } }
+  if (!POSE_HOOK) return;
+  const now = performance.now(); if (throttle && now - HOOK_COST.at < HOOK_COST.ms * 3) return;
+  try { POSE_HOOK(L.M); } catch (e) { console.error('pose hook', e); POSE_HOOK = null; }
+  HOOK_COST.at = now; HOOK_COST.ms = performance.now() - now;
 }
 
 // ------------------------------------------------------------------ live frames (from the camera loop)
@@ -251,8 +267,9 @@ function fingerAngles(hands, t) {
 }
 
 function onFrame(fr) {
-  if (!L.rig || L.demo || L.studio || ($('#mode-lab').hidden && $('#mode-diag').hidden && !L.mirrorAR)) return;
+  if (!L.rig || L.demo || L.studio || L.exercise || ($('#mode-lab').hidden && $('#mode-diag').hidden && !L.mirrorAR)) return;
   fingerAngles(fr.hands, fr.t);
+  handTargets(fr.hands, fr.t);
   const res = fr.pose; if (!res?.worldLandmarks?.length) return;
   const w = L.smoother.apply(res.worldLandmarks[0], fr.t);
   const vis = res.landmarks[0].map((p) => p.visibility ?? 1);
@@ -267,7 +284,7 @@ function onFrame(fr) {
   // wrist + palm from the hand tracker: its 2nd / 5th knuckles (hand points 5, 17) are the same points the twin's hand is built on
   // (2nd / 5th metacarpal heads), far steadier than the body tracker's hand points; they set wrist bend and forearm turn
   for (const [k, wr, pk, ix] of [['l', 15, 17, 19], ['r', 16, 18, 20]]) {
-    const hw = L.handW?.[k]; if (!hw || fr.t - hw.t > 0.25) continue; // frame times are in seconds
+    const hw = L.handSm?.[k] || L.handW?.[k]; if (!hw || fr.t - hw.t > 0.25) continue; // frame times are in seconds (smoothed hand points)
     const o = hw.w[0], put = (pi, hi) => { const d = hw.w[hi]; W[pi] = W[wr].clone().add(new THREE.Vector3(A.leftX * L.sx * (d.x - o.x), -(d.y - o.y), A.anterior * L.sz * -(d.z - o.z))); vis[pi] = 1; };
     put(pk, 17); put(ix, 5); vis[wr] = Math.max(vis[wr], 0.9);
   }
@@ -290,14 +307,75 @@ function step(t) {
     if (L.Fref === L.FrefRest) refineTrunk(L.rig, L.R, L.W);          // pelvis tilt + thorax solved together
     else tiltPelvis(L.R, L.R.pelvis.clone(), L.atlas.anchors);     // calibrated: apply the same lumbopelvic rhythm
   }
-  L.M = ground(poseMatrices(L.rig, L.R));
-  if (L.src === 'camera' && (L.fingers?.l || L.fingers?.r)) { initExtras(L); applyExtras(L.M, { lFingers: L.fingers.l, rFingers: L.fingers.r }, false); }
-  applyMatrices();
+  // camera: this detection is the new target; the twin glides to it every screen frame (displayStep in tick).
+  // Demo, exercises and studios are already computed per screen frame, so they pose the twin directly.
+  if (L.src === 'camera') newTarget();
+  else { L.M = ground(poseMatrices(L.rig, L.R)); applyMatrices(); }
   L.meas = measure(L.W, L.R);
   L.lastFrameT = t;
   feedRecognizer(t);
   stepBiomech(t);
   energyTick(t);
+}
+
+// ------------------------------------------------------------------ display: continuous motion between detections
+// Detection arrives 15-30 times a second; the screen draws 60+. Each detection sets a target rotation per segment, and
+// every screen frame the displayed rotation glides toward it:
+//  - the glide time adapts to speed (about 15 ms when the limb moves fast, about 60 ms when it is still), so fast
+//    movement is followed at once and a held pose does not shimmer;
+//  - the target is carried forward by the segment's measured angular velocity for at most one detection interval,
+//    which hides most of the detection delay (a short constant-velocity guess, never fed into any measurement).
+// Measurements, angles, tests and biomechanics always use the detected pose itself, not this display.
+const DISP = { R: {}, w: {}, prev: {}, prevWall: 0, tgtWall: 0, lastWall: 0, lift: null };
+function newTarget() {
+  const now = performance.now(), dtT = (now - DISP.prevWall) / 1000, d = new THREE.Quaternion();
+  for (const [k, q] of Object.entries(L.R)) {
+    const p = DISP.prev[k];
+    if (p && dtT > 0.005 && dtT < 0.25) {
+      d.copy(q).multiply(p.clone().invert()); if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w);
+      const ang = 2 * Math.acos(Math.min(1, d.w)), s = Math.sqrt(Math.max(0, 1 - d.w * d.w));
+      const w = s > 1e-6 ? new THREE.Vector3(d.x / s, d.y / s, d.z / s).multiplyScalar(ang / dtT) : new THREE.Vector3();
+      DISP.w[k] = (DISP.w[k] || new THREE.Vector3()).lerp(w, 0.5);
+    } else DISP.w[k] = new THREE.Vector3();
+    DISP.prev[k] = q.clone();
+  }
+  DISP.prevWall = DISP.tgtWall = now;
+}
+const camDriven = () => !L.demo && !L.studio && !L.exercise && ((L.src === 'camera' && performance.now() - DISP.tgtWall < 3000) || handsActive());
+function displayStep(now) {
+  const gap = now - DISP.lastWall, dt = Math.min(0.1, Math.max(0, gap / 1000)); DISP.lastWall = now;
+  const snap = gap > 500; // first frame or after a pause: no glide from a stale pose
+  // look-ahead: time since the detection plus 30 ms (covers the glide and part of the detection delay), at most 70 ms.
+  // Simulated at 30 detections/s with 60 ms delay: delay seen 67 -> 50 ms, 2.7-4x smoother; a very fast flick that stops
+  // dead overshoots briefly (about 16 deg for 90 deg in 0.25 s). Larger values cut delay further but bounce more.
+  const h = Math.min((now - DISP.tgtWall) / 1000 + 0.03, 0.07), q = new THREE.Quaternion();
+  for (const [k, tgt] of Object.entries(L.R)) {
+    const cur = DISP.R[k];
+    if (!cur || snap) { DISP.R[k] = tgt.clone(); continue; }
+    const w = DISP.w[k], sp = w ? w.length() : 0; // rad/s
+    let goal = tgt;
+    if (sp > 0.4) goal = q.setFromAxisAngle(w.clone().normalize(), Math.min(sp * h, 0.35)).multiply(tgt);
+    cur.slerp(goal, 1 - Math.exp(-dt / (0.015 + 0.045 * Math.exp(-sp / 2.5))));
+  }
+  for (const k of Object.keys(DISP.R)) if (!L.R[k]) delete DISP.R[k];
+  const jl = L.jumpLift; // flight height: same glide
+  if (!jl) DISP.lift = null; else if (!DISP.lift || snap) DISP.lift = { ...jl }; else for (const s of ['l', 'r']) DISP.lift[s] += (1 - Math.exp(-dt / 0.03)) * (jl[s] - DISP.lift[s]);
+  L.M = ground(poseMatrices(L.rig, DISP.R), DISP.lift);
+  displayHands(dt);
+  applyMatrices(true);
+}
+// hands: smoothed tracker points, in the twin's axes, set each hand's bone targets (js/hand_retarget.js)
+function handTargets(hands, t) {
+  if (!hands?.length) return;
+  initHands(L);
+  const A = L.atlas.anchors, sx = L.sx || 1, sz = L.sz || 1; // before the body sets the axes: the unmirrored camera default
+  L.handSm = L.handSm || {};
+  for (const h of hands) {
+    if (!h.world || (h.side !== 'L' && h.side !== 'R')) continue;
+    const k = h.side === 'L' ? 'l' : 'r', w = L.handSmooth[k].apply(h.world, t);
+    L.handSm[k] = { w, t };
+    setHandTarget(k, w.map((p) => new THREE.Vector3(A.leftX * sx * p.x, -p.y, A.anterior * sz * -p.z)));
+  }
 }
 
 // ------------------------------------------------------------------ jumps: vertical travel from the image
@@ -415,6 +493,8 @@ let uiT = 0;
 function tick(now) {
   if ($('#mode-lab').hidden) return;
   if (L.studio) L.studio.step(now / 1000); else if (L.exercise) exerciseStep(now / 1000); else if (L.demo) demoStep(now / 1000);
+  if (camDriven()) { displayStep(now); L.handsOwned = true; }
+  else if (L.handsOwned) { L.handsOwned = false; clearHands(); } // demo / studio / exercise takes over: hands back to reference
   if ($('#lab-autorot').checked) { const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.004); L.camera.position.sub(L.controls.target).applyQuaternion(q).add(L.controls.target); }
   L.pc?.tick(); L.controls.update();
   for (const f of FRAME_HOOKS) { try { f(now / 1000); } catch (e) { console.error('lab frame hook', e); } }
@@ -467,7 +547,7 @@ function updatePanels(t) {
   renderBiomech();
   // sync table: tracked vs twin
   const live = L.src !== 'none' && t - L.lastFrameT < 1.0;
-  $('#lab-src').textContent = L.demo ? 'Demo motion (synthetic)' : live ? `Camera${L.calibrated ? ' · calibrated' : ' · not calibrated (using reference stance)'}` : 'No live input';
+  $('#lab-src').textContent = L.demo ? 'Demo motion (synthetic)' : !live && handsActive() ? 'Camera · hands only (step back to bring the body in)' : live ? `Camera${L.calibrated ? ' · calibrated' : ' · not calibrated (using reference stance)'}` : 'No live input';
   if (L.meas && L.M) {
     const tw = twinAngles(); const m = L.meas;
     const rows = [['L elbow flexion', m.l_elbow, tw.l_elbow], ['R elbow flexion', m.r_elbow, tw.r_elbow], ['L knee flexion', m.l_knee, tw.l_knee], ['R knee flexion', m.r_knee, tw.r_knee],
@@ -504,16 +584,21 @@ function commanded(p) {
   const base = rot(up, p.pelvisRot || 0).multiply(rot(ant, p.pelvisObl || 0));
   const trunkAxis = up.clone().cross(ant); // takes 'up' toward anterior: forward flexion
   R.thorax = base.clone().multiply(rot(up, p.trunkRot || 0)).multiply(rot(trunkAxis, p.trunkFlex || 0)).multiply(rot(ant, p.trunkSide || 0));
-  R.pelvis = base.clone().multiply(rot(trunkAxis, LUMBOPELVIC_ALPHA * (p.trunkFlex || 0))); // same lumbopelvic rhythm as the solver
+  // pelvisTilt: + = anterior tilt (top of the pelvis forward) with thighs and thorax held, so the hips and lumbar spine take it
+  R.pelvis = base.clone().multiply(rot(trunkAxis, LUMBOPELVIC_ALPHA * (p.trunkFlex || 0) + (p.pelvisTilt || 0))); // same lumbopelvic rhythm as the solver
   R.head = R.thorax.clone().multiply(rot(up, p.neckRot || 0)).multiply(rot(ant, p.neckSide || 0)).multiply(rot(trunkAxis, p.neckFlex || 0));
   for (const k of ['l', 'r']) {
     const s = k === 'l' ? 1 : -1, latS = lat.clone().multiplyScalar(s);
     const abdAxis = down.clone().cross(latS);
-    const hum = R.thorax.clone().multiply(rot(abdAxis, p[`${k}ShAbd`] || 0)).multiply(rot(flexAxis, p[`${k}ShFlex`] || 0));
+    // long-axis rotation, + = internal: about the axis that turns the anterior surface toward the midline (ant x medial),
+    // applied in the segment's own frame so it follows flexion / abduction; horizontal abduction, + = arm moves outward
+    // in the transverse plane (about the thorax's vertical axis, ant -> lateral), from the arm pointing forward
+    const irAxis = ant.clone().cross(latS.clone().negate()), hAbdAxis = ant.clone().cross(latS);
+    const hum = R.thorax.clone().multiply(rot(hAbdAxis, p[`${k}ShHAbd`] || 0)).multiply(rot(abdAxis, p[`${k}ShAbd`] || 0)).multiply(rot(flexAxis, p[`${k}ShFlex`] || 0)).multiply(rot(irAxis, p[`${k}ShRot`] || 0));
     R[`${k}_humerus`] = hum;
     R[`${k}_forearm`] = hum.clone().multiply(rot(flexAxis, p[`${k}Elbow`] || 0));
     R[`${k}_hand`] = R[`${k}_forearm`].clone().multiply(rot(flexAxis, p[`${k}Wrist`] || 0)).multiply(rot(abdAxis, p[`${k}WristDev`] || 0)); // wrist: flexion +, radial deviation + (js/motion_lesson.js); 0 = neutral
-    const fem = base.clone().multiply(rot(flexAxis, p[`${k}HipFlex`] || 0)).multiply(rot(abdAxis, p[`${k}HipAbd`] || 0)); // thigh angle vs vertical
+    const fem = base.clone().multiply(rot(flexAxis, p[`${k}HipFlex`] || 0)).multiply(rot(abdAxis, p[`${k}HipAbd`] || 0)).multiply(rot(irAxis, p[`${k}HipRot`] || 0)); // thigh angle vs vertical; + rotation = internal
     R[`${k}_femur`] = fem;
     R[`${k}_leg`] = fem.clone().multiply(rot(flexAxis, -(p[`${k}Knee`] || 0)));
     R[`${k}_foot`] = R[`${k}_leg`].clone().multiply(rot(flexAxis, p[`${k}Ankle`] || 0)); // foot (anterior) toward up: dorsiflexion
@@ -610,7 +695,7 @@ function setupUI() {
   $('#lab-show-labels').onchange = (e) => { L.showLabels = e.target.checked; };
   $('#lab-ghost').onchange = (e) => { L.ghost.visible = e.target.checked; };
   $('#lab-cam-stop').onclick = () => stopMirror();
-  window.addEventListener('camera-off', () => { if (L.fingers && !L.studio) { L.fingers = null; clearExtras(); } const v = $('#lab-video'); if (v) { v.pause(); v.srcObject = null; } });
+  window.addEventListener('camera-off', () => { clearHands(); if (L.fingers && !L.studio) { L.fingers = null; clearExtras(); } const v = $('#lab-video'); if (v) { v.pause(); v.srcObject = null; } });
   $('#lab-cam').onclick = async () => { L.studio?.stop(); await startMirror(); extern.pose = true; extern.hands = true; const v = $('#lab-video'); v.srcObject = $('#cam').srcObject; v.play().catch(() => {}); L.demo = null; $('#lab-demo').textContent = 'Demo motion'; $('#lab-demo-name').textContent = ''; };
   $('#lab-calib').onclick = calibrate;
   $('#lab-demo').onclick = () => { L.studio?.stop(); L.demo = L.demo ? null : true; $('#lab-demo').textContent = L.demo ? 'Stop demo' : 'Demo motion'; if (!L.demo) { $('#lab-demo-name').textContent = ''; } };

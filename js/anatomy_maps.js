@@ -160,6 +160,42 @@ export const MUSCLE_ACTIONS = {
     { m: 'Flexor digitorum superficialis', ...B(458) }, { m: 'Flexor digitorum profundus', ...B(458) }] },
   finger_extension: { label: 'Finger extension', anta: 'finger_flexion', muscles: [
     { m: 'Extensor digitorum', ...B(458) }] },
+  // Added 2026-12-27 for the Movement lessons (motions the lesson engine cannot measure from the model). Standard anatomy,
+  // grade U: not yet checked against a source in this build. `re` matches the model's mesh names.
+  forearm_pronation: { label: 'Forearm pronation', anta: 'forearm_supination', muscles: [
+    { m: 'Pronator teres', re: /pronator teres/, ...U }, { m: 'Pronator quadratus', re: /pronator quadratus/, ...U }] },
+  forearm_supination: { label: 'Forearm supination', anta: 'forearm_pronation', muscles: [
+    { m: 'Supinator', re: /\bsupinator\b/, ...U }, { m: 'Biceps brachii', re: /biceps brachii/, ...U }] },
+  scap_elevation: { label: 'Scapular elevation', anta: 'scap_depression', muscles: [
+    { m: 'Trapezius (upper, descending part)', re: /descending part of .*trapezius/, ...U }, { m: 'Levator scapulae', re: /levator scapulae/, ...U }, { m: 'Rhomboid major and minor', re: /rhomboid/, ...U }] },
+  scap_depression: { label: 'Scapular depression', anta: 'scap_elevation', muscles: [
+    { m: 'Trapezius (lower, ascending part)', re: /ascending part of .*trapezius/, ...U }, { m: 'Pectoralis minor', re: /pectoralis minor/, ...U }, { m: 'Subclavius', re: /subclavius/, ...U }] },
+  scap_protraction: { label: 'Scapular protraction', anta: 'scap_retraction', muscles: [
+    { m: 'Serratus anterior', re: /serratus anterior/, ...U }, { m: 'Pectoralis minor', re: /pectoralis minor/, ...U }] },
+  scap_retraction: { label: 'Scapular retraction', anta: 'scap_protraction', muscles: [
+    { m: 'Rhomboid major and minor', re: /rhomboid/, ...U }, { m: 'Trapezius (middle, transverse part)', re: /transverse part of .*trapezius/, ...U }] },
+  scap_upward_rotation: { label: 'Scapular upward rotation', anta: 'scap_downward_rotation', muscles: [
+    { m: 'Trapezius (upper and lower parts)', re: /(descending|ascending) part of .*trapezius/, ...U }, { m: 'Serratus anterior', re: /serratus anterior/, ...U }] },
+  scap_downward_rotation: { label: 'Scapular downward rotation', anta: 'scap_upward_rotation', muscles: [
+    { m: 'Rhomboid major and minor', re: /rhomboid/, ...U }, { m: 'Levator scapulae', re: /levator scapulae/, ...U }, { m: 'Pectoralis minor', re: /pectoralis minor/, ...U }] },
+  foot_inversion: { label: 'Foot inversion', anta: 'foot_eversion', muscles: [
+    { m: 'Tibialis posterior', re: /tibialis posterior/, ...U }, { m: 'Tibialis anterior', re: /tibialis anterior/, ...U }] },
+  foot_eversion: { label: 'Foot eversion', anta: 'foot_inversion', muscles: [
+    { m: 'Fibularis longus', re: /fibularis longus/, ...U }, { m: 'Fibularis brevis', re: /fibularis brevis/, ...U }, { m: 'Fibularis tertius', re: /fibularis tertius/, ...U }] },
+  toe_flexion: { label: 'Toe flexion', anta: 'toe_extension', muscles: [
+    { m: 'Flexor digitorum longus', re: /flexor digitorum longus/, ...U }, { m: 'Flexor hallucis longus', re: /flexor hallucis longus/, ...U }, { m: 'Flexor digitorum brevis', re: /flexor digitorum brevis/, ...U }] },
+  toe_extension: { label: 'Toe extension', anta: 'toe_flexion', muscles: [
+    { m: 'Extensor digitorum longus', re: /extensor digitorum longus/, ...U }, { m: 'Extensor hallucis longus', re: /extensor hallucis longus/, ...U }, { m: 'Extensor digitorum brevis', re: /extensor digitorum brevis/, ...U }] },
+  arch_rise: { label: 'Arch rise (short foot)', anta: null, muscles: [
+    { m: 'Abductor hallucis', re: /abductor hallucis/, ...U }, { m: 'Flexor digitorum brevis', re: /flexor digitorum brevis/, ...U }, { m: 'Tibialis posterior', re: /tibialis posterior/, ...U }] },
+  pelvis_anterior_tilt: { label: 'Anterior pelvic tilt', anta: 'pelvis_posterior_tilt', muscles: [
+    { m: 'Iliopsoas (iliacus, psoas major)', re: /\biliacus\b|psoas major/, ...U }, { m: 'Rectus femoris', re: /rectus femoris/, ...U }, { m: 'Erector spinae (lumbar)', re: /iliocostalis lumborum|longissimus thoracis/, ...U }] },
+  pelvis_posterior_tilt: { label: 'Posterior pelvic tilt', anta: 'pelvis_anterior_tilt', muscles: [
+    { m: 'Rectus abdominis', re: /rectus abdominis/, ...U }, { m: 'Gluteus maximus', re: /gluteus maximus/, ...U }, { m: 'Hamstrings', re: /biceps femoris|semitendinosus|semimembranosus/, ...U }] },
+  inspiration: { label: 'Quiet inspiration', anta: null, muscles: [
+    { m: 'Diaphragm', re: /^diaphragm$/, ...U }, { m: 'External intercostals', re: /external intercostal/, ...U }] },
+  grip: { label: 'Grip (finger flexion)', anta: 'finger_extension', muscles: [
+    { m: 'Flexor digitorum superficialis', re: /flexor digitorum superficialis/, ...B(458) }, { m: 'Flexor digitorum profundus', re: /flexor digitorum profundus/, ...B(458) }] },
 };
 
 // Joints measured from the pose model: id -> definition used by kinematics.js.
