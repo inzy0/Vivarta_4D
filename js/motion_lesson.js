@@ -18,6 +18,7 @@ import { labState, onLabFrame, labHooks, labDrive, commanded, labLandmarksFor, b
 import { poseMatrices } from './rig.js';
 import { segments, SOURCE as BSP_SOURCE } from './biomech.js';
 import { initCombos } from './motion_combos.js';
+import { initTriggerPoints } from './trigger_points.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -90,6 +91,7 @@ export function initMotionLessons() {
   fillMuscleList();
   initCombos(host, { side: () => S.side, stopLesson: () => stop(), build: (Ls, k) => build(Ls, k),
     lessonFor: (key) => { const base = /^[lr][A-Z]/.test(key) ? '#' + key.slice(1) : key; return LESSONS.find((x) => x.p === base) || null; } });
+  initTriggerPoints(host, { stopLesson: () => stop() });
   onLabFrame(frame);
   window.__motionLesson = { S, start, stop, lessons: LESSONS, build: (id, k) => build(LESSONS.find((x) => x.id === id), k) };
   const hm = location.hash.match(/^#lab\/lesson-([a-z_]+)(?:-([lr]))?/);

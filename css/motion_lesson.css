@@ -73,3 +73,21 @@ html[data-perf="lite"] .ml-ov { backdrop-filter: none; background: rgba(8, 12, 2
 .mc-j { font-size: 12px; margin: 0 0 8px; }
 .mc-l { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; color: var(--muted); margin-top: 2px; }
 .mc-l .ml-k { flex: none; }
+
+/* pain locator (js/trigger_points.js) */
+.tp-side { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px; }
+.tp-side .ghost-btn.on, .tp-chip.on { border-color: #ff2d55; color: var(--text); background: rgba(255, 45, 85, 0.14); }
+.tp-area { margin: 6px 0; }
+.tp-area > small { color: var(--muted); display: block; margin-bottom: 3px; }
+.tp-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tp-chip { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line, #2a3b55); background: transparent; color: var(--muted); cursor: pointer; }
+.tp-chip:hover { color: var(--text); }
+.tp-bymus { margin-top: 6px; }
+.tp-legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 8px; }
+.tp-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+.tp-list { display: grid; gap: 8px; max-height: 340px; overflow: auto; }
+.tp-row { border-left: 2px solid var(--line, #2a3b55); padding: 2px 0 2px 8px; font-size: 12.5px; }
+.tp-q { margin: 3px 0; font-style: italic; color: var(--text); font-size: 12.5px; }
+.tp-cav, .tp-ev, .tp-refs { margin-top: 8px; font-size: 12.5px; }
+.tp-cav ul { margin: 4px 0 0 16px; padding: 0; }
+.tp-refs ol { margin: 4px 0 0 18px; padding: 0; }
