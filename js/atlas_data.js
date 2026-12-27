@@ -32,18 +32,36 @@ async function load(onStatus) {
     const buf = await (await fetch(`/Vivarta_4D/rt/atlas/${L.file}`)).arrayBuffer();
     for (const p of index.parts.filter((q) => q.layer === L.key)) parts.push({ part: p, geometry: decode(buf, p) });
   }
-  // extra pack: structures BodyParts3D 4.0 lacks (temporalis, masseter), from Z-Anatomy, CC BY-SA 4.0; built by
-  // tools/z_anatomy_jaw_muscles_build.py in the same quantised frame. Optional: the atlas works without it.
+  // extra pack: muscles BodyParts3D 4.0 lacks (temporalis, masseter, pterygoids, rectus abdominis), from Z-Anatomy,
+  // CC BY-SA 4.0; built by tools/z_anatomy_jaw_muscles_build.py in the same quantised frame, stored losslessly
+  // compressed (see that file). Optional: the atlas works without it.
   try {
     const xr = await fetch('/Vivarta_4D/rt/atlas/zextra.json');
     if (xr.ok) {
-      const x = await xr.json(), buf = await (await fetch(`/Vivarta_4D/rt/atlas/${x.file}`)).arrayBuffer();
-      for (const p of x.parts) { if (SKIP.has(p.layer)) continue; p.attribution = x.attribution; p.licence = x.licence; index.parts.push(p); parts.push({ part: p, geometry: decode(buf, p) }); const ly = index.layers.find((l) => l.key === p.layer); if (ly) ly.parts += 1; }
+      const x = await xr.json();
+      let b = new Uint8Array(await (await fetch(`/Vivarta_4D/rt/atlas/${x.file}`)).arrayBuffer());
+      if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      const pl = (off, n) => { const o = new Int32Array(n); for (let i = 0; i < n; i++) { const u = b[off + i] | (b[off + n + i] << 8); o[i] = u >= 32768 ? u - 65536 : u; } return o; };
+      const und = (off, n) => { const d = pl(off, n), o = new Uint16Array(n); let t = 0; for (let i = 0; i < n; i++) { t = (t + d[i]) & 0xffff; o[i] = t; } return o; };
+      const qOf = new Map(), idxOf = new Map();
+      for (const p of x.parts) {
+        const n = p.vCount, q = new Uint16Array(n * 3);
+        if (p.vCodec === 'mirror') {
+          const base = qOf.get(p.mirrorOf);
+          for (let a = 0; a < 3; a++) { const r = pl(p.vOff + a * 2 * n, n); for (let i = 0; i < n; i++) q[i * 3 + a] = (a === 0 ? p.cx - base[i * 3] : base[i * 3 + a]) + r[i]; }
+        } else for (let a = 0; a < 3; a++) { const v = und(p.vOff + a * 2 * n, n); for (let i = 0; i < n; i++) q[i * 3 + a] = v[i]; }
+        qOf.set(p.id, q);
+        if (!idxOf.has(p.iOff)) idxOf.set(p.iOff, und(p.iOff, p.iCount));
+        if (SKIP.has(p.layer)) continue;
+        p.attribution = x.attribution; p.licence = x.licence; index.parts.push(p);
+        parts.push({ part: p, geometry: geom(q, idxOf.get(p.iOff)) });
+        const ly = index.layers.find((l) => l.key === p.layer); if (ly) ly.parts += 1;
+      }
       index.extra = { source: x.source, licence: x.licence, attribution: x.attribution, parts: x.parts.map((p) => p.name) };
     }
   } catch (e) { console.warn('atlas extra pack', e); }
-  function decode(buf, p) {
-    const q = new Uint16Array(buf, p.vOff, p.vCount * 3);
+  function decode(buf, p) { return geom(new Uint16Array(buf, p.vOff, p.vCount * 3), new Uint32Array(buf, p.iOff, p.iCount)); }
+  function geom(q, idx) {
     const pos = new Float32Array(q.length);
     for (let i = 0; i < q.length; i += 3) {
       const v0 = ((mn[0] + (q[i] / 65535) * span[0]) - center[0]) / 1000;
@@ -55,7 +73,7 @@ async function load(onStatus) {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setIndex(new THREE.BufferAttribute(p.iType === 'u16' ? new Uint16Array(buf, p.iOff, p.iCount) : new Uint32Array(buf, p.iOff, p.iCount), 1));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
     return g;
   }

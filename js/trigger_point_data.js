@@ -216,7 +216,7 @@ export const TPOINTS = [
   { mus: 'Plantar muscles', re: /\bflexor digitorum brevis\b/, src: 'GE11', kind: 'mid', count: '2 / 3', where: 'mid portion (of the plantar muscles)', at: { m: '{s} flexor digitorum brevis', up: 0 } },
   { mus: 'Suboccipital muscles', re: /\b(rectus capitis posterior (major|minor)|obliquus capitis (superior|inferior))\b/, src: 'GE11', kind: 'code', count: '4 / 5', where: 'location not given', at: null },
   { mus: 'Temporalis', re: /^(left|right) temporalis$/, src: 'GE11', kind: 'code', count: '1 / 1', where: '"TrP3" (a code from the closed Trigger Point Manual)', at: null },
-  { mus: 'Rectus abdominis', re: null, src: 'GE11', kind: 'measured', count: '1 / 1', where: '2 cm lateral to umbilicus; muscle not on this model', at: null },
+  { mus: 'Rectus abdominis', re: /^(left|right) rectus abdominis$/, src: 'GE11', kind: 'measured', count: '1 / 1', where: '2 cm lateral to umbilicus (the model has no umbilicus, so the point is not drawn)', at: null },
   // Akamatsu 2015: trapezius points where accessory-nerve branches enter the muscle, 12 cadavers (24 trapezius muscles)
   { mus: 'Trapezius — MTrP1', re: /\bdescending part of (left|right) trapezius\b/, src: 'AK15', kind: 'described',
     where: 'Intermediate part of the anterior border of the upper part of the muscle near the vertical fibers of the muscle attached to clavicle', at: { m: 'descending part of {s} trapezius', lat: 0.6, up: 0.55, ant: 0.85 } },
