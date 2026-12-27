@@ -224,7 +224,8 @@ function buildSegments(atlas, J) {
     // scapular muscles ride the shoulder girdle (nearest-axis put them on the humerus, so a raised arm swung them out)
     if (!key && part.layer !== 'skeleton') {
       const sd = /left/.test(n) ? 'l' : /right/.test(n) ? 'r' : null, c = geometry.boundingSphere.center;
-      if (/serratus|intercostal|subcostal|transversus thoracis|levator(es)? costa|pectoralis major|bronch|lung|pleura|pulmonary|lingula|trachea|thymus|mammary|breast/.test(n)) key = 'ribs';
+      if (/\b(temporalis|masseter)\b/.test(n)) key = 'head'; // jaw muscles ride the skull (no separate jaw joint)
+      else if (/serratus|intercostal|subcostal|transversus thoracis|levator(es)? costa|pectoralis major|bronch|lung|pleura|pulmonary|lingula|trachea|thymus|mammary|breast/.test(n)) key = 'ribs';
       else if (/pectoralis minor|subscapularis|supraspinatus|infraspinatus|teres (major|minor)|subclavius|rhomboid|levator scapulae/.test(n)) key = `${sd || (c.x * atlas.anchors.leftX > 0 ? 'l' : 'r')}_girdle`;
     }
     if (!key) { // nearest segment axis (muscles, vessels, organs, remaining pieces)

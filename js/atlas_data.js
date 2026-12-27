@@ -30,23 +30,34 @@ async function load(onStatus) {
     if (SKIP.has(L.key)) continue;
     onStatus(`Loading ${L.label} (${(L.bytes / 1e6).toFixed(1)} MB)…`);
     const buf = await (await fetch(`/Vivarta_4D/rt/atlas/${L.file}`)).arrayBuffer();
-    for (const p of index.parts.filter((q) => q.layer === L.key)) {
-      const q = new Uint16Array(buf, p.vOff, p.vCount * 3);
-      const pos = new Float32Array(q.length);
-      for (let i = 0; i < q.length; i += 3) {
-        const v0 = ((mn[0] + (q[i] / 65535) * span[0]) - center[0]) / 1000;
-        const v1 = ((mn[1] + (q[i + 1] / 65535) * span[1]) - center[1]) / 1000;
-        const v2 = ((mn[2] + (q[i + 2] / 65535) * span[2]) - center[2]) / 1000;
-        if (up === 2) { pos[i] = v0; pos[i + 1] = v2; pos[i + 2] = -v1; }
-        else if (up === 1) { pos[i] = v0; pos[i + 1] = v1; pos[i + 2] = v2; }
-        else { pos[i] = v1; pos[i + 1] = v0; pos[i + 2] = v2; }
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, p.iOff, p.iCount), 1));
-      g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
-      parts.push({ part: p, geometry: g });
+    for (const p of index.parts.filter((q) => q.layer === L.key)) parts.push({ part: p, geometry: decode(buf, p) });
+  }
+  // extra pack: structures BodyParts3D 4.0 lacks (temporalis, masseter), from Z-Anatomy, CC BY-SA 4.0; built by
+  // tools/z_anatomy_jaw_muscles_build.py in the same quantised frame. Optional: the atlas works without it.
+  try {
+    const xr = await fetch('/Vivarta_4D/rt/atlas/zextra.json');
+    if (xr.ok) {
+      const x = await xr.json(), buf = await (await fetch(`/Vivarta_4D/rt/atlas/${x.file}`)).arrayBuffer();
+      for (const p of x.parts) { if (SKIP.has(p.layer)) continue; p.attribution = x.attribution; p.licence = x.licence; index.parts.push(p); parts.push({ part: p, geometry: decode(buf, p) }); const ly = index.layers.find((l) => l.key === p.layer); if (ly) ly.parts += 1; }
+      index.extra = { source: x.source, licence: x.licence, attribution: x.attribution, parts: x.parts.map((p) => p.name) };
     }
+  } catch (e) { console.warn('atlas extra pack', e); }
+  function decode(buf, p) {
+    const q = new Uint16Array(buf, p.vOff, p.vCount * 3);
+    const pos = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i += 3) {
+      const v0 = ((mn[0] + (q[i] / 65535) * span[0]) - center[0]) / 1000;
+      const v1 = ((mn[1] + (q[i + 1] / 65535) * span[1]) - center[1]) / 1000;
+      const v2 = ((mn[2] + (q[i + 2] / 65535) * span[2]) - center[2]) / 1000;
+      if (up === 2) { pos[i] = v0; pos[i + 1] = v2; pos[i + 2] = -v1; }
+      else if (up === 1) { pos[i] = v0; pos[i + 1] = v1; pos[i + 2] = v2; }
+      else { pos[i] = v1; pos[i + 1] = v0; pos[i + 2] = v2; }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setIndex(new THREE.BufferAttribute(p.iType === 'u16' ? new Uint16Array(buf, p.iOff, p.iCount) : new Uint32Array(buf, p.iOff, p.iCount), 1));
+    g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
+    return g;
   }
   const byName = new Map(parts.map((x) => [x.part.name, x]));
   const anchors = computeAnchors(byName);
