@@ -91,3 +91,6 @@ html[data-perf="lite"] .ml-ov { backdrop-filter: none; background: rgba(8, 12, 2
 .tp-cav, .tp-ev, .tp-refs { margin-top: 8px; font-size: 12.5px; }
 .tp-cav ul { margin: 4px 0 0 16px; padding: 0; }
 .tp-refs ol { margin: 4px 0 0 18px; padding: 0; }
+.tp-tps { margin-top: 10px; font-size: 12.5px; }
+.tp-tab { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.tp-tab td { border-top: 1px solid var(--line, #2a3b55); padding: 4px 6px; vertical-align: top; }
