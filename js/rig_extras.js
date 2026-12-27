@@ -178,6 +178,15 @@ const ATTACH = [
   [/long head of (left|right) biceps femoris|semitendinosus|semimembranosus|gracilis/, ['pelvis', 'femur', 'leg'], 2],
   [/short head of (left|right) biceps femoris/, ['femur', 'leg'], 2],
   [/adductor (brevis|longus|magnus|minimus)|pectineus/, ['pelvis', 'femur'], 2],
+  // Knee and calf. Rectus femoris: anterior inferior iliac spine -> patella / tibial tuberosity (patella is on the leg
+  // segment); vasti: femur -> patella; popliteus: femur -> tibia; gastrocnemius and plantaris: femoral condyles ->
+  // calcaneus (via the calcaneal tendon); soleus: tibia and fibula -> calcaneus. The calcaneal tendon itself (stored on
+  // the skeleton layer) blends leg -> foot so the calf stays joined to it.
+  [/rectus femoris/, ['pelvis', 'femur', 'leg'], 2],
+  [/vastus (lateralis|medialis|intermedius)/, ['femur', 'leg'], 2],
+  [/popliteus/, ['femur', 'leg'], 2],
+  [/gastrocnemius|plantaris/, ['femur', 'leg', 'foot'], 2],
+  [/soleus|calcaneal tendon/, ['leg', 'foot'], 2],
   // psoas major: T12-L4 bodies and the L1-L5 transverse processes -> lesser trochanter (it crosses the pelvic brim)
   [/psoas major/, ['v_T12', 'v_L1', 'v_L2', 'v_L3', 'v_L4', 'v_L5', 'pelvis', 'femur'], 2],
 ];
@@ -194,20 +203,22 @@ export function buildSkin(L) {
   const boneCache = new Map();
   const bonePts = (k) => {
     if (boneCache.has(k)) return boneCache.get(k);
-    const P = []; (L.groups.get(k)?.children || []).forEach((bm) => { if (bm.userData.part?.layer !== 'skeleton') return; const pa = bm.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 400)); for (let i = 0; i < pa.count; i += st) P.push(V(pa.getX(i), pa.getY(i), pa.getZ(i))); });
+    const P = []; (L.groups.get(k)?.children || []).forEach((bm) => { if (bm.userData.part?.layer !== 'skeleton' || /calcaneal tendon/.test(bm.userData.part.name)) return; /* the tendon is blended, not a bone */ const pa = bm.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 400)); for (let i = 0; i < pa.count; i += st) P.push(V(pa.getX(i), pa.getY(i), pa.getZ(i))); });
     boneCache.set(k, P); return P;
   };
   L.groups.forEach((g, key) => {
     for (const m of g.children) {
-      const part = m.userData.part; if (!part || part.layer !== 'muscles') continue;
+      const part = m.userData.part; if (!part || (part.layer !== 'muscles' && !/calcaneal tendon/.test(part.name))) continue;
       const att = ATTACH.find(([re]) => re.test(part.name)); if (!att) continue;
       const side = /\bleft\b/.test(part.name) ? 'l' : /\bright\b/.test(part.name) ? 'r' : null; if (!side) continue;
-      const keys = att[1].map((s) => (UNSIDED(s) ? s : `${side}_${s}`)).filter((k) => segs.has(k)); if (keys.length < 2) continue;
+      let keys = att[1].map((s) => (UNSIDED(s) ? s : `${side}_${s}`)).filter((k) => segs.has(k)); if (keys.length < 2) continue;
       const pa = m.geometry.attributes.position, n = pa.count, rest = Float32Array.from(pa.array);
       const box = new THREE.Box3().setFromBufferAttribute(pa).expandByScalar(0.12);
       const thin = (P, cap) => (P.length <= cap ? P : P.filter((_, i) => i % Math.ceil(P.length / cap) === 0));
-      const pts = keys.map((k) => thin(bonePts(k).filter((p) => box.containsPoint(p)), 600)); // ~1 cm spacing is enough for a weight
-      if (pts.some((P) => !P.length)) continue;
+      const pts0 = keys.map((k) => thin(bonePts(k).filter((p) => box.containsPoint(p)), 600)); // ~1 cm spacing is enough for a weight
+      // a bone with no surface within 12 cm of the muscle (gastrocnemius -> calcaneus: joined only by the tendon) is dropped
+      const keep = pts0.map((P, j) => (P.length ? j : -1)).filter((j) => j >= 0); if (keep.length < 2) continue;
+      const pts = keep.map((j) => pts0[j]); keys = keep.map((j) => keys[j]);
       // weights over ALL the muscle's bones (inverse distance to the power pw, normalised; the 4 largest kept): with only the
       // two nearest, a muscle along three bones (hamstrings: pelvis, femur, leg) tore where its second-nearest bone switched.
       // With two bones this equals the old d2 / (d1 + d2) form (pw 1). pw 2: the ends hold their bone through a large range.
