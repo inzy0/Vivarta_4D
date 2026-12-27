@@ -157,7 +157,7 @@ export function clearExtras() {
 }
 
 // ---------------------------------------------------------------- soft-tissue blending across joints
-// Shoulder muscles that run from the trunk or the girdle: blended between the bones they attach to (standard anatomy,
+// Shoulder and hip muscles: blended between the bones they attach to (standard anatomy,
 // grade U here), by distance to each bone's surface, so the origin stays on its bone while the arm moves.
 //  pectoralis major: sternum, costal cartilages (ribs segment) and medial clavicle (girdle) -> humerus
 //  pectoralis minor, serratus anterior, subclavius: ribs -> scapula / clavicle (girdle); they do not reach the humerus
@@ -166,7 +166,16 @@ const ATTACH = [
   [/pectoralis major/, ['ribs', 'girdle', 'humerus']],
   [/pectoralis minor|serratus anterior|subclavius/, ['ribs', 'girdle']],
   [/deltoid|teres major|teres minor|subscapularis|supraspinatus|infraspinatus|coracobrachialis/, ['girdle', 'humerus']],
+  // Hip: pelvis (hip bone, sacrum) -> femur. Gluteus maximus also inserts into the iliotibial tract and tensor fasciae
+  // latae only into it; both are blended pelvis -> femur here (the tract is not on the model).
+  // Third value: weight power (1 = the shoulder default). 2 keeps the large muscles' ends on their bones through a big
+  // range; the short rotators use 1.5, because 2 creases their middle (edges stretched up to 5x at 120 deg flexion).
+  [/gluteus (maximus|medius|minimus)|tensor fasciae latae|iliacus/, ['pelvis', 'femur'], 2],
+  [/piriformis|gemellus (superior|inferior)|obturator (internus|externus)|quadratus femoris/, ['pelvis', 'femur'], 1.5],
+  // psoas major: T12-L4 bodies and the L1-L5 transverse processes -> lesser trochanter (it crosses the pelvic brim)
+  [/psoas major/, ['v_T12', 'v_L1', 'v_L2', 'v_L3', 'v_L4', 'v_L5', 'pelvis', 'femur'], 2],
 ];
+const UNSIDED = (s) => s === 'ribs' || s === 'pelvis' || s.startsWith('v_');
 export function buildSkin(L) {
   initExtras(L);
   if (X.skin) return X.skin;
@@ -187,7 +196,7 @@ export function buildSkin(L) {
       const part = m.userData.part; if (!part || part.layer !== 'muscles') continue;
       const att = ATTACH.find(([re]) => re.test(part.name)); if (!att) continue;
       const side = /\bleft\b/.test(part.name) ? 'l' : /\bright\b/.test(part.name) ? 'r' : null; if (!side) continue;
-      const keys = att[1].map((s) => (s === 'ribs' ? 'ribs' : `${side}_${s}`)).filter((k) => segs.has(k)); if (keys.length < 2) continue;
+      const keys = att[1].map((s) => (UNSIDED(s) ? s : `${side}_${s}`)).filter((k) => segs.has(k)); if (keys.length < 2) continue;
       const pa = m.geometry.attributes.position, n = pa.count, rest = Float32Array.from(pa.array);
       const box = new THREE.Box3().setFromBufferAttribute(pa).expandByScalar(0.12);
       const thin = (P, cap) => (P.length <= cap ? P : P.filter((_, i) => i % Math.ceil(P.length / cap) === 0));
@@ -199,7 +208,8 @@ export function buildSkin(L) {
         const ds = pts.map((P) => { let b = Infinity; for (const p of P) { const d = p.distanceToSquared(v); if (d < b) b = d; } return Math.sqrt(b); });
         const ord = ds.map((d, j) => [d, j]).sort((a, b) => a[0] - b[0]), [d1, a] = ord[0], [d2, b] = ord[1];
         // smooth (inverse-distance) weight: the fibres stretch evenly from origin to insertion instead of tearing near one end
-        i1[i] = a; i2[i] = b; w[i] = d1 + d2 > 1e-9 ? d2 / (d1 + d2) : 1;
+        const pw = att[2] || 1, q1 = d1 ** pw, q2 = d2 ** pw; // pw 2 (hip): the ends hold their bone more firmly through a large range
+        i1[i] = a; i2[i] = b; w[i] = q1 + q2 > 1e-12 ? q2 / (q1 + q2) : 1;
       }
       list.push({ m, key, orig: m.geometry, geo: m.geometry.clone(), rest, i1, i2, w, cand: keys, attach: true }); verts += n;
     }
