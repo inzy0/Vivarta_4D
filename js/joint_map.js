@@ -60,7 +60,7 @@ export function buildJointMap(rig) {
   const segOf = new Map(); rig.segs.forEach((s) => s.parts.forEach((p) => segOf.set(p.name, s.key)));
   // voxel grid of bone surface points, each tagged with its segment
   const V = 0.0125, grid = new Map();
-  const key = (x, y, z) => `${Math.floor(x / V)},${Math.floor(y / V)},${Math.floor(z / V)}`;
+  const ck = (ix, iy, iz) => (ix + 512) + (iy + 512) * 1024 + (iz + 512) * 1048576, key = (x, y, z) => ck(Math.floor(x / V), Math.floor(y / V), Math.floor(z / V)); // numeric keys (string keys cost ~4 s on the first pose)
   const parts = atlas.parts.map(({ part, geometry }) => ({ part, kind: tissueKind(part), seg: segOf.get(part.name), pts: sampled(geometry, part.layer === 'skeleton' ? 2 : 4) }));
   for (const p of parts) {
     if (p.kind !== 'bone') continue;
@@ -70,10 +70,15 @@ export function buildJointMap(rig) {
     }
   }
   const R = 0.025, R2 = R * R;
+  // the 125 neighbour cells, nearest first; a cell whose box is no closer than the best point found so far is skipped
+  const OFF = []; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let c = -2; c <= 2; c++) OFF.push([a, b, c]);
+  OFF.sort((p, q) => (p[0] ** 2 + p[1] ** 2 + p[2] ** 2) - (q[0] ** 2 + q[1] ** 2 + q[2] ** 2));
+  const gap1 = (u, i, o) => (o > 0 ? (i + o) * V - u : o < 0 ? u - (i + o + 1) * V : 0);
   const nearestSeg = (x, y, z) => {
     const ix = Math.floor(x / V), iy = Math.floor(y / V), iz = Math.floor(z / V); let best = R2, seg = null;
-    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let c = -2; c <= 2; c++) {
-      const cell = grid.get(`${ix + a},${iy + b},${iz + c}`); if (!cell) continue;
+    for (const [a, b, c] of OFF) {
+      const gx = gap1(x, ix, a), gy = gap1(y, iy, b), gz = gap1(z, iz, c); if (gx * gx + gy * gy + gz * gz >= best) continue;
+      const cell = grid.get(ck(ix + a, iy + b, iz + c)); if (!cell) continue;
       for (let i = 0; i < cell.length; i += 4) { const dx = cell[i] - x, dy = cell[i + 1] - y, dz = cell[i + 2] - z; const d = dx * dx + dy * dy + dz * dz; if (d < best) { best = d; seg = cell[i + 3]; } }
     }
     return seg;

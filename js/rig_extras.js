@@ -188,7 +188,46 @@ export function clearExtras() {
 //  deltoid: clavicle, acromion, scapular spine -> deltoid tuberosity; rotator cuff, teres major, coracobrachialis: scapula -> humerus
 //  trapezius: occiput, nuchal ligament, C7-T12 spinous processes -> lateral clavicle, acromion, scapular spine
 //  rhomboids: C7-T5 spinous processes -> medial border; levator scapulae: C1-C4 transverse processes -> superior angle
+const VR = (p, a, b) => Array.from({ length: b - a + 1 }, (_, i) => `v_${p}${a + i}`); // vertebra segments, e.g. VR('C', 2, 7)
 const ATTACH = [
+  // Neck and back (standard anatomy, grade U here). Vertebra segments v_C1..v_L5; 'head' = skull and mandible;
+  // 'ribs' = ribs 1-10 and costal cartilages (ribs 11-12 ride v_T11 / v_T12; the atlas has no sternum, so sternal
+  // ends blend to the first ribs and cartilages); hyoid bone and larynx ride v_C4. Muscles along many vertebrae list
+  // them all: each vertex follows its 4 nearest bones, so a long muscle bends with the spine.
+  [/sternocleidomastoid/, ['ribs', 'girdle', 'head', ...VR('C', 1, 7)], 2],
+  [/scalenus (anterior|medius)/, [...VR('C', 2, 7), 'ribs'], 2],
+  [/scalenus posterior/, [...VR('C', 4, 7), 'ribs'], 2],
+  [/splenius capitis/, ['head', ...VR('C', 1, 7), ...VR('T', 1, 4)], 2],
+  [/splenius cervicis/, [...VR('C', 1, 7), ...VR('T', 1, 6)], 2],
+  [/semispinalis capitis/, ['head', ...VR('C', 1, 7), ...VR('T', 1, 6)], 2],
+  [/semispinalis cervicis/, [...VR('C', 2, 7), ...VR('T', 1, 6)], 2],
+  [/semispinalis thoracis/, [...VR('C', 6, 7), ...VR('T', 1, 10)], 2],
+  [/longissimus capitis/, ['head', ...VR('C', 1, 7), ...VR('T', 1, 5)], 2],
+  [/longissimus cervicis/, [...VR('C', 2, 7), ...VR('T', 1, 6)], 2],
+  [/longissimus thoracis/, ['pelvis', ...VR('L', 1, 5), ...VR('T', 1, 12), 'ribs'], 2],
+  [/iliocostalis lumborum/, ['pelvis', ...VR('L', 1, 5), 'v_T11', 'v_T12', 'ribs'], 2],
+  [/iliocostalis thoracis/, ['ribs', 'v_T11', 'v_T12'], 2],
+  [/iliocostalis cervicis/, ['ribs', ...VR('C', 4, 7), 'v_T1'], 2],
+  [/interspinales cervicis|cervical intertransversarii/, [...VR('C', 1, 7), 'v_T1'], 2],
+  [/interspinalis thoracis/, VR('T', 1, 12), 2],
+  [/interspinales lumborum|lumbar intertransversarius/, ['v_T12', ...VR('L', 1, 5), 'pelvis'], 2],
+  [/^spinalis$|spinalis thoracis/, ['head', ...VR('C', 1, 7), ...VR('T', 1, 12), 'v_L1', 'v_L2'], 2],
+  [/longus colli/, [...VR('C', 1, 7), ...VR('T', 1, 3)], 2],
+  [/longus capitis/, ['head', ...VR('C', 1, 6)], 2],
+  [/rectus capitis (anterior|lateralis|posterior minor)|obliquus capitis superior/, ['head', 'v_C1'], 2],
+  [/rectus capitis posterior major/, ['head', 'v_C1', 'v_C2'], 2],
+  [/obliquus capitis inferior/, ['v_C1', 'v_C2'], 2],
+  [/serratus posterior superior/, ['v_C7', ...VR('T', 1, 3), 'ribs'], 2],
+  [/serratus posterior inferior/, ['v_T11', 'v_T12', 'v_L1', 'v_L2', 'ribs'], 2],
+  [/levatores costarum/, ['v_C7', ...VR('T', 1, 12), 'ribs'], 2],
+  [/quadratus lumborum/, ['pelvis', ...VR('L', 1, 5), 'v_T12'], 2],
+  [/rectus abdominis/, ['pelvis', 'ribs', ...VR('L', 1, 5)], 2],
+  // hyoid muscles: mandible / mastoid / styloid (head) -> hyoid (v_C4); infrahyoids: first rib, clavicle, scapula -> hyoid / thyroid cartilage
+  [/digastric|geniohyoid|mylohyoid|stylohyoid/, ['head', 'v_C4'], 2],
+  [/sternohyoid|sternothyroid/, ['ribs', 'girdle', 'v_C4', 'v_C5', 'v_C6', 'v_C7'], 2],
+  [/omohyoid/, ['scapula', 'girdle', 'v_C4'], 2],
+  // platysma: a skin muscle, mandible -> fascia over the upper chest; blended along the neck
+  [/platysma/, ['head', ...VR('C', 3, 7), 'ribs', 'girdle'], 2],
   [/pectoralis major/, ['ribs', 'girdle', 'humerus'], 2],
   [/pectoralis minor|serratus anterior/, ['ribs', 'scapula'], 2],
   [/subclavius/, ['ribs', 'girdle'], 2],
@@ -246,9 +285,19 @@ const ATTACH = [
   [/psoas major/, ['v_T12', 'v_L1', 'v_L2', 'v_L3', 'v_L4', 'v_L5', 'pelvis', 'femur'], 2],
 ];
 const UNSIDED = (s) => s === 'ribs' || s === 'pelvis' || s === 'head' || s.startsWith('v_');
-export function buildSkin(L) {
-  initExtras(L);
-  if (X.skin) return X.skin;
+// The build is a generator that pauses after each mesh, so the page can spread it over frames (buildSkinAsync); with the
+// neck and back muscles it takes ~2.6 s of work (measured 2026-12-28, headless), which in one piece froze the page.
+export function buildSkin(L) { initExtras(L); if (X.skin) return X.skin; const it = skinSteps(L); while (!it.next().done); return X.skin; }
+let skinJob = null;
+export function buildSkinAsync(L, onDone, slice = 12) {
+  initExtras(L); if (X.skin) { onDone?.(X.skin); return; }
+  if (!skinJob) { const it = skinSteps(L), cbs = []; skinJob = { cbs };
+    const run = () => { if (X.skin) { skinJob = null; cbs.forEach((f) => f(X.skin)); return; } const t = performance.now(); while (performance.now() - t < slice) if (it.next().done) break; setTimeout(run, 0); };
+    setTimeout(run, 0); }
+  if (onDone) skinJob.cbs.push(onDone);
+}
+function* skinSteps(L) {
+  if (X.skin) return;
   const segs = L.rig.segs, kids = (k) => [...segs.values()].filter((s) => s.parent === k).map((s) => s.key);
   const below = (k, d) => (d ? kids(k).flatMap((c) => [c, ...below(c, d - 1)]) : []);
   const near = (k) => [k, segs.get(k)?.parent, ...below(k, 3)].filter((x, i, a) => x && segs.has(x) && a.indexOf(x) === i); // own segment, parent, and down the limb chain
@@ -256,42 +305,83 @@ export function buildSkin(L) {
   const list = []; let verts = 0;
   // bone-surface points of each segment (rest pose), for muscles blended by their real attachments
   const boneCache = new Map();
-  const bonePts = (k) => {
+  const bonePts = (k) => { // ~1500 surface points per bone mesh (the dense tier needs ~5 mm spacing near the muscle)
     if (boneCache.has(k)) return boneCache.get(k);
-    const P = []; (L.groups.get(k)?.children || []).forEach((bm) => { if (bm.userData.part?.layer !== 'skeleton' || /calcaneal tendon/.test(bm.userData.part.name)) return; /* the tendon is blended, not a bone */ const pa = bm.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 400)); for (let i = 0; i < pa.count; i += st) P.push(V(pa.getX(i), pa.getY(i), pa.getZ(i))); });
+    const P = []; (L.groups.get(k)?.children || []).forEach((bm) => { if (bm.userData.part?.layer !== 'skeleton' || /calcaneal tendon|tooth/.test(bm.userData.part.name)) return; /* the tendon is blended, not a bone */ const pa = bm.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 1500)); for (let i = 0; i < pa.count; i += st) P.push(V(pa.getX(i), pa.getY(i), pa.getZ(i))); });
     boneCache.set(k, P); return P;
   };
-  L.groups.forEach((g, key) => {
+  for (const k of segs.keys()) { bonePts(k); yield; } // fill the bone-point cache one segment per step
+  for (const [key, g] of [...L.groups]) {
     for (const m of g.children) {
       const part = m.userData.part; if (!part || (part.layer !== 'muscles' && !/calcaneal tendon|trapezius$/.test(part.name))) continue; // the atlas files the upper and lower trapezius under 'organs'
       const att = ATTACH.find(([re]) => re.test(part.name)); if (!att) continue;
-      const side = /\bleft\b/.test(part.name) ? 'l' : /\bright\b/.test(part.name) ? 'r' : null; if (!side) continue;
+      const side = /\bleft\b/.test(part.name) ? 'l' : /\bright\b/.test(part.name) ? 'r' : null; if (!side && !att[1].every(UNSIDED)) continue; // midline muscles (interspinales, spinalis) need no side
       let keys = att[1].map((s) => (UNSIDED(s) ? s : `${side}_${s}`)).filter((k) => segs.has(k)); if (keys.length < 2) continue;
       const pa = m.geometry.attributes.position, n = pa.count, rest = Float32Array.from(pa.array);
-      const box = new THREE.Box3().setFromBufferAttribute(pa).expandByScalar(0.12);
+      const box = new THREE.Box3().setFromBufferAttribute(pa).expandByScalar(0.12), nearBox = new THREE.Box3().setFromBufferAttribute(pa).expandByScalar(0.03);
       const thin = (P, cap) => (P.length <= cap ? P : P.filter((_, i) => i % Math.ceil(P.length / cap) === 0));
-      const pts0 = keys.map((k) => thin(bonePts(k).filter((p) => box.containsPoint(p)), 600)); // ~1 cm spacing is enough for a weight
+      // two tiers: dense within 3 cm of the muscle (up to 1000 points: the ends must find their bone exactly; a 600-point cap
+      // over the whole skull left the mandible ~2 cm apart and the jaw muscles drifted 20-54 mm), sparse out to 12 cm (150)
+      const flat = (P) => { const F = new Float32Array(P.length * 3); P.forEach((p, i) => { F[3 * i] = p.x; F[3 * i + 1] = p.y; F[3 * i + 2] = p.z; }); return F; };
+      const pts0 = keys.map((k) => { const B = bonePts(k), near = thin(B.filter((p) => nearBox.containsPoint(p)), 1000), far = thin(B.filter((p) => box.containsPoint(p) && !nearBox.containsPoint(p)), 150);
+        // search structure: a coarse set (far points + every 10th near point) gives an upper bound, then the near points,
+        // sorted by x, are scanned only within that bound of the vertex's x (exact nearest, most points skipped)
+        const all = [...near, ...far], bb = new THREE.Box3().setFromPoints(all.length ? all : [V()]);
+        return { n: all.length, S: flat([...far, ...near.filter((_, i) => i % 10 === 0)]), D: flat([...near].sort((a, b) => a.x - b.x)), lo: bb.min, hi: bb.max }; });
       // a bone with no surface within 12 cm of the muscle (gastrocnemius -> calcaneus: joined only by the tendon) is dropped
-      const keep = pts0.map((P, j) => (P.length ? j : -1)).filter((j) => j >= 0); if (keep.length < 2) continue;
-      const pts = keep.map((j) => { const P = pts0[j], F = new Float32Array(P.length * 3); P.forEach((p, i) => { F[3 * i] = p.x; F[3 * i + 1] = p.y; F[3 * i + 2] = p.z; }); return F; }); keys = keep.map((j) => keys[j]); // flat arrays: the loop below is the build's hot spot
+      const keep = pts0.map((P, j) => (P.n ? j : -1)).filter((j) => j >= 0); if (keep.length < 2) continue;
+      const pts = keep.map((j) => pts0[j]); keys = keep.map((j) => keys[j]);
+      const nearest2 = (T, x, y, z) => {
+        let b = Infinity; const S = T.S, D = T.D;
+        for (let q = 0; q < S.length; q += 3) { const dx = S[q] - x, dy = S[q + 1] - y, dz = S[q + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d < b) b = d; }
+        let lo = 0, hi = D.length / 3; while (lo < hi) { const mid = (lo + hi) >> 1; if (D[3 * mid] < x) lo = mid + 1; else hi = mid; }
+        for (let i = lo; i < D.length / 3; i++) { const dx = D[3 * i] - x; if (dx * dx >= b) break; const dy = D[3 * i + 1] - y, dz = D[3 * i + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d < b) b = d; }
+        for (let i = lo - 1; i >= 0; i--) { const dx = D[3 * i] - x; if (dx * dx >= b) break; const dy = D[3 * i + 1] - y, dz = D[3 * i + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d < b) b = d; }
+        return b;
+      };
       // weights over ALL the muscle's bones (inverse distance to the power pw, normalised; the 4 largest kept): with only the
       // two nearest, a muscle along three bones (hamstrings: pelvis, femur, leg) tore where its second-nearest bone switched.
       // With two bones this equals the old d2 / (d1 + d2) form (pw 1). pw 2: the ends hold their bone through a large range.
-      const K = Math.min(4, keys.length), ki = new Uint8Array(n * K), kw = new Float32Array(n * K), pw = att[2] || 1, nc = pts.length, wb = new Float64Array(nc), used = new Uint8Array(nc);
+      const K = Math.min(4, keys.length), ki = new Uint8Array(n * K), kw = new Float32Array(n * K), pw = att[2] || 1, nc = pts.length, wb = new Float64Array(nc), used = new Uint8Array(nc), bd = new Float64Array(nc), ord = Array.from({ length: nc }, (_, j) => j), dk = new Float64Array(K);
+      // weights at the nodes of a 3 mm grid aligned to world axes, trilinearly interpolated to each vertex: a smooth field
+      // (one weight shared per 3 mm cell jumped at the cell borders: edges stretched up to 139x and the calf came 12 mm off
+      // its tendon) at a fraction of the cost of one search per vertex; a muscle and its tendon read the same nodes
+      const H = 0.003, nodes = new Map(), acc = new Float64Array(nc), tj = new Int16Array(8 * K + 1);
+      const weightAt = (x, y, z) => {
+        const w = new Float64Array(nc);
+        // bones in order of their box distance; one whose box is farther than the K-th nearest found so far cannot be among
+        // the K largest weights, so it is skipped (weight 0)
+        for (let j = 0; j < nc; j++) { const T = pts[j], ex = Math.max(T.lo.x - x, 0, x - T.hi.x), ey = Math.max(T.lo.y - y, 0, y - T.hi.y), ez = Math.max(T.lo.z - z, 0, z - T.hi.z); bd[j] = ex * ex + ey * ey + ez * ez; ord[j] = j; }
+        ord.sort((a, b) => bd[a] - bd[b]); dk.fill(Infinity);
+        for (const j of ord) { if (bd[j] >= dk[K - 1]) break; const d = nearest2(pts[j], x, y, z); w[j] = Math.max(d, 1e-10) ** (-pw / 2); for (let k = 0; k < K; k++) if (d < dk[k]) { dk.copyWithin(k + 1, k, K - 1); dk[k] = d; break; } }
+        const r = { i: new Uint8Array(K), w: new Float64Array(K) }; let s = 0; // keep the K largest, normalised (sparse)
+        for (let k = 0; k < K; k++) { let bj = 0; for (let j = 1; j < nc; j++) if (w[j] > w[bj]) bj = j; r.i[k] = bj; r.w[k] = w[bj]; s += w[bj]; w[bj] = -1; }
+        for (let k = 0; k < K; k++) r.w[k] /= s;
+        return r;
+      };
+      const nodeW = (ix, iy, iz) => {
+        const kk = (ix + 1024) + (iy + 1024) * 2048 + (iz + 1024) * 4194304; let r = nodes.get(kk); if (r) return r;
+        r = weightAt(ix * H, iy * H, iz * H); nodes.set(kk, r); return r;
+      };
       for (let i = 0; i < n; i++) {
-        const x = rest[3 * i], y = rest[3 * i + 1], z = rest[3 * i + 2];
-        for (let j = 0; j < nc; j++) { const P = pts[j]; let b = Infinity; for (let q = 0; q < P.length; q += 3) { const dx = P[q] - x, dy = P[q + 1] - y, dz = P[q + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d < b) b = d; } wb[j] = Math.max(b, 1e-10) ** (-pw / 2); used[j] = 0; }
-        let s = 0; for (let k = 0; k < K; k++) { let bj = -1; for (let j = 0; j < nc; j++) if (!used[j] && (bj < 0 || wb[j] > wb[bj])) bj = j; used[bj] = 1; ki[i * K + k] = bj; kw[i * K + k] = wb[bj]; s += wb[bj]; }
+        if ((i & 1023) === 1023) yield; // large muscles: pause every 1024 vertices
+        const gx = rest[3 * i] / H, gy = rest[3 * i + 1] / H, gz = rest[3 * i + 2] / H, ix = Math.floor(gx), iy = Math.floor(gy), iz = Math.floor(gz), fx = gx - ix, fy = gy - iy, fz = gz - iz;
+        let nt = 0; // touched bones (at most 8 K)
+        for (let c = 0; c < 8; c++) { const ax = c & 1, ay = (c >> 1) & 1, az = c >> 2, t = (ax ? fx : 1 - fx) * (ay ? fy : 1 - fy) * (az ? fz : 1 - fz); if (!t) continue; const r = nodeW(ix + ax, iy + ay, iz + az); for (let k = 0; k < K; k++) { const j = r.i[k]; if (!used[j]) { used[j] = 1; tj[nt++] = j; acc[j] = 0; } acc[j] += t * r.w[k]; } }
+        let s = 0;
+        for (let k = 0; k < K; k++) { let bq = -1; for (let q = 0; q < nt; q++) if (tj[q] >= 0 && (bq < 0 || acc[tj[q]] > acc[tj[bq]])) bq = q; const bj = bq < 0 ? ki[i * K] : tj[bq]; if (bq >= 0) tj[bq] = -1 - tj[bq]; ki[i * K + k] = bj; kw[i * K + k] = bq < 0 ? 0 : acc[bj]; s += kw[i * K + k]; }
+        for (let q = 0; q < nt; q++) used[tj[q] < 0 ? -1 - tj[q] : tj[q]] = 0;
         for (let k = 0; k < K; k++) kw[i * K + k] /= s;
       }
       list.push({ m, key, orig: m.geometry, geo: m.geometry.clone(), rest, K, ki, kw, cand: keys, attach: true }); verts += n;
+      yield;
     }
-  });
+  }
   const done = new Set(list.map((d) => d.m));
-  L.groups.forEach((g, key) => {
-    if (key.startsWith('v_') || key === 'head' || key === 'ribs') return;
+  for (const [key, g] of [...L.groups]) {
+    if (key.startsWith('v_') || key === 'head' || key === 'ribs') continue;
     const cand = near(key).filter((k) => !k.startsWith('v_') && !/_(patella|scapula|radius)$/.test(k)).map((k) => segs.get(k)); // bone-only segments (point or duplicate axes)
-    if (cand.length < 2) return;
+    if (cand.length < 2) continue;
     for (const m of g.children) {
       const part = m.userData.part; if (!part || done.has(m) || !['muscles', 'arteries', 'veins', 'nerves'].includes(part.layer)) continue;
       const pa = m.geometry.attributes.position, n = pa.count; let other = 0, tot = 0; const v = V();
@@ -299,16 +389,17 @@ export function buildSkin(L) {
       if (!tot || other / tot < 0.12) continue;
       const geo = m.geometry.clone(), rest = Float32Array.from(pa.array), i1 = new Uint8Array(n), i2 = new Uint8Array(n), w = new Float32Array(n);
       for (let i = 0; i < n; i++) {
+        if ((i & 1023) === 1023) yield; // long vessels and nerves: pause every 1024 vertices too
         v.set(rest[3 * i], rest[3 * i + 1], rest[3 * i + 2]);
         const ds = cand.map((s) => axisDist(v, s)), ord = ds.map((d, j) => [d, j]).sort((a, b) => a[0] - b[0]);
         const [d1, a] = ord[0], [d2, b] = ord[1] || ord[0], e1 = Math.exp(-d1 / 0.012), e2 = Math.exp(-d2 / 0.012);
         i1[i] = a; i2[i] = b; w[i] = e1 + e2 > 0 ? e1 / (e1 + e2) : 1;
       }
       list.push({ m, key, orig: m.geometry, geo, rest, i1, i2, w, cand: cand.map((s) => s.key) }); verts += n;
+      yield;
     }
-  });
-  X.skin = { list, verts };
-  return X.skin;
+  }
+  if (!X.skin) X.skin = { list, verts };
 }
 let skinTick = 0;
 // Cost control (measured 2026-12-27: 144 meshes, 460k vertices, 13-38 ms per call plus a 157 ms spike when every normal

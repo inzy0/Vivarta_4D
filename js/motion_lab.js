@@ -156,7 +156,7 @@ function buildTwin() {
   for (const s of L.rig.segs.values()) {
     const g = new THREE.Group(); g.matrixAutoUpdate = false; g.userData.seg = s.key; L.scene.add(g); seg2group.set(s.key, g);
     for (const part of s.parts) {
-      const geo = L.atlas.byName.get(part.name)?.geometry; if (!geo) continue;
+      const geo = L.atlas.geoOf?.get(part) || L.atlas.byName.get(part.name)?.geometry; if (!geo) continue; // per part: by name, duplicate names drew one geometry twice
       const layerColor = L.atlas.index.layers.find((x) => x.key === part.layer).color;
       const mesh = new THREE.Mesh(geo, materialFor(part, layerColor)); mesh.userData.part = part; mesh.userData.seg = s.key; g.add(mesh);
     }

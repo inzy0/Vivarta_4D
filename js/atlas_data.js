@@ -88,11 +88,12 @@ async function load(onStatus) {
     g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
     return g;
   }
-  const byName = new Map(parts.map((x) => [x.part.name, x]));
+  const byName = new Map(parts.map((x) => [x.part.name, x])); // 243 names occur more than once (819 parts): by name only the last one
+  const geoOf = new Map(parts.map((x) => [x.part, x.geometry])); // per part: use this to draw every part
   const anchors = computeAnchors(byName);
   const box = new THREE.Box3();
   parts.forEach((x) => box.union(x.geometry.boundingBox));
-  return { index, parts, byName, anchors, box };
+  return { index, parts, byName, geoOf, anchors, box };
 }
 
 function bb(byName, name) { const x = byName.get(name); return x ? x.geometry.boundingBox : null; }

@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { labState, labHooks, onLabPose } from './motion_lab.js';
 import { poseMatrices, posedPoint, LUMBOPELVIC_ALPHA } from './rig.js';
 import { GROUPS as BIO_GROUPS } from './biomech.js';
-import { initExtras, applyExtras, clearExtras, buildSkin, applySkin } from './rig_extras.js';
+import { initExtras, applyExtras, clearExtras, buildSkinAsync, applySkin } from './rig_extras.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -172,7 +172,7 @@ export async function initStudio() {
   onLabPose((M) => {
     if (!ST.skin || !L.rig) return;
     if (skinState === 2) { applySkin(M); return; }
-    if (skinState === 0) { skinState = 1; setTimeout(() => { try { buildSkin(L); skinState = 2; if (L.M) applySkin(L.M); } catch (e) { console.error('soft-tissue blending', e); } }, 50); }
+    if (skinState === 0) { skinState = 1; setTimeout(() => { try { buildSkinAsync(L, () => { skinState = 2; if (L.M) applySkin(L.M); }); } catch (e) { console.error('soft-tissue blending', e); } }, 50); } // built in ~12 ms slices between frames
   });
   try { ST.tb = await fetch('/Vivarta_4D/rt/training_system/bundle.json').then((x) => (x.ok ? x.json() : null)); } catch { ST.tb = null; }
   const am = ST.tb ? tbl('Anatomy_Map') : [];
@@ -344,7 +344,7 @@ function start(name, pos) {
   ST.move = m; ST.pos = pos || m.pos; ST.side = m.side === 'both' ? 'both' : m.side;
   H.stopExercise(); H.stopDemo();
   ST.roles = rolesFor(m); ST.t0 = performance.now() / 1000; ST.play = true;
-  if (ST.skin) { const sk = buildSkin(L); ST.skinInfo = `${sk.list.length} muscles, vessels and nerves crossing a joint blend between the bones they span (${sk.verts.toLocaleString()} vertices)`; }
+  if (ST.skin) buildSkinAsync(L, (sk) => { ST.skinInfo = `${sk.list.length} muscles, vessels and nerves crossing a joint blend between the bones they span (${sk.verts.toLocaleString()} vertices)`; });
   L.studio = { step, stop };
   $('#ms-move').value = m.name; $('#ms-pos').value = ST.pos;
   setScene(); analyse(); paint(); info(); frame(true);
@@ -439,7 +439,7 @@ function buildCard() {
   card.querySelectorAll('[data-role]').forEach((c) => (c.onchange = () => { ST.show[c.dataset.role] = c.checked; paint(); }));
   $('#ms-ghost').onchange = (e) => { ST.ghost = e.target.checked; paint(); };
   $('#ms-rhythm').onchange = (e) => { ST.rhythm = e.target.checked; };
-  $('#ms-skin').onchange = (e) => { ST.skin = e.target.checked; if (ST.skin) { if (L.studio) buildSkin(L); } else clearExtras(); };
+  $('#ms-skin').onchange = (e) => { ST.skin = e.target.checked; if (ST.skin) { if (L.studio) buildSkinAsync(L); } else clearExtras(); };
   $('#ms-state').textContent = ST.tb ? `${ST.moves.length} movements from Anatomy_Map · ${Object.keys(POSITIONS).length} positions.` : 'Training System data not built on this machine: movements run with textbook muscle groups only.';
 }
 function info() {

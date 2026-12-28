@@ -73,7 +73,7 @@ function build(L) {
     const region = REGIONS.find(([, , f]) => f(s.key))?.[0] || 'spine';
     for (const part of s.parts) {
       if (part.layer !== 'skeleton' && part.layer !== 'muscles') continue;
-      const geo = L.atlas.byName.get(part.name)?.geometry; if (!geo) continue;
+      const geo = L.atlas.geoOf?.get(part) || L.atlas.byName.get(part.name)?.geometry; if (!geo) continue; // per part: by name, duplicate names drew one geometry twice
       const color = L.atlas.index.layers.find((x) => x.key === part.layer).color;
       const mesh = new THREE.Mesh(geo, materialFor(part, color)); mesh.frustumCulled = false;
       mesh.userData = { part, region, anat: mesh.material, kind: tissueKind(part) };
