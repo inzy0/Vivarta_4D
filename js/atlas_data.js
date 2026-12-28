@@ -32,7 +32,7 @@ async function load(onStatus) {
     const buf = await (await fetch(`/Vivarta_4D/rt/atlas/${L.file}`)).arrayBuffer();
     for (const p of index.parts.filter((q) => q.layer === L.key)) parts.push({ part: p, geometry: decode(buf, p) });
   }
-  // extra pack: muscles BodyParts3D 4.0 lacks (temporalis, masseter, pterygoids, rectus abdominis, quadratus lumborum, quadratus plantae), from Z-Anatomy,
+  // extra pack: muscles BodyParts3D 4.0 lacks (temporalis, masseter, pterygoids, rectus abdominis, internal oblique, transversus abdominis, pyramidalis, quadratus lumborum, quadratus plantae, latissimus dorsi), from Z-Anatomy,
   // CC BY-SA 4.0; built by tools/z_anatomy_jaw_muscles_build.py in the same quantised frame, stored losslessly
   // compressed (see that file). Optional: the atlas works without it.
   try {

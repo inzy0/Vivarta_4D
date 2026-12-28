@@ -162,8 +162,13 @@ export function applyExtras(M, p, rhythm = true) {
   }
   // breathing: rib cage (ribs 1-10) widens 6 % side to side and 5 % front to back; diaphragm descends 2.5 cm (schematic)
   const br = p.breath || 0;
-  if (X.ribs) { const c = X.ribs.c, S = new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeScale(1 + 0.06 * br, 1, 1 + 0.05 * br)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)); X.ribs.g.children.forEach((m) => { if (m.userData.part) setLocal(m, S); }); }
+  let S = null;
+  if (X.ribs) { const c = X.ribs.c; S = new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeScale(1 + 0.06 * br, 1, 1 + 0.05 * br)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)); X.ribs.g.children.forEach((m) => { if (m.userData.part) setLocal(m, S); }); }
   X.dia.forEach((m) => setLocal(m, new THREE.Matrix4().makeTranslation(0, -0.025 * br, 0)));
+  // for the blended skin (applySkin): the rib bones' breathing scale, and the diaphragm's descent. A blended muscle then
+  // widens only where it holds the ribs and the diaphragm's dome descends while its rim stays on the costal margin
+  // (moving the whole mesh took the pectoralis's arm end 10 mm and the diaphragm's rim 26 mm off their bones)
+  X.breathS = br ? S : null; X.breathDy = -0.025 * br;
   X.pfloor.forEach((m) => setLocal(m, new THREE.Matrix4().makeTranslation(0, 0.012 * (p.pelvicFloor || 0), 0)));
   return M;
 }
@@ -222,6 +227,14 @@ const ATTACH = [
   [/levatores costarum/, ['v_C7', ...VR('T', 1, 12), 'ribs'], 2],
   [/quadratus lumborum/, ['pelvis', ...VR('L', 1, 5), 'v_T12'], 2],
   [/rectus abdominis/, ['pelvis', 'ribs', ...VR('L', 1, 5)], 2],
+  // abdominal wall: external oblique (ribs 5-12 -> iliac crest, pubis, linea alba), internal oblique (thoracolumbar
+  // fascia, iliac crest, inguinal ligament -> ribs 10-12, linea alba), transversus abdominis (costal cartilages 7-12,
+  // thoracolumbar fascia, iliac crest -> linea alba); ribs 11 and 12 ride v_T11 / v_T12. Pyramidalis and the linea alba:
+  // pubis -> linea alba / xiphoid
+  [/^(left|right) (external|internal) oblique$|transversus abdominis/, ['ribs', 'v_T11', 'v_T12', ...VR('L', 1, 5), 'pelvis'], 2],
+  [/pyramidalis|^linea alba$/, ['pelvis', 'ribs', ...VR('L', 1, 5)], 2],
+  // diaphragm: xiphoid and costal margin (ribs 7-12) and the crura on L1-L3; it also descends with breathing (setLocal)
+  [/^diaphragm$/, ['ribs', 'v_T11', 'v_T12', 'v_L1', 'v_L2', 'v_L3'], 2],
   // hyoid muscles: mandible / mastoid / styloid (head) -> hyoid (v_C4); infrahyoids: first rib, clavicle, scapula -> hyoid / thyroid cartilage
   [/digastric|geniohyoid|mylohyoid|stylohyoid/, ['head', 'v_C4'], 2],
   [/sternohyoid|sternothyroid/, ['ribs', 'girdle', 'v_C4', 'v_C5', 'v_C6', 'v_C7'], 2],
@@ -313,7 +326,7 @@ function* skinSteps(L) {
   for (const k of segs.keys()) { bonePts(k); yield; } // fill the bone-point cache one segment per step
   for (const [key, g] of [...L.groups]) {
     for (const m of g.children) {
-      const part = m.userData.part; if (!part || (part.layer !== 'muscles' && !/calcaneal tendon|trapezius$/.test(part.name))) continue; // the atlas files the upper and lower trapezius under 'organs'
+      const part = m.userData.part; if (!part || (part.layer !== 'muscles' && !/calcaneal tendon|trapezius$|^linea alba$/.test(part.name))) continue; // the atlas files the upper and lower trapezius and the linea alba under 'organs'
       const att = ATTACH.find(([re]) => re.test(part.name)); if (!att) continue;
       const side = /\bleft\b/.test(part.name) ? 'l' : /\bright\b/.test(part.name) ? 'r' : null; if (!side && !att[1].every(UNSIDED)) continue; // midline muscles (interspinales, spinalis) need no side
       let keys = att[1].map((s) => (UNSIDED(s) ? s : `${side}_${s}`)).filter((k) => segs.has(k)); if (keys.length < 2) continue;
@@ -373,7 +386,18 @@ function* skinSteps(L) {
         for (let q = 0; q < nt; q++) used[tj[q] < 0 ? -1 - tj[q] : tj[q]] = 0;
         for (let k = 0; k < K; k++) kw[i * K + k] /= s;
       }
-      list.push({ m, key, orig: m.geometry, geo: m.geometry.clone(), rest, K, ki, kw, cand: keys, attach: true }); verts += n;
+      // diaphragm: how far each vertex takes part in the breathing descent, 0 on its bony attachments (within 5 mm of
+      // bone) rising smoothly to 1 at 4 cm, so the dome descends and the rim stays on the ribs and the crura
+      let lift = null;
+      if (/^diaphragm$/.test(part.name)) {
+        lift = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          if ((i & 1023) === 1023) yield;
+          let b = Infinity; for (const T of pts) b = Math.min(b, nearest2(T, rest[3 * i], rest[3 * i + 1], rest[3 * i + 2]));
+          const t = Math.min(1, Math.max(0, (Math.sqrt(b) - 0.005) / 0.035)); lift[i] = t * t * (3 - 2 * t);
+        }
+      }
+      list.push({ m, key, orig: m.geometry, geo: m.geometry.clone(), rest, K, ki, kw, cand: keys, attach: true, lift }); verts += n;
       yield;
     }
   }
@@ -401,7 +425,7 @@ function* skinSteps(L) {
   }
   if (!X.skin) X.skin = { list, verts };
 }
-let skinTick = 0;
+let skinTick = 0; const I4 = new THREE.Matrix4();
 // Cost control (measured 2026-12-27: 144 meshes, 460k vertices, 13-38 ms per call plus a 157 ms spike when every normal
 // was recomputed at once): hidden meshes are skipped and marked stale (re-blended the moment they show), and normals
 // are recomputed round-robin, a sixth of the blended meshes per call, so no single frame pays for all of them.
@@ -412,7 +436,8 @@ export function applySkin(M) {
     const gm = M.get(d.key); if (!gm) continue;
     if (!d.m.visible) { d.stale = true; continue; }
     if (d.m.geometry !== d.geo) d.m.geometry = d.geo;
-    const inv = gm.clone().invert(), rel = d.cand.map((k) => inv.clone().multiply(M.get(k) || gm)), pos = d.geo.attributes.position.array, r = d.rest;
+    const inv = gm.clone().invert(), Sb = X.breathS, rel = d.cand.map((k) => { const R = inv.clone().multiply(M.get(k) || gm); return k === 'ribs' && Sb ? R.multiply(Sb) : R; }), pos = d.geo.attributes.position.array, r = d.rest;
+    if (d.key === 'ribs' || d.lift) setLocal(d.m, I4); // breathing comes through the blend (rel above, lift below)
     if (d.K) { // attachment blend: up to K bones per vertex
       const K = d.K, ki = d.ki, kw = d.kw;
       for (let i = 0, n = r.length / 3; i < n; i++) {
@@ -420,6 +445,7 @@ export function applySkin(M) {
         for (let k = 0; k < K; k++) { const w = kw[i * K + k]; if (!w) continue; a.copy(v).applyMatrix4(rel[ki[i * K + k]]); x += a.x * w; y += a.y * w; z += a.z * w; }
         pos[3 * i] = x; pos[3 * i + 1] = y; pos[3 * i + 2] = z;
       }
+      if (d.lift && X.breathDy) for (let i = 0, n = r.length / 3; i < n; i++) pos[3 * i + 1] += X.breathDy * d.lift[i];
     } else for (let i = 0, n = d.w.length; i < n; i++) {
       v.set(r[3 * i], r[3 * i + 1], r[3 * i + 2]);
       a.copy(v).applyMatrix4(rel[d.i1[i]]); b.copy(v).applyMatrix4(rel[d.i2[i]]);
