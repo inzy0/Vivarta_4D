@@ -55,7 +55,7 @@ async function scene3d() {
     let kind = null;
     if (part.layer === 'skeleton') kind = 'bone'; else if (part.layer === 'muscles') kind = /tendon/i.test(part.name) ? 'tendon' : 'muscle'; else kind = { skin: 'skin', arteries: 'artery', veins: 'vein', organs: 'organ', nerves: 'cns' }[part.layer];
     if (!kind) continue;
-    if (['skin', 'artery', 'vein', 'organ', 'cns'].includes(kind)) { const lc = { skin: 0xd9b59a, artery: 0xff3b3b, vein: 0x4d7cff, organ: 0xe9a6ff, cns: 0xffd84d }[kind], op = kind === 'skin' ? 0.25 : 1; const m = new THREE.Mesh(geometry, mat(lc, op)); m.userData = { kind, name: part.name, side: /left/.test(part.name) ? 'left' : /right/.test(part.name) ? 'right' : null, base: op }; m.visible = false; scene.add(m); T.meshes.push(m); continue; }
+    if (['skin', 'artery', 'vein', 'organ', 'cns'].includes(kind)) { const lc = { skin: 0xd9b59a, artery: 0xff3b3b, vein: 0x4d7cff, organ: 0xe9a6ff, cns: 0xffd84d }[kind], op = kind === 'skin' ? 0.25 : 1; const m = new THREE.Mesh(geometry, mat(lc, op)); m.userData = { kind, name: part.name, side: /\bleft\b/.test(part.name) ? 'left' : /\bright\b/.test(part.name) ? 'right' : null, base: op }; m.visible = false; scene.add(m); T.meshes.push(m); continue; }
     const m = new THREE.Mesh(geometry, mat(kind === 'bone' ? 0xf1ead8 : kind === 'tendon' ? 0xf6f1de : 0xd9545f, kind === 'muscle' ? T.muscleOp : 1, kind === 'tendon' ? { emissive: 0x000000 } : {}));
     m.userData = { kind, name: part.name, side: /\bleft\b/.test(part.name) ? 'left' : /\bright\b/.test(part.name) ? 'right' : null };
     scene.add(m); T.meshes.push(m); (kind === 'bone' ? T.bones : kind === 'tendon' ? T.tendons : T.muscles).push(m);

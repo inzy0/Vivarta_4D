@@ -226,6 +226,12 @@ const ATTACH = [
   [/serratus posterior inferior/, ['v_T11', 'v_T12', 'v_L1', 'v_L2', 'ribs'], 2],
   [/levatores costarum/, ['v_C7', ...VR('T', 1, 12), 'ribs'], 2],
   [/quadratus lumborum/, ['pelvis', ...VR('L', 1, 5), 'v_T12'], 2],
+  // transversospinales (Z-Anatomy meshes): multifidus spans 2-4 segments from transverse/mammillary processes (and the
+  // sacrum) to spinous processes; rotatores, 1-2 segments, laminae -> transverse processes, C2 to the sacrum
+  [/multifidus cervicis/, [...VR('C', 2, 7), ...VR('T', 1, 4)], 2],
+  [/multifidus thoracis/, ['v_C7', ...VR('T', 1, 12), 'v_L1'], 2],
+  [/multifidus lumborum/, ['v_T12', ...VR('L', 1, 5), 'pelvis'], 2],
+  [/rotatores/, [...VR('C', 2, 7), ...VR('T', 1, 12), ...VR('L', 1, 5), 'pelvis'], 2],
   [/rectus abdominis/, ['pelvis', 'ribs', ...VR('L', 1, 5)], 2],
   // abdominal wall: external oblique (ribs 5-12 -> iliac crest, pubis, linea alba), internal oblique (thoracolumbar
   // fascia, iliac crest, inguinal ligament -> ribs 10-12, linea alba), transversus abdominis (costal cartilages 7-12,

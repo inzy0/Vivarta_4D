@@ -286,10 +286,10 @@ function buildMulti(k, ids) {
 const CARP = 'capitate|hamate|lunate|pisiform|scaphoid|trapez|triquetr|metacarpal|phalanx';
 const FOOT = 'talus|calcane|cuboid|cuneiform|navicular|metatarsal|phalanx';
 const SIDES = {
-  shoulder: [/scapula|clavicle|rib|costal|sternum|vertebra|hip bone|sacrum/, new RegExp(`humerus|radius|ulna|${CARP}`)],
+  shoulder: [/scapula|clavicle|\brib\b|costal|sternum|vertebra|hip bone|sacrum/, new RegExp(`humerus|radius|ulna|${CARP}`)],
   elbow: [/scapula|clavicle|humerus/, new RegExp(`radius|ulna|${CARP}`)],
   wrist: [/humerus|radius|ulna/, new RegExp(CARP)],
-  hip: [/hip bone|sacrum|coccyx|vertebra|rib/, new RegExp(`femur|patella|tibia|fibula|${FOOT}`)],
+  hip: [/hip bone|sacrum|coccyx|vertebra|\brib\b/, new RegExp(`femur|patella|tibia|fibula|${FOOT}`)],
   knee: [/hip bone|sacrum|femur/, new RegExp(`tibia|fibula|patella|${FOOT}`)],
   ankle: [/femur|tibia|fibula/, new RegExp(FOOT)],
 };
@@ -298,9 +298,9 @@ function bonesOf(k) {
   const out = [];
   L.groups.forEach((g) => g.children.forEach((m) => {
     const p = m.userData.part; if (!p || (p.layer !== 'skeleton' && !/calcaneal tendon/.test(p.name))) return;
-    if (/(left|right)/.test(p.name) && !sideRe(k).test(p.name)) return;
+    if (/\b(left|right)\b/.test(p.name) && !sideRe(k).test(p.name)) return;
     const pts = samples(m, Math.max(1, Math.floor(m.geometry.attributes.position.count / 400))).map((x) => x[0]);
-    out.push({ nm: p.name.replace(/(left|right) /g, ''), tendon: /calcaneal tendon/.test(p.name), pts, box: new THREE.Box3().setFromPoints(pts).expandByScalar(0.012) });
+    out.push({ nm: p.name.replace(/\b(left|right) /g, ''), tendon: /calcaneal tendon/.test(p.name), pts, box: new THREE.Box3().setFromPoints(pts).expandByScalar(0.012) });
   }));
   J.cache.set(key, out); return out;
 }
@@ -321,7 +321,7 @@ function tendonEnd(b, d) { const s = [...b.pts].sort((x, y) => y.dot(d) - x.dot(
 function attachTest(G, m) {
   const SD = SIDES[G.id], part = m.userData.part;
   if (!SD || part.layer !== 'muscles' || /retinacul|aponeuros|fascia|ligament/.test(part.name)) return null;
-  if (G.id === 'elbow' && /(ulnar|radial) head of/.test(part.name)) return null; // named for their origin on the forearm bone
+  if (G.id === 'elbow' && /\b(ulnar|radial) head of\b/.test(part.name)) return null; // named for their origin on the forearm bone
   const bones = bonesOf(G.k), { c, d, n } = G;
   const P = samples(m, Math.max(1, Math.floor(m.geometry.attributes.position.count / 500))).map((x) => x[0]), box = new THREE.Box3().setFromPoints(P).expandByScalar(0.012);
   const a = touching(P, box, bones, SD[0]); if (a.length < 3) return null;
@@ -358,7 +358,7 @@ function buildBig(k0, id) {
   const cross = new Set(), armsOK = !['neck', 'trunk', 'shoulder'].includes(id);
   for (const m of set) {
     const part = m.userData.part; if (part.layer !== 'muscles' || /retinacul|aponeuros|fascia|ligament/.test(part.name)) continue;
-    if (id === 'elbow' && /(ulnar|radial) head of/.test(part.name)) continue; // named for their origin on a forearm bone
+    if (id === 'elbow' && /\b(ulnar|radial) head of\b/.test(part.name)) continue; // named for their origin on a forearm bone
     let c2 = V(), cnt = 0, pro = 0, dis = 0;
     for (const [p] of samples(m)) { const q = p.clone().sub(c), ax = q.dot(d); if (ax < -0.02) pro++; if (ax > 0.02) dis++; if (Math.abs(ax) < 0.015 && q.clone().sub(d.clone().multiplyScalar(ax)).length() < B.R * 0.8) { c2.add(p); cnt++; } }
     if (id === 'shoulder' || cnt < 4 || pro < 4 || dis < 4) continue; // must cross the joint (shoulder: attachment test below)

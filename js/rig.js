@@ -267,7 +267,7 @@ function buildSegments(atlas, J) {
     const n = part.name; let key = null;
     if (/^(left|right) hip bone$|^sacrum$|coccy/.test(n)) key = 'pelvis';
     else if (vertByName.has(n)) key = vertByName.get(n);
-    else if (/tooth$/.test(n)) key = 'head'; // all teeth travel with the skull (lower teeth were falling to the neck)
+    else if (/\btooth$/.test(n)) key = 'head'; // all teeth travel with the skull (lower teeth were falling to the neck)
     else if (/^intervertebral disk of /.test(n)) key = vertByName.get(n.replace('intervertebral disk of ', '')) || null;
     else if (/\brib$|costal cartilage/.test(n)) { // ribs 1-7 + cartilages: the cage; ribs 8-12 follow their own vertebra
       const o = ORD.findIndex((w) => n.includes(`${w} rib`) || n.includes(`${w} costal`)) + 1;
@@ -275,14 +275,16 @@ function buildSegments(atlas, J) {
     }
     else if (part.layer === 'skeleton') {
       for (const [re, seg] of SIDE_SEG) if (re.test(n)) { key = `${/\bleft\b/.test(n) ? 'l' : 'r'}_${seg}`; break; }
+      if (!key && /nasal cartilage|alar cartilage/.test(n)) key = 'head'; // nose cartilages belong to the face (the larynx rule below once sent them to C4)
       if (!key && /cartilage|hyoid|thyrohyoid|cricothyroid|vocal ligament/.test(n) && !/costal/.test(n)) key = 'v_C4'; // larynx and hyoid travel with the neck
     }
     if (!key && part.layer === 'skeleton' && geometry.boundingSphere.center.y > c2y) key = 'head';
     // soft tissue that only lies near the arm at rest: chest-wall muscles and lung pieces stay on the rib cage,
     // scapular muscles ride the shoulder girdle (nearest-axis put them on the humerus, so a raised arm swung them out)
     if (!key && part.layer !== 'skeleton') {
-      const sd = /left/.test(n) ? 'l' : /right/.test(n) ? 'r' : null, c = geometry.boundingSphere.center;
+      const sd = /\bleft\b/.test(n) ? 'l' : /\bright\b/.test(n) ? 'r' : null, c = geometry.boundingSphere.center;
       if (/\b(temporalis|masseter|pterygoid)\b/.test(n)) key = 'head'; // jaw muscles ride the skull (no separate jaw joint)
+      else if (/\b(frontalis|occipitalis|orbicularis (oculi|oris)|zygomaticus|buccinator|risorius|levator labii|levator anguli oris|depressor (anguli oris|labii inferioris|septi nasi)|procerus|nasalis|corrugator supercilii)\b/.test(n)) key = 'head'; // muscles of facial expression lie on the skull and face
       else if (/^(left|right) iliacus$/.test(n)) key = 'pelvis'; // fills the iliac fossa; nearest-axis put it on the femur, so a bent hip swung it out of the pelvis
       else if (/\bquadratus plantae\b/.test(n) && sd) key = `${sd}_foot`;
       else if (/\blatissimus dorsi\b/.test(n)) key = 'ribs'; // lies on the back of the chest; blended to its bones in js/rig_extras.js (nearest axis put it on the humerus) // sole muscle: calcaneus -> flexor digitorum longus tendon, all within the foot
