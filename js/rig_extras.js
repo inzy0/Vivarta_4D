@@ -178,12 +178,12 @@ const ATTACH = [
   [/long head of (left|right) biceps femoris|semitendinosus|semimembranosus|gracilis/, ['pelvis', 'femur', 'leg'], 2],
   [/short head of (left|right) biceps femoris/, ['femur', 'leg'], 2],
   [/adductor (brevis|longus|magnus|minimus)|pectineus/, ['pelvis', 'femur'], 2],
-  // Knee and calf. Rectus femoris: anterior inferior iliac spine -> patella / tibial tuberosity (patella is on the leg
-  // segment); vasti: femur -> patella; popliteus: femur -> tibia; gastrocnemius and plantaris: femoral condyles ->
+  // Knee and calf. Rectus femoris: anterior inferior iliac spine -> patella (its own segment, js/rig.js patellaMatrix)
+  // -> tibial tuberosity; vasti: femur -> patella; popliteus: femur -> tibia; gastrocnemius and plantaris: femoral condyles ->
   // calcaneus (via the calcaneal tendon); soleus: tibia and fibula -> calcaneus. The calcaneal tendon itself (stored on
   // the skeleton layer) blends leg -> foot so the calf stays joined to it.
-  [/rectus femoris/, ['pelvis', 'femur', 'leg'], 2],
-  [/vastus (lateralis|medialis|intermedius)/, ['femur', 'leg'], 2],
+  [/rectus femoris/, ['pelvis', 'femur', 'patella', 'leg'], 2],
+  [/vastus (lateralis|medialis|intermedius)/, ['femur', 'patella', 'leg'], 2],
   [/popliteus/, ['femur', 'leg'], 2],
   [/gastrocnemius|plantaris/, ['femur', 'leg', 'foot'], 2],
   [/soleus|calcaneal tendon/, ['leg', 'foot'], 2],
@@ -235,7 +235,7 @@ export function buildSkin(L) {
   const done = new Set(list.map((d) => d.m));
   L.groups.forEach((g, key) => {
     if (key.startsWith('v_') || key === 'head' || key === 'ribs') return;
-    const cand = near(key).filter((k) => !k.startsWith('v_')).map((k) => segs.get(k)); if (cand.length < 2) return;
+    const cand = near(key).filter((k) => !k.startsWith('v_') && !k.endsWith('_patella')).map((k) => segs.get(k)); // the patella segment is a point, not an axis if (cand.length < 2) return;
     for (const m of g.children) {
       const part = m.userData.part; if (!part || done.has(m) || !['muscles', 'arteries', 'veins', 'nerves'].includes(part.layer)) continue;
       const pa = m.geometry.attributes.position, n = pa.count; let other = 0, tot = 0; const v = V();

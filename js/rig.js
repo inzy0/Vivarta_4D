@@ -100,7 +100,7 @@ export function buildRig(atlas) {
       put(J, `${k}_ankle`, mid(mm, lm), 'midpoint of malleoli (ISB)', `${k}_foot`);
       put(LM, `${k}_tibial_tuberosity`, extreme(tib.filter((p) => p.y > yMax(tib) - 0.1), ant), 'most anterior point, proximal tibia', `${k}_leg`);
     }
-    const pat = pts(atlas, S('patella')); if (pat.length) put(LM, `${k}_patella`, centroid(pat), 'centroid of patella', `${k}_leg`);
+    const pat = pts(atlas, S('patella')); if (pat.length) put(LM, `${k}_patella`, centroid(pat), 'centroid of patella', `${k}_patella`);
     const cal = pts(atlas, S('calcaneus')); if (cal.length) put(LM, `${k}_heel`, extreme(cal, ant.clone().negate()), 'most posterior point of calcaneus', `${k}_foot`);
     const mt1 = pts(atlas, S('first metatarsal bone')), mt5 = pts(atlas, S('fifth metatarsal bone')), toe = pts(atlas, `distal phalanx of ${side} big toe`);
     if (mt1.length) put(LM, `${k}_mt1_head`, extreme(mt1, ant), 'most anterior point, first metatarsal', `${k}_foot`);
@@ -166,7 +166,59 @@ export function buildRig(atlas) {
   if (J.l_hip && J.r_hip) put(J, 'pelvis', mid(J.l_hip.p, J.r_hip.p), 'midpoint of hip joint centres', 'pelvis');
 
   const segs = buildSegments(atlas, J);
-  return { atlas, J, LM, audit, segs, up, ant, leftV };
+  const patella = {};
+  for (const [side, k] of [['left', 'l'], ['right', 'r']]) { const m = patellaModel(atlas, J, LM, side, k, ant); if (m) patella[k] = m; }
+  return { atlas, J, LM, audit, segs, up, ant, leftV, patella };
+}
+
+// ------------------------------------------------------------------ patella
+// The patella is not carried rigidly by the tibia (it then swung round with the leg in deep flexion, away from the femur
+// it glides on). Model: the patellar ligament keeps its length (in vivo: no significant length change from 30 to 110 deg
+// of weight-bearing flexion, DeFrate et al. 2007, J Biomech 40:1716, doi 10.1016/j.jbiomech.2006.08.009), so the patella
+// swings about the tibial tuberosity, in the leg's frame, about the knee axis (femoral epicondyles), until it lies on the
+// femur at the same gap as in the rest pose (the quadriceps hold it on the trochlea). Small shift / tilt / rotation of
+// the patella (within 3 mm and 6-8 deg in vivo, Nha et al. 2008, J Orthop Res 26:1067, doi 10.1002/jor.20554) are not
+// modelled. Precomputed against knee flexion (pure flexion about the epicondylar axis), looked up at pose time.
+const rotAboutPt = (p, axis, rad) => new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(new THREE.Matrix4().makeRotationAxis(axis, rad)).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+const PAT_STEP = 2, PAT_MAX = 170; // table: knee flexion -10 .. 170 deg
+function patellaModel(atlas, J, LM, side, k, ant) {
+  const knee = J[`${k}_knee`]?.p, T = LM[`${k}_tibial_tuberosity`]?.p, le = LM[`${k}_lat_femoral_epicondyle`]?.p, me = LM[`${k}_med_femoral_epicondyle`]?.p;
+  const pat = pts(atlas, `${side} patella`), femAll = pts(atlas, `${side} femur`);
+  if (!knee || !T || !le || !me || !pat.length || !femAll.length) return null;
+  const axis = le.clone().sub(me).normalize();
+  const P = pat.filter((_, i) => i % 3 === 0);
+  const near = femAll.filter((q) => q.distanceTo(knee) < 0.08), F = near.filter((_, i) => i % Math.max(1, Math.ceil(near.length / 400)) === 0);
+  const gap = (M) => { let b = Infinity; const v = V3(); for (const p of P) { v.copy(p).applyMatrix4(M); for (const q of F) { const d = v.distanceToSquared(q); if (d < b) b = d; } } return Math.sqrt(b); };
+  const g0 = gap(new THREE.Matrix4());
+  // flexion sign: + must move the ankle backward
+  const ankle = J[`${k}_ankle`]?.p || knee.clone().add(V3(0, -0.4, 0));
+  const sgn = ankle.clone().applyMatrix4(rotAboutPt(knee, axis, 0.2)).dot(ant) < ankle.dot(ant) ? 1 : -1;
+  const solve = (th, prev) => {
+    const Rel = rotAboutPt(knee, axis, sgn * THREE.MathUtils.degToRad(th)); // leg pose in the femur's rest frame
+    const f = (bDeg) => gap(Rel.clone().multiply(rotAboutPt(T, axis, THREE.MathUtils.degToRad(bDeg)))) - g0;
+    // nearest zero of f around the previous angle's solution (continuity: the gap has more than one zero), then bisection
+    const f0 = f(prev); if (Math.abs(f0) < 1e-6) return prev;
+    let lo = null, hi = null;
+    for (let d = 0.5; d <= 30 && lo === null; d += 0.5) for (const b of [prev - d, prev + d]) { if (Math.sign(f(b)) !== Math.sign(f0)) { lo = prev; hi = b; break; } }
+    if (lo === null) return prev;
+    let flo = f0;
+    for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2, fm = f(m); if (Math.sign(fm) === Math.sign(flo)) { lo = m; flo = fm; } else hi = m; }
+    return (lo + hi) / 2;
+  };
+  // from the rest pose (0 deg: no swing, exactly) outward in both directions
+  const table = new Array(Math.round((PAT_MAX + 10) / PAT_STEP) + 1), i0 = Math.round(10 / PAT_STEP); table[i0] = 0;
+  for (let i = i0 + 1; i < table.length; i++) table[i] = solve(i * PAT_STEP - 10, table[i - 1]);
+  for (let i = i0 - 1; i >= 0; i--) table[i] = solve(i * PAT_STEP - 10, table[i + 1]);
+  return { knee, T, axis, sgn, g0, table, segFemur: `${k}_femur`, segLeg: `${k}_leg` };
+}
+export function patellaMatrix(pm, Mfemur, Mleg) {
+  const qF = new THREE.Quaternion().setFromRotationMatrix(Mfemur), qL = new THREE.Quaternion().setFromRotationMatrix(Mleg);
+  const q = qF.invert().multiply(qL); // leg relative to femur (rest frame)
+  const ax = pm.axis, s = q.x * ax.x + q.y * ax.y + q.z * ax.z;
+  let th = THREE.MathUtils.radToDeg(2 * Math.atan2(s, q.w)) * pm.sgn; if (th > 180) th -= 360; if (th < -180) th += 360;
+  const u = Math.max(0, Math.min(pm.table.length - 1, (th + 10) / PAT_STEP)), i = Math.floor(u), w = u - i;
+  const b = pm.table[i] * (1 - w) + (pm.table[Math.min(i + 1, pm.table.length - 1)] ?? pm.table[i]) * w;
+  return Mleg.clone().multiply(rotAboutPt(pm.T, pm.axis, THREE.MathUtils.degToRad(b)));
 }
 
 // ------------------------------------------------------------------ segments
@@ -176,7 +228,8 @@ const SIDE_SEG = [
   [/^(left|right) (radius|ulna)$|^interosseous membrane of (left|right) forearm$/, 'forearm'],
   [/^(left|right) (capitate|hamate|lunate|scaphoid|pisiform|trapezium|trapezoid|triquetral|\w+ metacarpal bone)$|phalanx of (left|right) (thumb|index finger|middle finger|ring finger|little finger)$/, 'hand'],
   [/^(left|right) femur$/, 'femur'],
-  [/^(left|right) (tibia|fibula|patella)$|^interosseous membrane of (left|right) leg$/, 'leg'],
+  [/^(left|right) (tibia|fibula)$|^interosseous membrane of (left|right) leg$/, 'leg'],
+  [/^(left|right) patella$/, 'patella'],
   [/^(left|right) (calcaneus|talus|cuboid bone|\w+ cuneiform bone|\w+ metatarsal bone|long plantar ligament|calcaneal tendon)$|^navicular bone of (left|right) foot$|phalanx of (left|right) \w+ toe$|^sesamoid bone of (left|right) foot$/, 'foot'],
 ];
 
@@ -198,6 +251,7 @@ function buildSegments(atlas, J) {
     add(`${k}_hand`, `${k}_forearm`, J[`${k}_wrist`]?.p, J[`${k}_wrist`]?.p.clone().add(V3(0, -0.18, 0)));
     add(`${k}_femur`, 'pelvis', J[`${k}_hip`]?.p, J[`${k}_knee`]?.p);
     add(`${k}_leg`, `${k}_femur`, J[`${k}_knee`]?.p, J[`${k}_ankle`]?.p);
+    add(`${k}_patella`, `${k}_leg`, J[`${k}_knee`]?.p, J[`${k}_knee`]?.p); // posed by patellaMatrix, not by a joint angle
     add(`${k}_foot`, `${k}_leg`, J[`${k}_ankle`]?.p, J[`${k}_ankle`]?.p.clone().add(V3(0, -0.05, 0.15 * atlas.anchors.anterior)));
   }
   // assign every part (all layers) to a segment
@@ -330,6 +384,8 @@ export function poseMatrices(rig, R) {
   };
   const visit = (s) => {
     if (M.has(s.key)) return M.get(s.key);
+    const pk = s.key.endsWith('_patella') ? rig.patella?.[s.key[0]] : null;
+    if (pk) { const m = patellaMatrix(pk, visit(rig.segs.get(pk.segFemur)), visit(rig.segs.get(pk.segLeg))); M.set(s.key, m); return m; }
     const parentM = s.parent ? visit(rig.segs.get(s.parent)) : new THREE.Matrix4();
     const pivotNow = s.pivot.clone().applyMatrix4(parentM);
     let q = qOf(s.key);
