@@ -123,7 +123,7 @@ export function buildRig(atlas) {
     const rad = pts(atlas, S('radius')), uln = pts(atlas, S('ulna'));
     if (rad.length && uln.length) {
       const rs = extreme(rad, up.clone().negate()), us = extreme(uln, up.clone().negate());
-      put(LM, `${k}_radial_styloid`, rs, 'lowest point of radius', `${k}_forearm`);
+      put(LM, `${k}_radial_styloid`, rs, 'lowest point of radius', `${k}_radius`);
       put(LM, `${k}_ulnar_styloid`, us, 'lowest point of ulna', `${k}_forearm`);
       put(J, `${k}_wrist`, mid(rs, us), 'midpoint of radial and ulnar styloids (ISB)', `${k}_hand`);
       put(LM, `${k}_olecranon`, extreme(uln.filter((p) => p.y > yMax(uln) - 0.05), ant.clone().negate()), 'most posterior point, proximal ulna', `${k}_forearm`);
@@ -134,8 +134,8 @@ export function buildRig(atlas) {
     if (mc1.length) put(LM, `${k}_mc1_head`, extreme(mc1, up.clone().negate()), 'distal end, first metacarpal', `${k}_hand`);
     const sca = pts(atlas, S('scapula')), cla = pts(atlas, S('clavicle'));
     if (sca.length) {
-      put(LM, `${k}_acromion`, extreme(sca, lat.clone().add(up)), 'most lateral-superior point of scapula', `${k}_girdle`);
-      put(LM, `${k}_inferior_angle`, extreme(sca, up.clone().negate()), 'lowest point of scapula', `${k}_girdle`);
+      put(LM, `${k}_acromion`, extreme(sca, lat.clone().add(up)), 'most lateral-superior point of scapula', `${k}_scapula`);
+      put(LM, `${k}_inferior_angle`, extreme(sca, up.clone().negate()), 'lowest point of scapula', `${k}_scapula`);
     }
     if (cla.length) put(LM, `${k}_sternoclavicular`, extreme(cla, med), 'most medial point of clavicle', `${k}_girdle`);
     const hb = pts(atlas, S('hip bone'));
@@ -223,9 +223,11 @@ export function patellaMatrix(pm, Mfemur, Mleg) {
 
 // ------------------------------------------------------------------ segments
 const SIDE_SEG = [
-  [/^(left|right) (clavicle|scapula)$/, 'girdle'],
+  [/^(left|right) clavicle$/, 'girdle'],
+  [/^(left|right) scapula$/, 'scapula'], // own segment: upward rotation at the acromioclavicular joint (js/rig_extras.js)
   [/^(left|right) humerus$/, 'humerus'],
-  [/^(left|right) (radius|ulna)$|^interosseous membrane of (left|right) forearm$/, 'forearm'],
+  [/^(left|right) ulna$|^interosseous membrane of (left|right) forearm$/, 'forearm'],
+  [/^(left|right) radius$/, 'radius'], // own segment: pronation / supination turns it about the ulna (js/rig_extras.js)
   [/^(left|right) (capitate|hamate|lunate|scaphoid|pisiform|trapezium|trapezoid|triquetral|\w+ metacarpal bone)$|phalanx of (left|right) (thumb|index finger|middle finger|ring finger|little finger)$/, 'hand'],
   [/^(left|right) femur$/, 'femur'],
   [/^(left|right) (tibia|fibula)$|^interosseous membrane of (left|right) leg$/, 'leg'],
@@ -246,8 +248,10 @@ function buildSegments(atlas, J) {
   add('ribs', 'v_T7', J['v_T7']?.p, J['v_T1']?.p);
   for (const k of ['l', 'r']) {
     add(`${k}_girdle`, 'v_T1', J[`${k}_shoulder`]?.p, J[`${k}_shoulder`]?.p);
+    add(`${k}_scapula`, `${k}_girdle`, J[`${k}_shoulder`]?.p, J[`${k}_shoulder`]?.p); // follows the girdle unless rig_extras turns it
     add(`${k}_humerus`, `${k}_girdle`, J[`${k}_shoulder`]?.p, J[`${k}_elbow`]?.p);
     add(`${k}_forearm`, `${k}_humerus`, J[`${k}_elbow`]?.p, J[`${k}_wrist`]?.p);
+    add(`${k}_radius`, `${k}_forearm`, J[`${k}_elbow`]?.p, J[`${k}_wrist`]?.p); // follows the forearm (ulna) unless rig_extras turns it
     add(`${k}_hand`, `${k}_forearm`, J[`${k}_wrist`]?.p, J[`${k}_wrist`]?.p.clone().add(V3(0, -0.18, 0)));
     add(`${k}_femur`, 'pelvis', J[`${k}_hip`]?.p, J[`${k}_knee`]?.p);
     add(`${k}_leg`, `${k}_femur`, J[`${k}_knee`]?.p, J[`${k}_ankle`]?.p);
@@ -256,7 +260,7 @@ function buildSegments(atlas, J) {
   }
   // assign every part (all layers) to a segment
   const vertByName = new Map(VERTEBRAE.map((v) => [v, `v_${SHORT(v)}`]));
-  const segList = [...S.values()];
+  const segList = [...S.values()].filter((s) => !/_(scapula|radius|patella)$/.test(s.key)); // bone-only segments take no tissue by nearest axis
   const distToSeg = (c, s) => { const ab = s.end.clone().sub(s.pivot); const L2 = ab.lengthSq(); const t = L2 ? Math.max(0, Math.min(1, c.clone().sub(s.pivot).dot(ab) / L2)) : 0; return c.distanceTo(s.pivot.clone().addScaledVector(ab, t)); };
   const c2y = J['v_C2']?.p.y ?? 0;
   for (const { part, geometry } of atlas.parts) {
@@ -280,9 +284,11 @@ function buildSegments(atlas, J) {
       const sd = /left/.test(n) ? 'l' : /right/.test(n) ? 'r' : null, c = geometry.boundingSphere.center;
       if (/\b(temporalis|masseter|pterygoid)\b/.test(n)) key = 'head'; // jaw muscles ride the skull (no separate jaw joint)
       else if (/^(left|right) iliacus$/.test(n)) key = 'pelvis'; // fills the iliac fossa; nearest-axis put it on the femur, so a bent hip swung it out of the pelvis
-      else if (/\bquadratus plantae\b/.test(n) && sd) key = `${sd}_foot`; // sole muscle: calcaneus -> flexor digitorum longus tendon, all within the foot
+      else if (/\bquadratus plantae\b/.test(n) && sd) key = `${sd}_foot`;
+      else if (/\blatissimus dorsi\b/.test(n)) key = 'ribs'; // lies on the back of the chest; blended to its bones in js/rig_extras.js (nearest axis put it on the humerus) // sole muscle: calcaneus -> flexor digitorum longus tendon, all within the foot
       else if (/serratus|intercostal|subcostal|transversus thoracis|levator(es)? costa|pectoralis major|bronch|lung|pleura|pulmonary|lingula|trachea|thymus|mammary|breast/.test(n)) key = 'ribs';
-      else if (/pectoralis minor|subscapularis|supraspinatus|infraspinatus|teres (major|minor)|subclavius|rhomboid|levator scapulae/.test(n)) key = `${sd || (c.x * atlas.anchors.leftX > 0 ? 'l' : 'r')}_girdle`;
+      else if (/subclavius/.test(n)) key = `${sd || (c.x * atlas.anchors.leftX > 0 ? 'l' : 'r')}_girdle`;
+      else if (/pectoralis minor|subscapularis|supraspinatus|infraspinatus|teres (major|minor)|rhomboid|levator scapulae|trapezius/.test(n)) key = `${sd || (c.x * atlas.anchors.leftX > 0 ? 'l' : 'r')}_scapula`;
     }
     if (!key) { // nearest segment axis (muscles, vessels, organs, remaining pieces)
       const c = geometry.boundingSphere.center; let best = null;

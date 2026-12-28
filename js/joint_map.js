@@ -21,9 +21,9 @@ export function jointList(rig) {
     { id: `${k}_hip`, name: `${S} hip`, centre: J[`${k}_hip`]?.p, P: ['pelvis', 'v_L5', 'v_L4', 'v_L3', 'v_L2', 'v_L1', 'v_T12'], D: [`${k}_femur`, `${k}_leg`, `${k}_foot`], actions: ['hip_flexion', 'hip_extension'] },
     { id: `${k}_knee`, name: `${S} knee`, centre: J[`${k}_knee`]?.p, P: ['pelvis', `${k}_femur`], D: [`${k}_leg`, `${k}_foot`], actions: ['knee_flexion', 'knee_extension'] },
     { id: `${k}_ankle`, name: `${S} ankle`, centre: J[`${k}_ankle`]?.p, P: [`${k}_femur`, `${k}_leg`], D: [`${k}_foot`], actions: [] },
-    { id: `${k}_shoulder`, name: `${S} shoulder`, centre: J[`${k}_shoulder`]?.p, P: ['ribs', `${k}_girdle`, 'head', ...CHAIN_SPINE.filter((s) => s.startsWith('v_')), 'pelvis'], D: [`${k}_humerus`, `${k}_forearm`, `${k}_hand`], actions: ['shoulder_flexion', 'shoulder_extension', 'shoulder_abduction', 'shoulder_adduction'] },
-    { id: `${k}_elbow`, name: `${S} elbow`, centre: J[`${k}_elbow`]?.p, P: [`${k}_girdle`, `${k}_humerus`], D: [`${k}_forearm`, `${k}_hand`], actions: ['elbow_flexion', 'elbow_extension'] },
-    { id: `${k}_wrist`, name: `${S} wrist`, centre: J[`${k}_wrist`]?.p, P: [`${k}_humerus`, `${k}_forearm`], D: [`${k}_hand`], actions: ['finger_flexion', 'finger_extension'] },
+    { id: `${k}_shoulder`, name: `${S} shoulder`, centre: J[`${k}_shoulder`]?.p, P: ['ribs', `${k}_girdle`, `${k}_scapula`, 'head', ...CHAIN_SPINE.filter((s) => s.startsWith('v_')), 'pelvis'], D: [`${k}_humerus`, `${k}_forearm`, `${k}_radius`, `${k}_hand`], actions: ['shoulder_flexion', 'shoulder_extension', 'shoulder_abduction', 'shoulder_adduction'] },
+    { id: `${k}_elbow`, name: `${S} elbow`, centre: J[`${k}_elbow`]?.p, P: [`${k}_girdle`, `${k}_scapula`, `${k}_humerus`], D: [`${k}_forearm`, `${k}_radius`, `${k}_hand`], actions: ['elbow_flexion', 'elbow_extension'] },
+    { id: `${k}_wrist`, name: `${S} wrist`, centre: J[`${k}_wrist`]?.p, P: [`${k}_humerus`, `${k}_forearm`, `${k}_radius`], D: [`${k}_hand`], actions: ['finger_flexion', 'finger_extension'] },
   ];
   out.push(...limb('l', 'Left'), ...limb('r', 'Right'));
   // spine: lumbosacral, every intervertebral level, atlanto-occipital
@@ -34,7 +34,7 @@ export function jointList(rig) {
     const centre = ca.clone().add(cb).multiplyScalar(0.5);
     const name = a === 'pelvis' ? 'Lumbosacral (L5–S1)' : b === 'head' ? 'Atlanto-occipital (C1–skull)' : `${a.slice(2)}–${b.slice(2)}`;
     const P = CHAIN_SPINE.slice(0, i + 1), D = CHAIN_SPINE.slice(i + 1);
-    if (D.some((s) => ['v_T1', 'v_T2', 'v_T3', 'v_T4', 'v_T5', 'v_T6', 'v_T7'].includes(s))) D.push('ribs', 'l_girdle', 'r_girdle', 'l_humerus', 'r_humerus');
+    if (D.some((s) => ['v_T1', 'v_T2', 'v_T3', 'v_T4', 'v_T5', 'v_T6', 'v_T7'].includes(s))) D.push('ribs', 'l_girdle', 'r_girdle', 'l_scapula', 'r_scapula', 'l_humerus', 'r_humerus');
     else P.push('l_femur', 'r_femur');
     const disc = a === 'pelvis' ? 'intervertebral disk of fifth lumbar vertebra' : b === 'head' ? null : `intervertebral disk of ${VERTEBRAE[i]}`;
     out.push({ id: `sp_${a}_${b}`, name, centre, P, D, disc, spine: true, actions: [] });

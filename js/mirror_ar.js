@@ -15,9 +15,9 @@ import { FIT, refine, errors, drawLandmarks, alignment, startLearn, resetProport
 const $ = (s) => document.querySelector(s);
 const REGIONS = [
   ['skull', 'Skull', (seg) => seg === 'head'], ['spine', 'Spine & discs', (seg) => seg.startsWith('v_')], ['ribs', 'Ribs & sternum', (seg) => seg === 'ribs'],
-  ['pelvis', 'Pelvis', (seg) => seg === 'pelvis'], ['girdle', 'Scapulae & clavicles', (seg) => seg.endsWith('_girdle')],
-  ['arms', 'Arms', (seg) => /_humerus|_forearm/.test(seg)], ['hands', 'Hands', (seg) => seg.endsWith('_hand')],
-  ['legs', 'Legs', (seg) => /_femur|_leg$/.test(seg)], ['feet', 'Feet', (seg) => seg.endsWith('_foot')],
+  ['pelvis', 'Pelvis', (seg) => seg === 'pelvis'], ['girdle', 'Scapulae & clavicles', (seg) => /_(girdle|scapula)$/.test(seg)],
+  ['arms', 'Arms', (seg) => /_humerus|_forearm|_radius/.test(seg)], ['hands', 'Hands', (seg) => seg.endsWith('_hand')],
+  ['legs', 'Legs', (seg) => /_femur|_leg$|_patella/.test(seg)], ['feet', 'Feet', (seg) => seg.endsWith('_foot')],
 ];
 const STATE_NEXT = { show: 'fade', fade: 'hide', hide: 'show' };
 const AR = { on: false, ready: false, renderer: null, scene: null, cam: null, groups: new Map(), regionState: {}, hidden: new Set(), style: 'xray', opacity: 0.75, muscles: false, fit: null, bio: false, xrayMat: null };

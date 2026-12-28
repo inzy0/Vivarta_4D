@@ -1,10 +1,14 @@
 // Rig extras for the Movement studio: motions the base rig (rig.js) does not carry, added on top of its segment
 // matrices without changing the shared solver.
 //  - Shoulder girdle: elevation / depression and protraction / retraction of clavicle + scapula about the
-//    sternoclavicular joint, and scapular upward rotation (scapula only, about the root of the scapular spine).
-//    Optional scapulohumeral rhythm: 1° of scapular upward rotation per 2° of arm elevation beyond 30° (Inman 1944,
-//    standard anatomy, grade U here).
-//  - Forearm rotation: the radius turns about the axis from the radial head to the ulnar head; the hand turns with it.
+//    sternoclavicular joint, and scapular upward rotation: the scapula (its own segment) turns on the clavicle at the
+//    acromioclavicular joint, about the normal of its own plane (Ludewig 2009, doi 10.2106/JBJS.G.01483: upward rotation
+//    is measured relative to the clavicle), and carries the humeral head with its socket.
+//    Optional scapulohumeral rhythm: beyond 30° of arm elevation, 2° at the glenohumeral joint for each 1° of scapular
+//    upward rotation, i.e. a third of the elevation (Inman 1944, standard anatomy, grade U here). Until 2026-12-28 the
+//    code took half (1:1) and turned the scapula about its medial border, so the socket left the humeral head (107 mm
+//    at 170° flexion).
+//  - Forearm rotation: the radius (its own segment) turns about the axis from the radial head to the ulnar head; the hand turns with it.
 //  - Fingers and toes: each phalanx flexes about its own proximal joint (MCP / PIP / DIP; thumb MCP / IP; toes MTP / IP).
 //  - Subtalar inversion / eversion: the foot turns about an axis inclined 42° up and 16° medial to the long axis of the
 //    foot, through the talus (Inman 1976 average, grade U here).
@@ -37,7 +41,17 @@ export function initExtras(L) {
     const lat = side === 'left' ? left.clone() : left.clone().negate(), med = lat.clone().negate(), o = (X.side[k] = { lat, med });
     const sca = byName.get(`${side} scapula`), rad = byName.get(`${side} radius`), uln = byName.get(`${side} ulna`);
     o.sc = L.rig.LM[`${k}_sternoclavicular`]?.p;
-    if (sca) { const P = meshPts(sca.m), yMin = Math.min(...P.map((p) => p.y)), yMax = Math.max(...P.map((p) => p.y)); o.scap = sca.m; o.scapPivot = extreme(P.filter((p) => p.y > yMin + 0.65 * (yMax - yMin)), med); }
+    const cla = byName.get(`${side} clavicle`);
+    if (sca && cla) {
+      const P = meshPts(sca.m), c = centroid(P.map((p) => p.clone()));
+      // plane of the scapula: normal = least-variance direction of its points (power iteration for the two largest)
+      const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (const p of P) { const d = [p.x - c.x, p.y - c.y, p.z - c.z]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i][j] += d[i] * d[j]; }
+      const mul = (v) => V(C[0][0] * v.x + C[0][1] * v.y + C[0][2] * v.z, C[1][0] * v.x + C[1][1] * v.y + C[1][2] * v.z, C[2][0] * v.x + C[2][1] * v.y + C[2][2] * v.z);
+      let e1 = V(0.3, 1, 0.2).normalize(); for (let i = 0; i < 60; i++) e1 = mul(e1).normalize();
+      let e2 = V(1, 0.1, 0.3); for (let i = 0; i < 60; i++) { e2 = mul(e2); e2.addScaledVector(e1, -e2.dot(e1)).normalize(); }
+      const nrm = e1.clone().cross(e2).normalize(); if (nrm.dot(ant) < 0) nrm.negate();
+      o.scap = sca.m; o.scapAxis = nrm; o.scapPivot = extreme(meshPts(cla.m), lat); // acromioclavicular joint: lateral end of the clavicle
+    }
     if (rad && uln) { o.radius = rad.m; o.radHead = extreme(meshPts(rad.m), up); o.ulnHead = extreme(meshPts(uln.m), down); o.proAxis = o.ulnHead.clone().sub(o.radHead).normalize(); }
     // fingers and toes: [mesh, pivot (proximal end centre)] chains
     const chain = (names) => names.map((n) => byName.get(n)).filter(Boolean).map(({ m }) => { const P = meshPts(m, 2); return { m, top: P }; });
@@ -77,7 +91,7 @@ export function initExtras(L) {
     if (o.arch[0] && o.mt1Head) { const c = o.arch[0].geometry.boundingSphere.center; o.sgn.arch = c.clone().applyMatrix4(rotAbout(o.mt1Head, lat, 5)).y > c.y ? 1 : -1; }
     const acr = L.rig.LM[`${k}_acromion`]?.p;
     if (o.sc && acr) { o.sgn.elev = acr.clone().applyMatrix4(rotAbout(o.sc, ant, 10)).y > acr.y ? 1 : -1; o.sgn.prot = acr.clone().applyMatrix4(rotAbout(o.sc, up, 10)).dot(ant) > acr.dot(ant) ? 1 : -1; }
-    if (o.scapPivot) { const ia = L.rig.LM[`${k}_inferior_angle`]?.p; o.sgn.up = ia && ia.clone().applyMatrix4(rotAbout(o.scapPivot, ant, 10)).dot(lat) > ia.dot(lat) ? 1 : -1; }
+    if (o.scapPivot) { const ia = L.rig.LM[`${k}_inferior_angle`]?.p; o.sgn.up = ia && ia.clone().applyMatrix4(rotAbout(o.scapPivot, o.scapAxis, 10)).dot(lat) > ia.dot(lat) ? 1 : -1; /* upward rotation swings the inferior angle laterally */ }
   }
   const rg = L.groups.get('ribs'); X.ribs = rg ? { g: rg, c: L.rig.J.v_T7?.p || V() } : null;
   X.dia = [...byName.entries()].filter(([n]) => /diaphragm/.test(n)).map(([, v]) => v.m);
@@ -97,7 +111,7 @@ export function applyExtras(M, p, rhythm = true) {
     const thor = M.get('v_T1') || M.get('pelvis'), rq = new THREE.Quaternion().setFromRotationMatrix(thor);
     // girdle about the SC joint (clavicle + scapula + whole arm)
     const elevArm = Math.max(Math.abs(p[`${k}ShFlex`] || 0), p[`${k}ShAbd`] || 0);
-    const rhythmUp = rhythm ? Math.max(0, elevArm - 30) / 2 : 0; // 2:1 beyond 30°
+    const rhythmUp = rhythm ? Math.max(0, elevArm - 30) / 3 : 0; // 2:1 (glenohumeral : scapulothoracic) beyond 30°: a third of the extra elevation
     const up = (p[`${k}ScapUp`] || 0) + rhythmUp, elev = (p[`${k}ScapElev`] || 0) + rhythmUp * 0.35, prot = p[`${k}ScapProt`] || 0;
     if (o.sc && (elev || prot)) {
       const sc = o.sc.clone().applyMatrix4(thor), antW = X.ant.clone().applyQuaternion(rq), upW = X.up.clone().applyQuaternion(rq);
@@ -107,12 +121,21 @@ export function applyExtras(M, p, rhythm = true) {
       const sh = L.rig.J[`${k}_shoulder`]?.p, hm = M.get(`${k}_humerus`);
       if (sh && hm) { const p0 = sh.clone().applyMatrix4(hm), p1 = p0.clone().applyMatrix4(G), T = new THREE.Matrix4().makeTranslation(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z); X.desc(`${k}_humerus`).forEach((s) => { const m = M.get(s); if (m) m.premultiply(T); }); }
     }
-    if (o.scap) setLocal(o.scap, o.scapPivot && up ? rotAbout(o.scapPivot, X.ant, o.sgn.up * up) : new THREE.Matrix4());
+    // scapula: upward rotation on the clavicle at the AC joint; the humeral head goes with the glenoid (arm orientation kept)
+    const mg = M.get(`${k}_girdle`);
+    if (o.scap && mg) {
+      setLocal(o.scap, new THREE.Matrix4());
+      const Rs = o.scapPivot && up ? rotAbout(o.scapPivot, o.scapAxis, o.sgn.up * up) : new THREE.Matrix4();
+      M.set(`${k}_scapula`, mg.clone().multiply(Rs));
+      const sh = L.rig.J[`${k}_shoulder`]?.p;
+      if (sh && up) { const p0 = sh.clone().applyMatrix4(mg), p1 = sh.clone().applyMatrix4(Rs).applyMatrix4(mg), T = new THREE.Matrix4().makeTranslation(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z); X.desc(`${k}_humerus`).forEach((s) => { const m = M.get(s); if (m) m.premultiply(T); }); }
+    }
     // forearm rotation: radius (in the forearm group) and the hand group turn about the radio-ulnar axis
     const pro = p[`${k}ForeRot`] || 0;
     if (o.radius) {
-      const Rr = rotAbout(o.radHead, o.proAxis, o.sgn.pro * pro); setLocal(o.radius, Rr);
+      const Rr = rotAbout(o.radHead, o.proAxis, o.sgn.pro * pro); setLocal(o.radius, new THREE.Matrix4());
       const mf = M.get(`${k}_forearm`), mh = M.get(`${k}_hand`);
+      if (mf) M.set(`${k}_radius`, mf.clone().multiply(Rr));
       if (mf && mh && pro) { const W = mf.clone().multiply(Rr).multiply(mf.clone().invert()); X.desc(`${k}_hand`).forEach((s) => { const m = M.get(s); if (m) m.premultiply(W); }); }
     }
     // fingers (grip 0..1): MCP 80°, PIP 100°, DIP 70°; thumb MCP 50°, IP 70°
@@ -159,13 +182,45 @@ export function clearExtras() {
 // ---------------------------------------------------------------- soft-tissue blending across joints
 // Shoulder and hip muscles: blended between the bones they attach to (standard anatomy,
 // grade U here), by distance to each bone's surface, so the origin stays on its bone while the arm moves.
-//  pectoralis major: sternum, costal cartilages (ribs segment) and medial clavicle (girdle) -> humerus
-//  pectoralis minor, serratus anterior, subclavius: ribs -> scapula / clavicle (girdle); they do not reach the humerus
-//  deltoid, teres major / minor, subscapularis, supraspinatus, infraspinatus, coracobrachialis: scapula / clavicle -> humerus
+// Segments: 'girdle' = clavicle, 'scapula', 'humerus', 'forearm' = ulna (+ interosseous membrane), 'radius', 'hand'.
+//  pectoralis major: sternum, costal cartilages (ribs segment) and medial clavicle -> humerus
+//  pectoralis minor: ribs 3-5 -> coracoid; serratus anterior: ribs 1-9 -> medial border; subclavius: rib 1 -> clavicle
+//  deltoid: clavicle, acromion, scapular spine -> deltoid tuberosity; rotator cuff, teres major, coracobrachialis: scapula -> humerus
+//  trapezius: occiput, nuchal ligament, C7-T12 spinous processes -> lateral clavicle, acromion, scapular spine
+//  rhomboids: C7-T5 spinous processes -> medial border; levator scapulae: C1-C4 transverse processes -> superior angle
 const ATTACH = [
-  [/pectoralis major/, ['ribs', 'girdle', 'humerus']],
-  [/pectoralis minor|serratus anterior|subclavius/, ['ribs', 'girdle']],
-  [/deltoid|teres major|teres minor|subscapularis|supraspinatus|infraspinatus|coracobrachialis/, ['girdle', 'humerus']],
+  [/pectoralis major/, ['ribs', 'girdle', 'humerus'], 2],
+  [/pectoralis minor|serratus anterior/, ['ribs', 'scapula'], 2],
+  [/subclavius/, ['ribs', 'girdle'], 2],
+  [/deltoid/, ['girdle', 'scapula', 'humerus'], 2],
+  [/teres major|teres minor|subscapularis|supraspinatus|infraspinatus|coracobrachialis/, ['scapula', 'humerus'], 2],
+  [/descending part of (left|right) trapezius/, ['head', 'v_C1', 'v_C2', 'v_C3', 'v_C4', 'v_C5', 'v_C6', 'v_C7', 'girdle', 'scapula'], 2],
+  [/transverse part of (left|right) trapezius/, ['v_C7', 'v_T1', 'v_T2', 'v_T3', 'girdle', 'scapula'], 2],
+  [/ascending part of (left|right) trapezius/, ['v_T4', 'v_T5', 'v_T6', 'v_T7', 'v_T8', 'v_T9', 'v_T10', 'v_T11', 'v_T12', 'scapula'], 2],
+  [/rhomboid (major|minor)/, ['v_C7', 'v_T1', 'v_T2', 'v_T3', 'v_T4', 'v_T5', 'scapula'], 2],
+  [/levator scapulae/, ['v_C1', 'v_C2', 'v_C3', 'v_C4', 'scapula'], 2],
+  // latissimus dorsi (Z-Anatomy mesh): T7-L5 spinous processes via the thoracolumbar fascia, sacrum, iliac crest, ribs 9-12,
+  // often the inferior angle -> floor of the intertubercular groove of the humerus
+  [/latissimus dorsi/, ['v_T7', 'v_T8', 'v_T9', 'v_T10', 'v_T11', 'v_T12', 'v_L1', 'v_L2', 'v_L3', 'v_L4', 'v_L5', 'pelvis', 'ribs', 'scapula', 'humerus'], 2],
+  // Arm. Biceps: supraglenoid tubercle / coracoid -> radial tuberosity (along the humerus); triceps long head:
+  // infraglenoid tubercle -> olecranon, lateral and medial heads: humerus -> olecranon; brachialis: humerus -> ulna
+  // (coronoid); anconeus: lateral epicondyle -> olecranon.
+  [/biceps brachii/, ['scapula', 'humerus', 'radius'], 2],
+  [/long head of (left|right) triceps brachii/, ['scapula', 'humerus', 'forearm'], 2],
+  [/(lateral|medial) head of (left|right) triceps brachii|brachialis|anconeus/, ['humerus', 'forearm'], 2],
+  // Forearm (standard anatomy, grade U here). 'forearm' = ulna. Distal tendons run to the carpus and digits ('hand').
+  //  brachioradialis: lateral supracondylar ridge -> radial styloid; pronator teres: medial epicondyle + coronoid -> mid radius;
+  //  supinator: lateral epicondyle + supinator crest of ulna -> proximal radius; pronator quadratus: distal ulna -> distal radius
+  //  superficial flexors (FCR, palmaris longus, FDS, FCU) from the medial epicondyle; extensors (ECRL, ECRB, ED, EDM, ECU)
+  //  from the lateral epicondyle; FDP: ulna; FPL, EPB: radius; APL, EPL, extensor indicis: ulna / radius / membrane.
+  [/brachioradialis/, ['humerus', 'radius'], 2],
+  [/pronator teres|supinator/, ['humerus', 'forearm', 'radius'], 2],
+  [/pronator quadratus/, ['forearm', 'radius'], 2],
+  [/flexor carpi radialis|palmaris longus|flexor digitorum superficialis|extensor carpi radialis (longus|brevis)|extensor digitorum$|extensor digiti minimi$/, ['humerus', 'forearm', 'radius', 'hand'], 2],
+  [/flexor carpi ulnaris|extensor carpi ulnaris/, ['humerus', 'forearm', 'hand'], 2],
+  [/flexor digitorum profundus/, ['forearm', 'hand'], 2],
+  [/flexor pollicis longus|extensor pollicis brevis/, ['radius', 'hand'], 2],
+  [/abductor pollicis longus|extensor pollicis longus|extensor indicis/, ['forearm', 'radius', 'hand'], 2],
   // Hip: pelvis (hip bone, sacrum) -> femur. Gluteus maximus also inserts into the iliotibial tract and tensor fasciae
   // latae only into it; both are blended pelvis -> femur here (the tract is not on the model).
   // Third value: weight power (1 = the shoulder default). 2 keeps the large muscles' ends on their bones through a big
@@ -190,7 +245,7 @@ const ATTACH = [
   // psoas major: T12-L4 bodies and the L1-L5 transverse processes -> lesser trochanter (it crosses the pelvic brim)
   [/psoas major/, ['v_T12', 'v_L1', 'v_L2', 'v_L3', 'v_L4', 'v_L5', 'pelvis', 'femur'], 2],
 ];
-const UNSIDED = (s) => s === 'ribs' || s === 'pelvis' || s.startsWith('v_');
+const UNSIDED = (s) => s === 'ribs' || s === 'pelvis' || s === 'head' || s.startsWith('v_');
 export function buildSkin(L) {
   initExtras(L);
   if (X.skin) return X.skin;
@@ -208,7 +263,7 @@ export function buildSkin(L) {
   };
   L.groups.forEach((g, key) => {
     for (const m of g.children) {
-      const part = m.userData.part; if (!part || (part.layer !== 'muscles' && !/calcaneal tendon/.test(part.name))) continue;
+      const part = m.userData.part; if (!part || (part.layer !== 'muscles' && !/calcaneal tendon|trapezius$/.test(part.name))) continue; // the atlas files the upper and lower trapezius under 'organs'
       const att = ATTACH.find(([re]) => re.test(part.name)); if (!att) continue;
       const side = /\bleft\b/.test(part.name) ? 'l' : /\bright\b/.test(part.name) ? 'r' : null; if (!side) continue;
       let keys = att[1].map((s) => (UNSIDED(s) ? s : `${side}_${s}`)).filter((k) => segs.has(k)); if (keys.length < 2) continue;
@@ -218,16 +273,16 @@ export function buildSkin(L) {
       const pts0 = keys.map((k) => thin(bonePts(k).filter((p) => box.containsPoint(p)), 600)); // ~1 cm spacing is enough for a weight
       // a bone with no surface within 12 cm of the muscle (gastrocnemius -> calcaneus: joined only by the tendon) is dropped
       const keep = pts0.map((P, j) => (P.length ? j : -1)).filter((j) => j >= 0); if (keep.length < 2) continue;
-      const pts = keep.map((j) => pts0[j]); keys = keep.map((j) => keys[j]);
+      const pts = keep.map((j) => { const P = pts0[j], F = new Float32Array(P.length * 3); P.forEach((p, i) => { F[3 * i] = p.x; F[3 * i + 1] = p.y; F[3 * i + 2] = p.z; }); return F; }); keys = keep.map((j) => keys[j]); // flat arrays: the loop below is the build's hot spot
       // weights over ALL the muscle's bones (inverse distance to the power pw, normalised; the 4 largest kept): with only the
       // two nearest, a muscle along three bones (hamstrings: pelvis, femur, leg) tore where its second-nearest bone switched.
       // With two bones this equals the old d2 / (d1 + d2) form (pw 1). pw 2: the ends hold their bone through a large range.
-      const K = Math.min(4, keys.length), ki = new Uint8Array(n * K), kw = new Float32Array(n * K), v = V(), pw = att[2] || 1;
+      const K = Math.min(4, keys.length), ki = new Uint8Array(n * K), kw = new Float32Array(n * K), pw = att[2] || 1, nc = pts.length, wb = new Float64Array(nc), used = new Uint8Array(nc);
       for (let i = 0; i < n; i++) {
-        v.set(rest[3 * i], rest[3 * i + 1], rest[3 * i + 2]);
-        const ws = pts.map((P, j) => { let b = Infinity; for (const p of P) { const d = p.distanceToSquared(v); if (d < b) b = d; } return [Math.max(Math.sqrt(b), 1e-5) ** -pw, j]; });
-        ws.sort((x, y) => y[0] - x[0]); let s = 0; for (let k = 0; k < K; k++) s += ws[k][0];
-        for (let k = 0; k < K; k++) { ki[i * K + k] = ws[k][1]; kw[i * K + k] = ws[k][0] / s; }
+        const x = rest[3 * i], y = rest[3 * i + 1], z = rest[3 * i + 2];
+        for (let j = 0; j < nc; j++) { const P = pts[j]; let b = Infinity; for (let q = 0; q < P.length; q += 3) { const dx = P[q] - x, dy = P[q + 1] - y, dz = P[q + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d < b) b = d; } wb[j] = Math.max(b, 1e-10) ** (-pw / 2); used[j] = 0; }
+        let s = 0; for (let k = 0; k < K; k++) { let bj = -1; for (let j = 0; j < nc; j++) if (!used[j] && (bj < 0 || wb[j] > wb[bj])) bj = j; used[bj] = 1; ki[i * K + k] = bj; kw[i * K + k] = wb[bj]; s += wb[bj]; }
+        for (let k = 0; k < K; k++) kw[i * K + k] /= s;
       }
       list.push({ m, key, orig: m.geometry, geo: m.geometry.clone(), rest, K, ki, kw, cand: keys, attach: true }); verts += n;
     }
@@ -235,7 +290,8 @@ export function buildSkin(L) {
   const done = new Set(list.map((d) => d.m));
   L.groups.forEach((g, key) => {
     if (key.startsWith('v_') || key === 'head' || key === 'ribs') return;
-    const cand = near(key).filter((k) => !k.startsWith('v_') && !k.endsWith('_patella')).map((k) => segs.get(k)); // the patella segment is a point, not an axis if (cand.length < 2) return;
+    const cand = near(key).filter((k) => !k.startsWith('v_') && !/_(patella|scapula|radius)$/.test(k)).map((k) => segs.get(k)); // bone-only segments (point or duplicate axes)
+    if (cand.length < 2) return;
     for (const m of g.children) {
       const part = m.userData.part; if (!part || done.has(m) || !['muscles', 'arteries', 'veins', 'nerves'].includes(part.layer)) continue;
       const pa = m.geometry.attributes.position, n = pa.count; let other = 0, tot = 0; const v = V();

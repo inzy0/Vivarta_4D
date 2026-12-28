@@ -39,10 +39,10 @@ function jointsDef() {
   for (const k of ['l', 'r']) {
     const S = SIDE[k];
     J.push(
-      { id: `${k}_shoulder`, label: `${S} shoulder (rib cage ↔ humerus)`, group: S, J: `${k}_shoulder`, keys: [[`${k}ShFlex`, 'Raise forward (+) / back (−)', -60, 180], [`${k}ShAbd`, 'Raise out to the side', -20, 180]], prox: ['ribs', `${k}_girdle`], dist: [`${k}_humerus`] },
-      { id: `${k}_elbow`, label: `${S} elbow (humerus ↔ forearm)`, group: S, J: `${k}_elbow`, keys: [[`${k}Elbow`, 'Bend', 0, 150]], prox: [`${k}_humerus`], dist: [`${k}_forearm`, `${k}_hand`] },
+      { id: `${k}_shoulder`, label: `${S} shoulder (rib cage ↔ humerus)`, group: S, J: `${k}_shoulder`, keys: [[`${k}ShFlex`, 'Raise forward (+) / back (−)', -60, 180], [`${k}ShAbd`, 'Raise out to the side', -20, 180]], prox: ['ribs', `${k}_girdle`, `${k}_scapula`], dist: [`${k}_humerus`] },
+      { id: `${k}_elbow`, label: `${S} elbow (humerus ↔ forearm)`, group: S, J: `${k}_elbow`, keys: [[`${k}Elbow`, 'Bend', 0, 150]], prox: [`${k}_humerus`], dist: [`${k}_forearm`, `${k}_radius`, `${k}_hand`] },
       { id: `${k}_hip`, label: `${S} hip (pelvis ↔ femur)`, group: S, J: `${k}_hip`, keys: [[`${k}HipFlex`, 'Lift forward (+) / back (−)', -30, 130], [`${k}HipAbd`, 'Out to the side', -30, 50]], prox: ['pelvis'], dist: [`${k}_femur`] },
-      { id: `${k}_knee`, label: `${S} knee (femur ↔ tibia)`, group: S, J: `${k}_knee`, keys: [[`${k}Knee`, 'Bend', 0, 150]], prox: [`${k}_femur`], dist: [`${k}_leg`] },
+      { id: `${k}_knee`, label: `${S} knee (femur ↔ tibia)`, group: S, J: `${k}_knee`, keys: [[`${k}Knee`, 'Bend', 0, 150]], prox: [`${k}_femur`], dist: [`${k}_leg`, `${k}_patella`] },
       { id: `${k}_ankle`, label: `${S} ankle (tibia ↔ foot)`, group: S, J: `${k}_ankle`, keys: [[`${k}Ankle`, 'Toes up (+) / down (−)', -50, 30]], prox: [`${k}_leg`], dist: [`${k}_foot`] },
     );
   }

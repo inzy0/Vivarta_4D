@@ -67,12 +67,13 @@ export function refine(rig, M0, f, raw, W, H) {
   const M = new Map(); M0.forEach((m, k) => M.set(k, m.clone()));
   if (FIT.mode !== 'segment') return { M, used: 0 };
   let used = 0;
+  const childC = new Map(); // segment -> correction its rigid children inherit (hand, foot, patella, radius, scapula)
   for (const ch of CHAINS) {
     let C = new THREE.Matrix4();
     if (ch.root && seen(raw, ch.root[1])) { // shoulder onto the tracked shoulder (girdle follows)
       const a = pp(rig, M0, 'J', ch.root[0]); const tgt = unproject(f, scr(raw, ch.root[1], W, H), a.z);
       C = new THREE.Matrix4().makeTranslation(tgt.x - a.x, tgt.y - a.y, 0);
-      for (const g of ch.extra) { const m = M.get(g); if (m) m.premultiply(C); }
+      for (const g of ch.extra) { const m = M.get(g); if (m) { m.premultiply(C); childC.set(g, C.clone()); } }
     }
     for (const s of ch.segs) {
       const m0 = M0.get(s.seg); if (!m0) break;
@@ -92,7 +93,14 @@ export function refine(rig, M0, f, raw, W, H) {
       // children: rigid turn about A plus the shift of the distal joint caused by the stretch
       const shift = ab.clone().multiplyScalar(k - 1).applyMatrix4(new THREE.Matrix4().makeRotationZ(ang));
       C = new THREE.Matrix4().makeTranslation(shift.x, shift.y, shift.z).multiply(R).multiply(C);
+      childC.set(s.seg, C.clone());
     }
+  }
+  // segments the fit did not place follow their nearest placed ancestor (until 2026-12-28 they stayed at the unfitted pose)
+  if (childC.size) for (const sg of rig.segs.values()) {
+    if (childC.has(sg.key)) continue;
+    let a = sg.parent; while (a && !childC.has(a)) a = rig.segs.get(a)?.parent;
+    const m0 = M0.get(sg.key); if (a && m0) M.set(sg.key, childC.get(a).clone().multiply(m0));
   }
   if (FIT.learn) stepLearn();
   return { M, used };
